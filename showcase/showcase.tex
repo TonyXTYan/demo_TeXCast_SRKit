@@ -46,12 +46,12 @@
 \begin{tcslide}[steps=3,layout=full,name=light-clock,credit={Two clocks; the light's speed is slowed for the eye}]{A clock made of light}
   \Scene[at={2}{moving=1,duration=1.2},at={3}{tri=1,duration=1}]{sc-clock}{beta=0.6,moving=0,tri=0,t=2.6}
   \Glass{%
-    Light bounces between two mirrors \cI{$L$} apart: one tick every $2L/c$.\par\medskip
-    \Anim[from=2]{Watch the same clock pass at \cM{$0.6\,c$}. Its light must run further each tick, at the same speed,
-      so it ticks \cM{4} times while ours ticks \cH{5}.}\par\medskip
-    \Anim[from=3]{\[\Bigl(\tfrac{\cL{c\,\Delta t}}{2}\Bigr)^{\!2}=\cI{L}^2+\Bigl(\tfrac{\cM{v\,\Delta t}}{2}\Bigr)^{\!2}\]
-      \[\Delta t=\frac{2L/c}{\sqrt{1-v^2/c^2}}=\gamma\,\Delta\tau\]
-      Every clock riding along must agree, or you could tell that you were moving.}}
+    Light bounces between mirrors \cI{$L$} apart: one tick every $2L/c$.\par\medskip
+    \Anim[from=2]{The same clock passing at \cM{$0.6\,c$}: its light runs further each tick at the same speed,
+      so it ticks \cM{4} times to our \cH{5}.}\par\medskip
+    \Anim[from=3]{\[\bigl(\tfrac12\cL{c\,\Delta t}\bigr)^2=\cI{L}^2+\bigl(\tfrac12\cM{v\,\Delta t}\bigr)^2\]
+      \[\Delta t=\gamma\,\Delta\tau,\quad \gamma=\tfrac{1}{\sqrt{1-v^2/c^2}}\]
+      Every clock aboard must agree, or you could tell you were moving.}}
   \Note{beta = 0.6 gives gamma = 1.25 exactly: 4 ticks to 5. The scene keeps that ratio; only the speed of light on screen is slowed.}
 \end{tcslide}
 
@@ -65,9 +65,8 @@
     \Anim[from=2]{One thing all observers agree on: the \cI{interval}
       \[\cI{s^2}=c^2t^2-x^2\]
       Events with the same $s^2$ lie on one \cI{hyperbola}.}\par\medskip
-    \Anim[from=3]{A moving observer's grid is the same grid, squeezed along the light lines. Each
-      \cN{event} slides along its own hyperbola: a Lorentz boost is a rotation in a geometry where
-      circles are hyperbolae.}}
+    \Anim[from=3]{A moving observer's grid is ours, squeezed along the light lines.
+      Each \cN{event} slides along its hyperbola: a boost is a rotation where circles are hyperbolae.}}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 4
@@ -86,12 +85,10 @@
   \Scene[at={2}{n=3,duration=2.4},at={3}{n=7,duration=3.5}]{sc-spacetime}%
     {mode=compose,ox=16,oy=13,u=21,x0=9,x1=100,y0=10,y1=75.2,n=1,t=1}
   \Glass{%
-    A speed is the tilt of a worldline, measured as a hyperbolic angle, the \cM{rapidity}~$\phi$:
-    \[v=c\tanh\phi\]
-    \Anim[from=2]{Speed up by $0.5\,c$ again and again. Rapidities add; each boost sweeps the same
-      \cM{area} under the \cI{hyperbola}. Speeds do not:
-      \[\tfrac{v_1+v_2}{1+v_1v_2/c^2}:\ 0.5,\ 0.8,\ 0.929,\ \dots\]}\par
-    \Anim[from=3]{Seven boosts give $0.99909\,c$. The \cL{light line} is an infinite rapidity away.}}
+    A speed is a hyperbolic angle, the \cM{rapidity}~$\phi$: \ $v=c\tanh\phi$.\par\medskip
+    \Anim[from=2]{Add $0.5\,c$ again and again. Rapidities add, each boost sweeping equal \cM{area};
+      speeds go $\frac{v_1+v_2}{1+v_1v_2/c^2}$: 0.5, 0.8, 0.929, \dots}\par\medskip
+    \Anim[from=3]{Seven boosts give $0.99909\,c$. \cL{Light} is an infinite rapidity away.}}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 6
@@ -99,7 +96,7 @@
   \Scene[at={2}{prog=1,pulses=1,duration=9,ease=linear},at={3}{ticks=1,duration=1}]{sc-spacetime}%
     {mode=twins,ox=24,oy=12,u=5.2,x0=9,x1=100,y0=10,y1=75.2,prog=0,pulses=0,ticks=0,clocks=1,cx=80,cy=54,t=1}
   \Glass{%
-    To \cM{Proxima Centauri} and back at 1\,g, turning round halfway each way.\par\medskip
+    To \cM{Proxima Centauri} and back at 1\,g.\par\medskip
     \Anim[from=2]{\cH{Home}: \cH{11.7 years}. \cM{Ship}: \cM{7.1 years}.
       Each sends a \cL{flash} on every birthday: going out, the ship hears from home slowly;
       coming back, quickly.}\par\medskip
