@@ -47,7 +47,7 @@ jobs:
         if: always()
         run: |
           d=$(mktemp -d)
-          cp showcase/build/*.pdf "$d"/ 2>/dev/null || true
+          cp showcase/build/*.pdf showcase/build/*.jsonl "$d"/ 2>/dev/null || true
           cp showcase/build/screens/*.png "$d"/ 2>/dev/null || true
           for f in showcase/build/aux/*/out.txt; do [ -f "$f" ] && cp "$f" "$d/$(basename "$(dirname "$f")").out.txt"; done
           for f in showcase/build/aux/*/*.log; do [ -f "$f" ] && cp "$f" "$d"/; done

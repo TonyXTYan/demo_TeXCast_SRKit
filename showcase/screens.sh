@@ -17,9 +17,11 @@ done
 [ -n "$chrome" ] || { echo "screens: no Chrome found (set CHROME)"; exit 1; }
 mkdir -p "$out"
 python3 -c 'import json,sys
+seen=[]
 for l in open(sys.argv[1]):
   r=json.loads(l)
-  if "slide" in r and "steps" in r: print(r["number"], r["slide"], r["steps"])' "$manifest" |
+  if "slide" in r and "steps" in r and not any(k in r for k in ("tween","anim","kind")) and r["slide"] not in seen:
+    seen.append(r["slide"]); print(len(seen), r["slide"], r["steps"])' "$manifest" |
 while read -r n name steps; do
   k=1
   while [ "$k" -le "$steps" ]; do
