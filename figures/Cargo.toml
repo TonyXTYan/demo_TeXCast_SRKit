@@ -1,0 +1,15 @@
+[package]
+name = "course-figures"
+description = "Renders the course's spacetime diagrams to SVG with srkit-edu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[dependencies]
+srkit-core = { path = "../vendor/SRKit/crates/srkit-core", features = ["alloc"] }
+srkit-edu = { path = "../vendor/SRKit/crates/srkit-edu" }
+
+# Keep this crate out of any parent workspace.
+[workspace]

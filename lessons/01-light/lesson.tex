@@ -1,0 +1,58 @@
+% Lesson 1: Light and the postulates, c = 1.
+% Build everything from the repository root with ./build.sh (figures, slides, handout, HTML).
+% The diagrams are drawn by SR Kit's srkit-edu (figures/src/main.rs) and converted to PDF
+% into build/figures/ before LaTeX runs.
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\graphicspath{{../../build/figures/}}
+\tcDefineRole{Light}{C78300}
+\tcDefineRole{Ship}{2A78D6}
+\tcDefineRole{Axes}{D55181}
+\begin{document}
+
+\begin{tcslide}[layout=plain,steps=2]{Light and the postulates}
+  \Put[in=body,align=west,width=125,id=t]{{\fontsize{20}{24}\selectfont\bfseries Light and the postulates, $c = 1$}}
+  \Put[below=t,gap=4,width=125]{A first course in special relativity, lesson 1}
+  \Put[in=foot,align=east,from=2]{\textcolor{tcMuted}{Diagrams: SR Kit (srkit-edu). Slides: TeXCast.}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,steps=2,credit={Einstein 1905}]{Two postulates}
+  \Put[in=body,align=north west,width=130,id=p1]{%
+    \textbf{1. Relativity.} The laws of physics are the same in every inertial frame.
+    No experiment done inside a closed, smoothly moving ship can tell you its speed.}
+  \Put[below=p1,gap=8,width=130,from=2,id=p2]{%
+    \textbf{2. The speed of light.} Light in vacuum moves at the same speed $c$ in every
+    inertial frame, whatever the motion of its source.}
+  \Put[below=p2,gap=8,width=130,from=2,preset=highlight,until=2]{%
+    Everything else in this course follows from these two statements.}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,credit={Units}]{Measure time and distance in the same units}
+  \Put[in=body,align=north west,width=130,id=u]{%
+    Measure time in years and distance in light-years: the distance light travels in one year.
+    Then the speed of light is one light-year per year,
+    \[ c = 1, \]
+    and every speed is a fraction of $c$. A ship at $v = 0.6$ covers 0.6 light-years each year.}
+  \Put[below=u,gap=6,width=130]{%
+    On a spacetime diagram, with time up the page and both axes on the same scale,
+    \textbf{light always runs at $45^\circ$}.}
+\end{tcslide}
+
+\begin{tcslide}[steps=4,credit={Diagram: SR Kit, srkit-edu}]{A ship at 0.6\,c}
+  \Put[in=figure,align=center,preset=only,from=1,until=1]{\includegraphics[height=64mm]{l01-ship-step1}}
+  \Put[in=figure,align=center,preset=only,from=2,until=2]{\includegraphics[height=64mm]{l01-ship-step2}}
+  \Put[in=figure,align=center,preset=only,from=3,until=3]{\includegraphics[height=64mm]{l01-ship-step3}}
+  \Put[in=figure,align=center,from=4,id=diagram]{\includegraphics[height=64mm]{l01-ship-step4}}
+  \Column{\small
+    \Anim[id=light]{\tcRole{Light}{Light} from the launch runs at $45^\circ$: one light-year per year.}\par\medskip
+    \Anim[from=2,id=ship]{The \tcRole{Ship}{ship} moves 0.6 light-years per year, so its worldline is steeper than light.}\par\medskip
+    \Anim[from=3,id=clock]{Each tick is a year on the ship's clock. It reads 8 years when 10 have passed at home ($\gamma = 1.25$).}\par\medskip
+    \Anim[from=4,id=axes]{The ship's \tcRole{Axes}{own axes} tilt towards the light cone, one on each side. Light still bisects them: $c = 1$ for the ship too.}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,credit={Summary}]{What to keep}
+  \Put[in=body,align=center,width=115]{\tcTakeaway{Same laws in every inertial frame, and the same speed of light. With $c = 1$, light is at $45^\circ$ on every spacetime diagram.}}
+  \Put[in=body,align=south east]{\tcSmallFont Next: events, light cones and causality}
+\end{tcslide}
+
+\end{document}

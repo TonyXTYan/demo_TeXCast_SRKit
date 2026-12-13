@@ -1,0 +1,25 @@
+#!/bin/sh
+# Build the course: draw the figures with SR Kit, then build every lesson with TeXCast.
+#   ./build.sh            all lessons: slides PDF, handout PDF and HTML player
+#   ./build.sh 01-light   one lesson
+# Needs: Rust (cargo), rsvg-convert (librsvg), LuaLaTeX + latexmk, Python 3 and pdftocairo.
+# Output: lessons/<name>/build/  (figures in build/figures/)
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$root"
+[ -f vendor/SRKit/Cargo.toml ] && [ -f vendor/TeXCast/tools/texcast ] || {
+  echo "Submodules missing: run  git submodule update --init" >&2; exit 1; }
+
+echo "== figures (SR Kit, srkit-edu)"
+cargo run --release --quiet --manifest-path figures/Cargo.toml -- build/figures
+for svg in build/figures/*.svg; do
+  rsvg-convert -f pdf -o "${svg%.svg}.pdf" "$svg"
+done
+ls build/figures/*.pdf | sed 's/^/  /'
+
+status=0
+for dir in lessons/${1:-*}/; do
+  echo "== $(basename "$dir") (TeXCast)"
+  sh vendor/TeXCast/tools/texcast -m all -H "$dir/lesson.tex" || status=1
+done
+exit $status

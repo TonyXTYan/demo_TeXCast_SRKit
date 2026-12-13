@@ -1,0 +1,6 @@
+[submodule "vendor/SRKit"]
+	path = vendor/SRKit
+	url = https://github.com/TonyXTYan/SRKit.git
+[submodule "vendor/TeXCast"]
+	path = vendor/TeXCast
+	url = https://github.com/TonyXTYan/TeXCast.git

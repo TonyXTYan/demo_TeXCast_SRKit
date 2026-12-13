@@ -1,0 +1,36 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install TeX Live, librsvg and Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk \
+            librsvg2-bin poppler-utils
+      - name: Install Rust (SR Kit's pinned toolchain)
+        run: rustup toolchain install 1.85.1 --profile minimal && rustup default 1.85.1
+      - name: Build every lesson
+        run: ./build.sh
+      - name: Figures are deterministic
+        run: |
+          cargo run --release --quiet --manifest-path figures/Cargo.toml -- build/figures-again
+          for f in build/figures/*.svg; do cmp "$f" "build/figures-again/$(basename "$f")"; done
+      - name: Upload slides, handouts and HTML players
+        uses: actions/upload-artifact@v4
+        with:
+          name: lessons
+          path: |
+            lessons/*/build/*.pdf
+            lessons/*/build/*.html
