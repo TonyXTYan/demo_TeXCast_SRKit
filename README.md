@@ -77,11 +77,13 @@ cd demo_TeXCast_SRKit
 1. Runs [`figures/`](figures/src/main.rs), a small Rust program on top of `srkit-edu` with one
    module per lesson, which writes one SVG per animation step into `build/figures/`.
 2. Converts each SVG to PDF with `rsvg-convert`.
-3. Builds each lesson with TeXCast's `tools/texcast -m all -H -S`, which writes into
+3. Builds each lesson with TeXCast's `tools/texcast -m all -P -S`, which writes into
    `lessons/<name>/build/`:
    - `lesson.pdf`: slides, one page per step
    - `lesson-handout.pdf`: one page per slide, in its final state
-   - `lesson.html`: an HTML player that steps through the slides
+   - `lesson.html`: an HTML player that steps through the slides, with TeXCast's presenting
+     tools (`-P`): presentation remote keys, an overview grid (G), a filmstrip (S), a presenter
+     window with the next step and a timer (P), black and white screens (B, W) and help (?)
 
    `-S` makes the build fail if any text or figure doesn't fit its place on the slide.
 4. When it builds every lesson, puts the course site together in `site/`, laid out as it is
@@ -105,7 +107,8 @@ listed in [`docs/TEXCAST_GAPS.md`](docs/TEXCAST_GAPS.md). A second workflow publ
 - **Animation:** most slides show one SVG per step with TeXCast's `only` preset; the last one
   is the final state used in the handout. Where something moves (lesson 1's boost, the
   Navigator's ship), a TeXCast component takes key values per step and TeXCast tweens between
-  them.
+  them. Where text changes place (lesson 1's first postulate), the two versions share a
+  `morph=` name and glide into each other in the HTML.
 - **Text:** the slide's own words name each line, in the same colour roles as the diagram, so
   the diagrams need no legend.
 

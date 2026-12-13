@@ -19,14 +19,18 @@
 \end{tcslide}
 
 \begin{tcslide}[layout=full,steps=2,credit={Einstein 1905}]{Two postulates}
-  \Put[in=body,align=north west,width=130,id=p1]{%
+  % the first postulate starts alone in the middle and glides to the top when the second comes
+  \Put[morph=p1,in=body,align=center,width=130,until=1]{%
+    \textbf{1. Relativity.} The laws of physics are the same in every inertial frame.
+    No experiment done inside a closed, smoothly moving ship can tell you its speed.}
+  \Put[morph=p1,in=body,align=north west,width=130,from=2,id=p1]{%
     \textbf{1. Relativity.} The laws of physics are the same in every inertial frame.
     No experiment done inside a closed, smoothly moving ship can tell you its speed.}
   \Put[below=p1,gap=8,width=130,from=2,id=p2]{%
     \textbf{2. The speed of light.} Light in vacuum moves at the same speed $c$ in every
     inertial frame, whatever the motion of its source.}
-  \Put[below=p2,gap=8,width=130,from=2,preset=highlight,until=2]{%
-    Everything else in this course follows from these two statements.}
+  \Put[below=p2,gap=8,width=130,from=2]{%
+    \colorbox{tcKey}{Everything else in this course follows from these two statements.}}
 \end{tcslide}
 
 \begin{tcslide}[layout=full,credit={Units}]{Measure time and distance in the same units}
