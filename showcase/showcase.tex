@@ -26,7 +26,7 @@
 % a see-through panel in the right-hand column
 \newcommand\Glass[2][42]{\Put[in=column,align=north west,width=#1,
   node={fill=tcPanel,fill opacity=.82,text opacity=1,rounded corners=1.4mm,inner sep=2.6mm}]{#2}}
-\newcommand\StarCredit{Stars: SIMBAD (CDS, Strasbourg), ODbL; names: IAU WGSN}
+\newcommand\StarCredit{Stars: SIMBAD, ODbL; names: IAU WGSN}
 \tcDeckParts{Light,Spacetime,Journey,Energy}
 \begin{document}
 
@@ -107,7 +107,7 @@
 
 % ------------------------------------------------------------------ 7
 \Part{Journey}
-\begin{tcslide}[steps=5,layout=full,name=fly,credit={\StarCredit. Optics: SR Kit optics.observe; V-band brightness of each star as a blackbody}]{Fly into the stars}
+\begin{tcslide}[steps=5,layout=full,name=fly,credit={\StarCredit; optics: SR Kit}]{Fly into the stars}
   \Scene[at={2}{beta=0.5,ring=1,duration=3},at={3}{beta=0.9,fov=100,duration=3},
     at={4}{beta=0.99,fov=56,duration=3},at={5}{beta=0.999,fov=22,duration=3}]{sc-sky}%
     {beta=0,lon=0,lat=0,fov=120,spin=0,ring=0,labels=0.8,t=0}
@@ -124,7 +124,7 @@
 \end{tcslide}
 
 % ------------------------------------------------------------------ 8
-\begin{tcslide}[steps=3,layout=split,name=galaxy,credit={SR Kit Relativistic Navigator, preset ``Cross the galaxy in 22 years''. \StarCredit}]{Across the Galaxy in one lifetime}
+\begin{tcslide}[steps=3,layout=split,name=galaxy,credit={SR Kit Navigator, ``Cross the galaxy in 22 years''; \StarCredit}]{Across the Galaxy in one lifetime}
   \Scene{sc-sky}{beta=0,lon=0,lat=0,fov=150,spin=0.25,gain=-1.2,labels=0,t=0}
   \Component[in=figure,align=center,width=64,height=64,script/.expanded=\NavScripts,
     params={preset=0,tau=0.02},at={2}{tau=0.5,duration=5},at={3}{tau=1,duration=5}]{srkit-map}

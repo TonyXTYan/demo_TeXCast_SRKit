@@ -533,7 +533,7 @@
     } else if (mode === 'rindler') {
       const prog = num(P.prog, 1), hz = num(P.horizon, 0), a = G;
       restGrid(0.5);
-      const tMax = tb, Tn = env.live ? Math.min(prog * tMax, ((tl * 0.6) % (tMax + 2))) : prog * tMax;
+      const tMax = tb, Tn = prog * tMax;   // the whole ride is drawn; live, a spark rides along it
       // the horizon: the light line from x = -1/a at t = 0; everything above it can never reach the ship
       if (hz > 0) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = rgba(COL.now, 0.06 * hz);
@@ -554,6 +554,7 @@
         else spark(ctx, ...X(catchT - te, catchT), 0.3, COL.matter, 0.6);
       }
       spark(ctx, ...X(sx(Tn), Tn), 0.7, COL.matter, 1);
+      if (env.live && Tn > 0) { const tr = (tl * 0.5) % Tn; spark(ctx, ...X(sx(tr), tr), 0.9, COL.matter, 0.9); }
     } else if (mode === 'shell' || mode === 'fourv') {
       restGrid(0.35);
       // axes
