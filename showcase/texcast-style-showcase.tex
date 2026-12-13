@@ -1,0 +1,46 @@
+% texcast-style-showcase.tex: a dark TeXCast style for the showcase talk.
+% Part of demo_TeXCast_SRKit. MIT licence (see LICENSE).
+% Loaded by \usepackage[style=showcase]{texcast}. Builds on the default style and changes only colours,
+% type and the slide furniture, as a TeXCast style should.
+% ---------------------------------------------------------------- furniture (before the default style,
+% whose \providecommand then leaves these alone)
+\providecommand\tcTitleFont{\fontsize{15.5}{18}\selectfont}
+\providecommand\tcBodyFont{\fontsize{8.4}{10.6}\selectfont}
+\providecommand\tcMetaFont{\fontsize{5.4}{6.4}\selectfont\addfontfeatures{LetterSpace=8}}
+% #1 title, #2 credit, #3 slide and step label: no rules, quiet credit
+\providecommand\tcStyleHead[3]{%
+  \node[anchor=south west,text=tcInk,font=\tcTitleFont] at (tc-title.south west) {#1};
+  \node[anchor=base west,text=tcMuted,font=\tcCreditFont] at ($(tc-foot.west)+(0,1)$) {#2};
+  \node[anchor=base east,text=tcMuted,font=\tcCreditFont] at ($(tc-foot.east)+(0,1)$) {#3};}
+\providecommand\tcStylePart[1]{\textcolor{tcMuted}{\MakeUppercase{#1}}}
+\providecommand\tcStylePartNow[1]{\textcolor{tcAccent}{\MakeUppercase{#1}}}
+\providecommand\tcStylePartSep{\hspace{4mm}}
+\providecommand\tcStyleRole[2]{\textcolor{tc#1Ink}{#2}}
+\input{texcast-style-default.tex}
+% ---------------------------------------------------------------- colours
+\definecolor{tcCanvas}{HTML}{05070D}   % the night
+\definecolor{tcInk}{HTML}{F3EDE2}      % warm white
+\definecolor{tcMuted}{HTML}{9AA6B8}    % cool grey
+\definecolor{tcRule}{HTML}{2A3344}
+\definecolor{tcPale}{HTML}{121826}
+\definecolor{tcPanel}{HTML}{0A0F1C}    % glass panels (drawn see-through)
+\definecolor{tcAccent}{HTML}{FFB547}   % the current part
+\definecolor{tcKey}{HTML}{1B1530}
+\definecolor{tcKeyLine}{HTML}{B48CFF}
+% the meanings, the same in every scene (showcase/scenes.js): light, matter, home, now, invariants
+\definecolor{tcLightInk}{HTML}{FFB547}\definecolor{tcLightFill}{HTML}{2A2010}
+\definecolor{tcMatterInk}{HTML}{5AD2FF}\definecolor{tcMatterFill}{HTML}{0E2230}
+\definecolor{tcHomeInk}{HTML}{6EE68C}\definecolor{tcHomeFill}{HTML}{102818}
+\definecolor{tcNowInk}{HTML}{FF5AC8}\definecolor{tcNowFill}{HTML}{2A0E22}
+\definecolor{tcInvInk}{HTML}{B48CFF}\definecolor{tcInvFill}{HTML}{1B1530}
+\iftexcast@beamer
+  \setbeamercolor{background canvas}{bg=tcCanvas}
+  \setbeamercolor{normal text}{fg=tcInk}
+\fi
+% ---------------------------------------------------------------- type: TeX Gyre Heros, maths in Latin Modern
+\iftexcast@beamer\usefonttheme[onlymath]{serif}\fi
+\RequirePackage{fontspec}
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]

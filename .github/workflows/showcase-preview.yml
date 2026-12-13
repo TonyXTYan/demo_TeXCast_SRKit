@@ -1,0 +1,41 @@
+name: Showcase preview
+# Builds the showcase alone on a showcase/** branch and takes a screenshot of every step of its HTML
+# player with Chrome, so the live scenes can be looked at before the branch is merged.
+on:
+  push:
+    branches: ['showcase/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install TeX Live, librsvg and Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk \
+            librsvg2-bin poppler-utils python3-pypdf
+      - name: Build the showcase
+        run: ./build.sh showcase
+      - name: The showcase's numbers and scenes agree with SR Kit
+        run: node showcase/numbers.js
+      - name: Screenshots of every step
+        if: always()
+        run: sh showcase/screens.sh
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showcase-preview
+          path: |
+            showcase/build/*.pdf
+            showcase/build/*.html
+            showcase/build/screens/*.png
+            showcase/build/aux/*/*.log
+            showcase/build/aux/*/out.txt

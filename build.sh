@@ -3,10 +3,11 @@
 #   ./build.sh            all lessons: slides PDF, handout PDF and HTML player
 #                         (built with -S: anything that doesn't fit its place fails the build)
 #   ./build.sh 01-light   one lesson
+#   ./build.sh showcase   only the showcase talk (showcase/showcase.tex)
 # Needs: Rust (cargo), rsvg-convert (librsvg), LuaLaTeX + latexmk, Python 3 with pypdf (for the
 # links in the HTML), pdftocairo, Node.js
 # and Chrome or Chromium (CHROME=...) for the PDF stills of the Navigator panels.
-# Output: lessons/<name>/build/  (figures in build/figures/). A full build also puts the
+# Output: lessons/<name>/build/ and showcase/build/  (figures in build/figures/). A full build also puts the
 # course site together in site/, laid out as it is published, so the links between lessons
 # work there (open site/index.html).
 set -eu
@@ -15,18 +16,26 @@ cd "$root"
 [ -f vendor/SRKit/Cargo.toml ] && [ -f vendor/TeXCast/tools/texcast ] || {
   echo "Submodules missing: run  git submodule update --init" >&2; exit 1; }
 
-echo "== figures (SR Kit, srkit-edu)"
-cargo run --release --quiet --manifest-path figures/Cargo.toml -- build/figures
-for svg in build/figures/*.svg; do
-  rsvg-convert -f pdf -o "${svg%.svg}.pdf" "$svg"
-done
-ls build/figures/*.pdf | sed 's/^/  /'
-
+only=${1:-}
 status=0
-for dir in lessons/${1:-*}/; do
-  echo "== $(basename "$dir") (TeXCast)"
-  sh vendor/TeXCast/tools/texcast -m all -H -S "$dir/lesson.tex" || status=1
-done
+if [ "$only" != showcase ]; then
+  echo "== figures (SR Kit, srkit-edu)"
+  cargo run --release --quiet --manifest-path figures/Cargo.toml -- build/figures
+  for svg in build/figures/*.svg; do
+    rsvg-convert -f pdf -o "${svg%.svg}.pdf" "$svg"
+  done
+  ls build/figures/*.pdf | sed 's/^/  /'
+  for dir in lessons/${only:-*}/; do
+    echo "== $(basename "$dir") (TeXCast)"
+    sh vendor/TeXCast/tools/texcast -m all -H -S "$dir/lesson.tex" || status=1
+  done
+fi
+if [ -z "$only" ] || [ "$only" = showcase ]; then
+  # the showcase talk: slides and handout PDFs, and the HTML player with the presenting
+  # add-on and its speaker notes (-P -N); its scenes are drawn by showcase/scenes.js
+  echo "== showcase (TeXCast)"
+  sh vendor/TeXCast/tools/texcast -m all -H -P -N -S showcase/showcase.tex || status=1
+fi
 if [ -z "${1:-}" ]; then
   echo "== site/"
   rm -rf site && mkdir -p site/lessons site/navigator
@@ -36,6 +45,8 @@ if [ -z "${1:-}" ]; then
     cp "$dir"build/*.pdf "$dir"build/*.html "site/lessons/$name/"
   done
   cp vendor/SRKit/navigator/relativistic-navigator.html web/play.html site/navigator/
+  mkdir -p site/showcase
+  cp showcase/build/*.pdf showcase/build/*.html site/showcase/
   cp docs/index.html site/index.html
   touch site/.nojekyll
 fi

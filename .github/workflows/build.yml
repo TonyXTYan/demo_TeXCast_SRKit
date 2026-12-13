@@ -27,12 +27,14 @@ jobs:
         # the Navigator panels' PDF stills are drawn by Chrome; a blank still is tiny
         run: |
           n=0
-          for f in lessons/*/build/aux/stills/*.png; do
+          for f in lessons/*/build/aux/stills/*.png showcase/build/aux/stills/*.png; do
             s=$(stat -c %s "$f"); n=$((n+1)); echo "$f: $s bytes"
             [ "$s" -gt 3000 ] || { echo "too small, probably blank: $f"; exit 1; }
           done
           [ "$n" -gt 0 ] || { echo "no component stills"; exit 1; }
           echo "$n component stills drawn"
+      - name: The showcase's numbers and scenes agree with SR Kit
+        run: node showcase/numbers.js
       - name: Lessons link to each other
         run: python3 tools/check_links.py
       - name: Figures are deterministic
@@ -46,3 +48,5 @@ jobs:
           path: |
             lessons/*/build/*.pdf
             lessons/*/build/*.html
+            showcase/build/*.pdf
+            showcase/build/*.html
