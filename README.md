@@ -13,6 +13,16 @@ This is a demo: it shows how the two fit together, one lesson at a time.
 **Site:** https://tonyxtyan.github.io/demo_TeXCast_SRKit/ (the HTML player, slides and handouts,
 rebuilt from `main` on every push).
 
+## The showcase
+
+Next to the lessons, [`showcase/`](showcase/) holds one talk made to show off what the two
+tools do together: "Everything moves at the speed of light", twelve slides on dark live
+scenes, from a clock made of light to the four-velocity, with the real sky as you fly into it at
+0.999 c. Its scenes ([`showcase/scenes.js`](showcase/scenes.js)) are TeXCast components drawn
+behind the slide's text, and their physics and every number the text quotes come from SR Kit
+([`showcase/numbers.js`](showcase/numbers.js) prints them and checks the scenes against SR Kit).
+See [`showcase/README.md`](showcase/README.md).
+
 ## Lessons
 
 | # | Lesson | Figures |
@@ -111,10 +121,11 @@ git -C vendor/TeXCast pull origin main
 
 ## Licence
 
-- **Lesson text, slides, handouts and figures** (everything under `lessons/` and the diagrams
-  the build produces): [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0)
+- **Lesson and showcase text, slides, handouts and figures** (everything under `lessons/`, the
+  showcase's `.tex` files and the diagrams the build produces): [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0)
   (CC BY 4.0).
-- **Code** (`figures/`, `build.sh`, the workflows, the site's front page): [MIT](LICENSE).
+- **Code** (`figures/`, `web/`, the showcase's `.js` and `.sh` files, `build.sh`, the workflows, the
+  site's front page): [MIT](LICENSE).
 
 Copyright (c) 2026 TonyXTYan.
 
@@ -129,3 +140,5 @@ The submodules keep their own licences: SR Kit is MIT, TeXCast is LPPL 1.3c.
   available under the ODbL; star names are from the IAU Catalog of Star Names (CC BY). Each
   slide that shows the Navigator credits this.
 - The PDF sky in lesson 6 uses 400 made-up, evenly spread stars, not star data.
+- The showcase's sky (slides 1, 7, 8 and 12) draws SR Kit's star table, with the same SIMBAD
+  (ODbL) and IAU credits, given on those slides and on the last one.

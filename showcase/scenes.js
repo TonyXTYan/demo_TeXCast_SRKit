@@ -215,7 +215,7 @@
       const br = s.v[0] * r[0] + s.v[1] * r[1] + s.v[2] * r[2];
       const bu = s.v[0] * u[0] + s.v[1] * u[1] + s.v[2] * u[2];
       let fw = a, rt = br, up = bu, D = 1;
-      if (phi > 1e-9 && obs) { const o = obs(phi, a, br, bu); fw = o.forward; rt = o.right; up = o.up; D = o.D; }
+      if (phi > 1e-9 && obs) { const o = obs(phi, a, br, bu); fw = o.f; rt = o.r; up = o.u; D = o.D; }
       if (fw < -0.9) continue;
       const q = 2 / (1 + fw), X = cx + k * rt * q, Y = cy + k * up * q;
       if (X < -3 || X > W + 3 || Y < -3 || Y > H + 3) continue;

@@ -1,12 +1,14 @@
 name: Showcase preview
 # Builds the showcase alone on a showcase/** branch and takes a screenshot of every step of its HTML
-# player with Chrome, so the live scenes can be looked at before the branch is merged.
+# player with Chrome, so the live scenes can be looked at before the branch is merged. The PDFs, the
+# screenshots and the logs also go to the branch preview/<branch> (one commit, replaced each time),
+# so they can be fetched with git; delete that branch once the showcase is merged.
 on:
   push:
     branches: ['showcase/**']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   preview:
     runs-on: ubuntu-24.04
@@ -20,7 +22,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk \
-            librsvg2-bin poppler-utils python3-pypdf
+            librsvg2-bin poppler-utils python3-pypdf tex-gyre
       - name: Build the showcase
         run: ./build.sh showcase
       - name: The showcase's numbers and scenes agree with SR Kit
@@ -39,3 +41,14 @@ jobs:
             showcase/build/screens/*.png
             showcase/build/aux/*/*.log
             showcase/build/aux/*/out.txt
+      - name: Push the preview to preview/<branch>
+        if: always()
+        run: |
+          d=$(mktemp -d)
+          cp showcase/build/*.pdf "$d"/ 2>/dev/null || true
+          cp showcase/build/screens/*.png "$d"/ 2>/dev/null || true
+          for f in showcase/build/aux/*/out.txt; do [ -f "$f" ] && cp "$f" "$d/$(basename "$(dirname "$f")").out.txt"; done
+          for f in showcase/build/aux/*/*.log; do [ -f "$f" ] && cp "$f" "$d"/; done
+          cd "$d" && git init -q -b preview && git add -A
+          git -c user.name=preview -c user.email=preview@users.noreply.github.com commit -qm "Showcase preview of $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "preview:refs/heads/preview/${GITHUB_REF_NAME}"
