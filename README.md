@@ -21,6 +21,17 @@ rebuilt from `main` on every push).
 | 2 | [Events, light cones and simultaneity](lessons/02-simultaneity/lesson.tex) | srkit-edu: timelike, lightlike and spacelike events; two flashes, simultaneous only for the station |
 | 3 | [The twins](lessons/03-twins/lesson.tex) | srkit-edu: to a star and back at 0.6 c, with the ship's "now" swinging at the turn; srkit-edu's `twin_paradox` to Proxima Centauri at one gravity |
 | 4 | [Acceleration and horizons](lessons/04-horizons/lesson.tex) | srkit-edu's `rindler_chase`: the horizon behind a ship holding one gravity |
+| 5 | [Across the galaxy](lessons/05-galaxy/lesson.tex) | srkit-core's one-gravity trips (Proxima to Andromeda); the Navigator crossing the galaxy, reaching Andromeda and on a log-distance chart |
+| 6 | [The sky ahead](lessons/06-sky/lesson.tex) | srkit-core's aberration and Doppler on a 360° sky at 0, 0.5, 0.9 and 0.99 c; the Navigator's sky and change of frame |
+| 7 | [Round trips and circles](lessons/07-loops/lesson.tex) | the Navigator's twins round trip, a circular orbit and the orbit's radar, with srkit-core's orbit numbers |
+| 8 | [Spacetime charts and histories](lessons/08-charts/lesson.tex) | the Navigator's 2+1D light cones, frozen-home histories, "which now?" and the Penrose diagram |
+
+Lessons 5 to 8 run SR Kit's Relativistic Navigator live inside the HTML player, each slide
+opening one of the Navigator's "Try it" presets. The PDF slides and handouts show a card in its
+place that links to the same live view on the site. The Navigator page and a small wrapper,
+[`web/play.html`](web/play.html), that opens a preset by number (`play.html?preset=7`) are
+copied to the site's `navigator/` folder. The preset numbers follow the order of the
+Navigator's "Try it" buttons in the pinned SR Kit, so check them when SR Kit moves.
 
 Lesson 1 has five slides. On "A ship at 0.6 c" the diagram grows one layer per step: the
 light cone of the launch, the ship's worldline, the ship's clock (it reads 8 years when 10
@@ -47,11 +58,13 @@ cd demo_TeXCast_SRKit
 1. Runs [`figures/`](figures/src/main.rs), a small Rust program on top of `srkit-edu` with one
    module per lesson, which writes one SVG per animation step into `build/figures/`.
 2. Converts each SVG to PDF with `rsvg-convert`.
-3. Builds each lesson with TeXCast's `tools/texcast -m all -H`, which writes into
+3. Builds each lesson with TeXCast's `tools/texcast -m all -H -S`, which writes into
    `lessons/<name>/build/`:
    - `lesson.pdf`: slides, one page per step
    - `lesson-handout.pdf`: one page per slide, in its final state
    - `lesson.html`: an HTML player that steps through the slides
+
+   `-S` makes the build fail if any text or figure doesn't fit its place on the slide.
 
 CI runs the same build on every push, checks that the figures are deterministic, and keeps
 the PDFs and HTML as a build artifact. What TeXCast lacked while building these lessons is
@@ -92,6 +105,8 @@ The submodules keep their own licences: SR Kit is MIT, TeXCast is LPPL 1.3c.
 
 - Spacetime diagrams: [SR Kit](https://github.com/TonyXTYan/SRKit), `srkit-edu`.
 - Slides, handouts and HTML: [TeXCast](https://github.com/TonyXTYan/TeXCast).
-- If a later lesson shows the sky from SR Kit's Relativistic Navigator, its star data comes from
-  SIMBAD (CDS, Strasbourg) under the ODbL and must be credited on that slide. Lesson 1 uses no
-  star data.
+- Live views (lessons 5 to 8): SR Kit's Relativistic Navigator (MIT). Its star table contains
+  information from the SIMBAD database, operated at CDS, Strasbourg, France, which is made
+  available under the ODbL; star names are from the IAU Catalog of Star Names (CC BY). Each
+  slide that shows the Navigator credits this.
+- The PDF sky in lesson 6 uses 400 made-up, evenly spread stars, not star data.

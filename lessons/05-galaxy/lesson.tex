@@ -1,0 +1,52 @@
+% Lesson 5: Across the galaxy.
+% Build from the repository root with ./build.sh 05-galaxy
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\graphicspath{{../../build/figures/}}
+\input{../navigator}
+\tcDefineRole{Ship}{2A78D6}
+\tcDefineRole{Galaxy}{006D00}
+\begin{document}
+
+\begin{tcslide}[layout=plain]{Across the galaxy}
+  \Put[in=body,align=west,width=125,id=t]{{\fontsize{20}{24}\selectfont\bfseries Across the galaxy}}
+  \Put[below=t,gap=4,width=125]{A first course in special relativity, lesson 5}
+\end{tcslide}
+
+\begin{tcslide}[steps=3,credit={Numbers: SR Kit, srkit-core (flip and burn)}]{One gravity, all the way}
+  \Put[in=figure,align=center]{\footnotesize\input{../../build/figures/l05-trips.tex}}
+  \Column{\small
+    Push at one gravity, turn round halfway, brake at one gravity.\par\medskip
+    \Anim[from=2,id=ship]{\tcRole{Ship}{Ship} years grow only like the logarithm of the distance.}\par\medskip
+    \Anim[from=3,id=galaxy]{\tcRole{Galaxy}{Galaxy} years are the distance plus about two: the ship is never far behind light.}}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,credit={\NavCredit}]{Cross the galaxy in 22 years}
+  \NavEmbed{0}{Cross the galaxy in 22 years}
+  \Column{\small
+    100{,}000 light-years at one gravity, seen at the turn-round, halfway.\par\medskip
+    \Anim[from=2,id=try]{Drag the time slider: the map, the clocks and the sky all follow the ship.}}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,credit={\NavCredit}]{To Andromeda at 100 gravities}
+  \NavEmbed{6}{To Andromeda in four and a half months}
+  \Column{\small
+    2.5 million light-years in 0.38 years of ship time.\par\medskip
+    \Anim[from=2,id=cost]{The galaxy still counts 2.5 million years: the trip is fast only for the traveller.}}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,credit={\NavCredit}]{Log distance, linear time}
+  \NavEmbed{12}{Log distance, linear time}
+  \Column{\small
+    A log scale fits 26{,}000 light-years on one chart.\par\medskip
+    \Anim[from=2,id=bend]{Light is no longer at 45\textdegree, so the past light cone bends.}}
+\end{tcslide}
+
+\begin{tcslide}[steps=1,credit={}]{Summary}
+  \Put[in=body,width=full]{\begin{itemize}
+    \item At constant acceleration, ship time grows like the log of the distance.
+    \item The galaxy's time is always at least the light travel time.
+    \item Charts of such trips need log scales, and then light is no longer at 45\textdegree.
+  \end{itemize}}
+\end{tcslide}
+\end{document}

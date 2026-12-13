@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build the course: draw the figures with SR Kit, then build every lesson with TeXCast.
 #   ./build.sh            all lessons: slides PDF, handout PDF and HTML player
+#                         (built with -S: anything that doesn't fit its place fails the build)
 #   ./build.sh 01-light   one lesson
 # Needs: Rust (cargo), rsvg-convert (librsvg), LuaLaTeX + latexmk, Python 3 and pdftocairo.
 # Output: lessons/<name>/build/  (figures in build/figures/)
@@ -20,6 +21,6 @@ ls build/figures/*.pdf | sed 's/^/  /'
 status=0
 for dir in lessons/${1:-*}/; do
   echo "== $(basename "$dir") (TeXCast)"
-  sh vendor/TeXCast/tools/texcast -m all -H "$dir/lesson.tex" || status=1
+  sh vendor/TeXCast/tools/texcast -m all -H -S "$dir/lesson.tex" || status=1
 done
 exit $status

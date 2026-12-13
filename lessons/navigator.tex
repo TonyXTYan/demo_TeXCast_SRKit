@@ -1,0 +1,19 @@
+% Shared by the lessons that embed SR Kit's Relativistic Navigator.
+% \NavEmbed{<preset>}{<what it shows>} puts the live Navigator, opened on one of its
+% "Try it" presets, in the figure area. The HTML player runs it; PDFs show a card that
+% links to it on the course site. Presets are numbered as in SR Kit's Navigator (0 is the
+% first "Try it"), at the SR Kit version pinned in vendor/SRKit. The addresses are in braces
+% because they contain "=".
+\newcommand\NavEmbed[2]{%
+  \tcEmbed[in=figure,align=center,url={../../navigator/play.html?preset=#1},
+    link={https://tonyxtyan.github.io/demo_TeXCast_SRKit/navigator/play.html?preset=#1},
+    title={Relativistic Navigator: #2}]{\NavCard{#2}}}
+\newcommand\NavCard[1]{\begin{tikzpicture}[x=1mm,y=1mm]
+    \fill[tcInk!5] (0,0) rectangle (90,62);
+    \draw[tcRule] (0,0) rectangle (90,62);
+    \node[align=center,text width=78mm,font=\large\bfseries,text=tcInk] at (45,40) {#1};
+    \node[align=center,text width=78mm,font=\small,text=tcMuted] at (45,22)
+      {Live in the HTML version of this lesson:\\ SR Kit's Relativistic Navigator.\\[2pt]
+       In a PDF, click here to open it.};
+  \end{tikzpicture}}
+\newcommand\NavCredit{Live: SR Kit Relativistic Navigator. Star data: SIMBAD (CDS, Strasbourg), ODbL}

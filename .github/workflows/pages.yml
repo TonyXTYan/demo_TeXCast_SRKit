@@ -36,6 +36,8 @@ jobs:
             mkdir -p "site/lessons/$name"
             cp "$dir"build/*.pdf "$dir"build/*.html "site/lessons/$name/"
           done
+          mkdir -p site/navigator
+          cp vendor/SRKit/navigator/relativistic-navigator.html web/play.html site/navigator/
           cp docs/index.html site/index.html
           touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
