@@ -18,6 +18,9 @@ rebuilt from `main` on every push).
 | # | Lesson | Figures |
 |---|--------|---------|
 | 1 | [Light and the postulates, c = 1](lessons/01-light/lesson.tex) | srkit-edu: a ship at 0.6 c, built up in four steps; the boost into the ship's frame in seven |
+| 2 | [Events, light cones and simultaneity](lessons/02-simultaneity/lesson.tex) | srkit-edu: timelike, lightlike and spacelike events; two flashes, simultaneous only for the station |
+| 3 | [The twins](lessons/03-twins/lesson.tex) | srkit-edu: to a star and back at 0.6 c, with the ship's "now" swinging at the turn; srkit-edu's `twin_paradox` to Proxima Centauri at one gravity |
+| 4 | [Acceleration and horizons](lessons/04-horizons/lesson.tex) | srkit-edu's `rindler_chase`: the horizon behind a ship holding one gravity |
 
 Lesson 1 has five slides. On "A ship at 0.6 c" the diagram grows one layer per step: the
 light cone of the launch, the ship's worldline, the ship's clock (it reads 8 years when 10
@@ -41,8 +44,8 @@ cd demo_TeXCast_SRKit
 
 `build.sh` does three things:
 
-1. Runs [`figures/`](figures/src/main.rs), a small Rust program on top of `srkit-edu`, which
-   writes one SVG per animation step into `build/figures/`.
+1. Runs [`figures/`](figures/src/main.rs), a small Rust program on top of `srkit-edu` with one
+   module per lesson, which writes one SVG per animation step into `build/figures/`.
 2. Converts each SVG to PDF with `rsvg-convert`.
 3. Builds each lesson with TeXCast's `tools/texcast -m all -H`, which writes into
    `lessons/<name>/build/`:
@@ -51,7 +54,8 @@ cd demo_TeXCast_SRKit
    - `lesson.html`: an HTML player that steps through the slides
 
 CI runs the same build on every push, checks that the figures are deterministic, and keeps
-the PDFs and HTML as a build artifact. A second workflow publishes them to GitHub Pages, with
+the PDFs and HTML as a build artifact. What TeXCast lacked while building these lessons is
+listed in [`docs/TEXCAST_GAPS.md`](docs/TEXCAST_GAPS.md). A second workflow publishes them to GitHub Pages, with
 [`docs/index.html`](docs/index.html) as the front page.
 
 ## How the pieces fit

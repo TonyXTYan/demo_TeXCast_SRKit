@@ -1,0 +1,34 @@
+% Lesson 4: Acceleration and horizons.
+% Build from the repository root with ./build.sh 04-horizons
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\graphicspath{{../../build/figures/}}
+\begin{document}
+
+\begin{tcslide}[layout=plain]{Acceleration and horizons}
+  \Put[in=body,align=west,width=125,id=t]{{\fontsize{20}{24}\selectfont\bfseries Acceleration and horizons}}
+  \Put[below=t,gap=4,width=125]{A first course in special relativity, lesson 4}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,credit={Units}]{Holding one gravity forever}
+  \Put[in=body,align=north west,width=130,id=a]{%
+    A ship that feels a steady push $a$ on board has \textbf{constant proper acceleration}.
+    In years and light-years, one gravity is $a \approx 1.03$\,ly/yr$^2$.}
+  \Put[below=a,gap=6,width=130]{%
+    Seen from home its speed creeps towards $c$ but never reaches it, and its worldline bends into a hyperbola
+    that hugs a light ray a distance $c^2/a \approx 0.97$ light-years behind where it started.}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,credit={Diagram: SR Kit, srkit-edu (rindler\_chase)}]{A horizon behind the ship}
+  \Put[in=body,col=1/2,align=center]{\includegraphics[width=68mm]{l04-rindler}}
+  \Put[in=body,col=2/2,align=north west,width=full]{\small
+    Home sends a flash every so often. Flashes sent before $t \approx 0.97$ years catch the ship.\par\medskip
+    Anything sent at or after it never does: it runs alongside the ship's \textbf{horizon}, the light ray the ship approaches forever.\par\medskip
+    As long as it keeps accelerating, the ship can never see home after that moment.}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,credit={Summary}]{What to keep}
+  \Put[in=body,align=center,width=115]{\tcTakeaway{An observer who keeps accelerating has a horizon: a region of spacetime whose light can never reach it.}}
+\end{tcslide}
+
+\end{document}

@@ -1,0 +1,44 @@
+% Lesson 3: The twins.
+% Build from the repository root with ./build.sh 03-twins
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\graphicspath{{../../build/figures/}}
+\tcDefineRole{Ship}{2A78D6}
+\tcDefineRole{Home}{006D00}
+\tcDefineRole{Star}{7B46C2}
+\tcDefineRole{Axes}{D55181}
+\begin{document}
+
+\begin{tcslide}[layout=plain]{The twins}
+  \Put[in=body,align=west,width=125,id=t]{{\fontsize{20}{24}\selectfont\bfseries The twins}}
+  \Put[below=t,gap=4,width=125]{A first course in special relativity, lesson 3}
+\end{tcslide}
+
+\begin{tcslide}[steps=5,credit={Diagram: SR Kit, srkit-edu}]{To a star and back at 0.6\,c}
+  \Put[in=figure,align=center,preset=only,from=1,until=1]{\includegraphics[height=64mm]{l03-bounce-step1}}
+  \Put[in=figure,align=center,preset=only,from=2,until=2]{\includegraphics[height=64mm]{l03-bounce-step2}}
+  \Put[in=figure,align=center,preset=only,from=3,until=3]{\includegraphics[height=64mm]{l03-bounce-step3}}
+  \Put[in=figure,align=center,preset=only,from=4,until=4]{\includegraphics[height=64mm]{l03-bounce-step4}}
+  \Put[in=figure,align=center,from=5,id=bounce]{\includegraphics[height=64mm]{l03-bounce-step5}}
+  \Column{\small
+    One twin stays \tcRole{Home}{home}. A \tcRole{Star}{star} is 3 light-years away.\par\medskip
+    \Anim[from=2,id=out]{The \tcRole{Ship}{ship} goes out at 0.6\,$c$: 5 years at home, 4 on board.}\par\medskip
+    \Anim[from=3,id=back]{It comes back the same way: home reads 10 years, the ship 8.}\par\medskip
+    \Anim[from=4,id=turn]{Not symmetric: at the turn the ship changes frame, and its \tcRole{Axes}{now} swings.}\par\medskip
+    \Anim[from=5,id=jump]{In the ship's now, home's clock jumps from 3.2 to 6.8 years: $3.2 + 3.6 + 3.2 = 10$.}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,credit={Diagram: SR Kit, srkit-edu (twin\_paradox)}]{Proxima Centauri and back at one gravity}
+  \Put[in=body,col=1/2,align=center]{\includegraphics[height=63mm]{l03-proxima}}
+  \Put[in=body,col=2/2,align=north west,width=full]{\small
+    A real ship can't turn instantly. This one accelerates at one gravity the whole way: speeding up, slowing down at Proxima, and the same coming home.\par\medskip
+    Home's clock reads 11.75 years at the reunion; the ship's reads 7.08.\par\medskip
+    The flashes each twin sends once a year show the asymmetry directly: the ship receives home's flashes slowly on the way out and quickly on the way back.}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,credit={Summary}]{What to keep}
+  \Put[in=body,align=center,width=115]{\tcTakeaway{The twin who changes frame ages less. Proper time is the length of a worldline, and the straight one between two events is the longest.}}
+  \Put[in=body,align=south east]{\tcSmallFont Next: acceleration and horizons}
+\end{tcslide}
+
+\end{document}

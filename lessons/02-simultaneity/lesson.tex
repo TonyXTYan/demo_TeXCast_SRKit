@@ -1,0 +1,46 @@
+% Lesson 2: Events, light cones and simultaneity.
+% Build from the repository root with ./build.sh 02-simultaneity
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\graphicspath{{../../build/figures/}}
+\tcDefineRole{Light}{C78300}
+\tcDefineRole{Ship}{2A78D6}
+\tcDefineRole{Station}{006D00}
+\tcDefineRole{Axes}{D55181}
+\begin{document}
+
+\begin{tcslide}[layout=plain]{Events, light cones and simultaneity}
+  \Put[in=body,align=west,width=125,id=t]{{\fontsize{20}{24}\selectfont\bfseries Events, light cones and simultaneity}}
+  \Put[below=t,gap=4,width=125]{A first course in special relativity, lesson 2}
+\end{tcslide}
+
+\begin{tcslide}[steps=4,credit={Diagram: SR Kit, srkit-edu}]{Three ways to be apart}
+  \Put[in=figure,align=center,preset=only,from=1,until=1]{\includegraphics[height=62mm]{l02-cone-step1}}
+  \Put[in=figure,align=center,preset=only,from=2,until=2]{\includegraphics[height=62mm]{l02-cone-step2}}
+  \Put[in=figure,align=center,preset=only,from=3,until=3]{\includegraphics[height=62mm]{l02-cone-step3}}
+  \Put[in=figure,align=center,from=4,id=cone]{\includegraphics[height=62mm]{l02-cone-step4}}
+  \Column{\small
+    An \textbf{event} is a place at a time. Its \tcRole{Light}{light cone} is where its light can go, and where light reaching it came from.\par\medskip
+    \Anim[from=2,id=timelike]{\textbf{A} is inside: a ship slower than light can be at Here and at A. Every observer agrees A is later.}\par\medskip
+    \Anim[from=3,id=lightlike]{\textbf{B} is on the cone: only light joins them.}\par\medskip
+    \Anim[from=4,id=spacelike]{\textbf{C} is outside: nothing can go from one to the other, and observers disagree about which came first.}}
+\end{tcslide}
+
+\begin{tcslide}[steps=4,credit={Diagram: SR Kit, srkit-edu}]{Simultaneous for whom?}
+  \Put[in=figure,align=center,preset=only,from=1,until=1]{\includegraphics[width=88mm]{l02-sim-step1}}
+  \Put[in=figure,align=center,preset=only,from=2,until=2]{\includegraphics[width=88mm]{l02-sim-step2}}
+  \Put[in=figure,align=center,preset=only,from=3,until=3]{\includegraphics[width=88mm]{l02-sim-step3}}
+  \Put[in=figure,align=center,from=4,id=sim]{\includegraphics[width=88mm]{l02-sim-step4}}
+  \Column{\small
+    Two \tcRole{Light}{flashes}, 3 light-years either side of the \tcRole{Station}{station}, both at $t = 2$.\par\medskip
+    \Anim[from=2,id=ship]{A \tcRole{Ship}{ship} passes the station at 0.6\,$c$.}\par\medskip
+    \Anim[from=3,id=now]{The ship's \tcRole{Axes}{now} through the midpoint is tilted: the right flash is already past, the left still to come.}\par\medskip
+    \Anim[from=4,id=shipframe]{In the ship's frame: right flash at $t' = 0.25$, left at $t' = 4.75$. They are outside each other's light cones, so neither order is wrong.}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,credit={Summary}]{What to keep}
+  \Put[in=body,align=center,width=115]{\tcTakeaway{Inside the light cone, the order of events is the same for everyone. Outside it, ``at the same time'' depends on who is asking.}}
+  \Put[in=body,align=south east]{\tcSmallFont Next: the twins}
+\end{tcslide}
+
+\end{document}
