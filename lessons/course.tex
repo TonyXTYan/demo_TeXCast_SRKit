@@ -1,0 +1,42 @@
+% Shared by every lesson: the lessons in order, and the slide that ends each lesson.
+%
+% \LessonEnd{<n>} adds a last slide with links to the next lesson, the previous one and
+% the course contents. The links use TeXCast's \DeckLink: the slides PDF opens the other
+% lesson's PDF, and the HTML player opens its HTML. Paths are relative and follow the
+% course site's layout (site/lessons/<dir>/lesson.*, contents at site/index.html), which
+% ./build.sh also assembles locally in site/.
+\newcommand\CourseLesson[3]{% number, directory, title
+  \expandafter\def\csname CourseDir#1\endcsname{#2}%
+  \expandafter\def\csname CourseTitle#1\endcsname{#3}}
+\CourseLesson{1}{01-light}{Light and the postulates, $c = 1$}
+\CourseLesson{2}{02-simultaneity}{Events, light cones and simultaneity}
+\CourseLesson{3}{03-twins}{The twins}
+\CourseLesson{4}{04-horizons}{Acceleration and horizons}
+\CourseLesson{5}{05-galaxy}{Across the galaxy}
+\CourseLesson{6}{06-sky}{The sky ahead}
+\CourseLesson{7}{07-loops}{Round trips and circles}
+\CourseLesson{8}{08-charts}{Spacetime charts and histories}
+\newcommand\CourseLast{8}
+% a link to lesson <n>: \LessonLink{<n>}{<text>}, in the course site's link colour
+\definecolor{CourseLink}{HTML}{2A78D6}
+\newcommand\LessonLink[2]{\DeckLink{../\csname CourseDir#1\endcsname/lesson}{\textcolor{CourseLink}{#2}}}
+\newcommand\CourseHref[2]{\href{#1}{\textcolor{CourseLink}{#2}}}
+\newcommand\LessonEnd[1]{%
+  \begin{tcslide}[layout=plain,credit={}]{Where next}
+    \Put[in=body,align=west,width=125,id=next]{%
+      \ifnum#1<\CourseLast\relax
+        {\small\color{tcMuted}Next: lesson \the\numexpr#1+1\relax}\par\smallskip
+        {\fontsize{20}{24}\selectfont\bfseries
+          \LessonLink{\the\numexpr#1+1\relax}{\csname CourseTitle\the\numexpr#1+1\endcsname\ $\rightarrow$}}%
+      \else
+        {\small\color{tcMuted}That is the end of the course.}\par\smallskip
+        {\fontsize{20}{24}\selectfont\bfseries
+          \CourseHref{../../navigator/relativistic-navigator.html}{Fly the Navigator yourself $\rightarrow$}}%
+      \fi}
+    \Put[below=next,gap=8,width=125]{%
+      \ifnum#1>1\relax
+        \LessonLink{\the\numexpr#1-1\relax}{$\leftarrow$ Lesson \the\numexpr#1-1\relax:
+          \csname CourseTitle\the\numexpr#1-1\endcsname}\qquad
+      \fi
+      \CourseHref{../../index.html}{All lessons}}
+  \end{tcslide}}

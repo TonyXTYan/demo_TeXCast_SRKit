@@ -4,6 +4,7 @@
 % into build/figures/ before LaTeX runs.
 \documentclass[aspectratio=169]{beamer}
 \usepackage[short]{texcast}
+\input{../course}
 \graphicspath{{../../build/figures/}}
 \tcDefineRole{Light}{C78300}
 \tcDefineRole{Ship}{2A78D6}
@@ -64,7 +65,8 @@
 
 \begin{tcslide}[layout=full,credit={Summary}]{What to keep}
   \Put[in=body,align=center,width=115]{\tcTakeaway{Same laws in every inertial frame, and the same speed of light. With $c = 1$, light is at $45^\circ$ on every spacetime diagram.}}
-  \Put[in=body,align=south east]{\tcSmallFont Next: events, light cones and causality}
 \end{tcslide}
+
+\LessonEnd{1}
 
 \end{document}

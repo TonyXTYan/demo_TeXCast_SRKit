@@ -51,7 +51,7 @@ handout shows the final state of each slide.
 ## Build
 
 You need Rust (`cargo`), `rsvg-convert` (librsvg), a TeX distribution with LuaLaTeX and
-`latexmk`, Python 3, `pdftocairo` (Poppler), Node.js, and Chrome or Chromium for the PDF
+`latexmk`, Python 3 with `pypdf` (for the links in the HTML), `pdftocairo` (Poppler), Node.js, and Chrome or Chromium for the PDF
 stills of the Navigator panels (set `CHROME` if it isn't on the path). Without Chrome the
 build stops at those stills (`-S`); `tools/texcast` without `-S` builds with placeholders.
 
@@ -62,7 +62,7 @@ cd demo_TeXCast_SRKit
 ./build.sh 01-light    # one lesson
 ```
 
-`build.sh` does three things:
+`build.sh` does four things:
 
 1. Runs [`figures/`](figures/src/main.rs), a small Rust program on top of `srkit-edu` with one
    module per lesson, which writes one SVG per animation step into `build/figures/`.
@@ -74,9 +74,16 @@ cd demo_TeXCast_SRKit
    - `lesson.html`: an HTML player that steps through the slides
 
    `-S` makes the build fail if any text or figure doesn't fit its place on the slide.
+4. When it builds every lesson, puts the course site together in `site/`, laid out as it is
+   published, so the links between lessons work locally too (open `site/index.html`).
 
-CI runs the same build on every push, checks that the figures are deterministic and that the
-Navigator stills were drawn, and keeps
+Every lesson ends on a "Where next" slide ([`lessons/course.tex`](lessons/course.tex)) with
+links to the next lesson, the previous one and the contents. They are TeXCast deck links
+(`\DeckLink`): the slides PDF opens the other lesson's PDF, and the HTML player its HTML.
+
+CI runs the same build on every push, checks that the figures are deterministic, that the
+Navigator stills were drawn and that every lesson links to its neighbours
+([`tools/check_links.py`](tools/check_links.py)), and keeps
 the PDFs and HTML as a build artifact. What TeXCast lacked while building these lessons is
 listed in [`docs/TEXCAST_GAPS.md`](docs/TEXCAST_GAPS.md). A second workflow publishes them to GitHub Pages, with
 [`docs/index.html`](docs/index.html) as the front page.

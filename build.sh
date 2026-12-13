@@ -3,9 +3,12 @@
 #   ./build.sh            all lessons: slides PDF, handout PDF and HTML player
 #                         (built with -S: anything that doesn't fit its place fails the build)
 #   ./build.sh 01-light   one lesson
-# Needs: Rust (cargo), rsvg-convert (librsvg), LuaLaTeX + latexmk, Python 3, pdftocairo, Node.js
+# Needs: Rust (cargo), rsvg-convert (librsvg), LuaLaTeX + latexmk, Python 3 with pypdf (for the
+# links in the HTML), pdftocairo, Node.js
 # and Chrome or Chromium (CHROME=...) for the PDF stills of the Navigator panels.
-# Output: lessons/<name>/build/  (figures in build/figures/)
+# Output: lessons/<name>/build/  (figures in build/figures/). A full build also puts the
+# course site together in site/, laid out as it is published, so the links between lessons
+# work there (open site/index.html).
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$root"
@@ -24,4 +27,16 @@ for dir in lessons/${1:-*}/; do
   echo "== $(basename "$dir") (TeXCast)"
   sh vendor/TeXCast/tools/texcast -m all -H -S "$dir/lesson.tex" || status=1
 done
+if [ -z "${1:-}" ]; then
+  echo "== site/"
+  rm -rf site && mkdir -p site/lessons site/navigator
+  for dir in lessons/*/; do
+    name=$(basename "$dir")
+    mkdir -p "site/lessons/$name"
+    cp "$dir"build/*.pdf "$dir"build/*.html "site/lessons/$name/"
+  done
+  cp vendor/SRKit/navigator/relativistic-navigator.html web/play.html site/navigator/
+  cp docs/index.html site/index.html
+  touch site/.nojekyll
+fi
 exit $status

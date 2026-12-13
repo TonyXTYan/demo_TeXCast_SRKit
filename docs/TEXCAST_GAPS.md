@@ -13,6 +13,7 @@ didn't do, how this demo worked around it, and what TeXCast could add. Started a
 | 6 | No way to show a live web page (SR Kit's Navigator) on a slide. | None possible. | *Built:* `\Embed[url=...]{still}`: the page runs in the HTML player while the slide shows; PDFs show the still, linked to the page. Lessons 5 to 8 use it. | Small |
 | 7 | The still for a live embed has to be made by hand. There's no browser in this build to screenshot the Navigator, and srkit-edu only draws 1+1D. | A text card that says the view is live in the HTML version, with a link. | *Built:* SR Kit ships the Navigator's panels as components (`srkit-views.js`), and TeXCast draws component stills in headless Chrome. Lessons 5 to 8 now use them in place of the embeds, with real stills in the PDFs. | Needed design |
 | 8 | (SR Kit, not TeXCast.) The Navigator has no URL for its "Try it" presets. | `web/play.html` loads the Navigator and presses the preset's button. | An `?preset=` or `#preset` parameter in the Navigator. | Small |
+| 9 | A lesson can't link to the next lesson: the HTML player kept only web links, and only with `-P`. | None. | *Built:* `\DeckLink{../02-x/lesson}{text}` (TeXCast decision 26) opens the other deck's PDF from the PDF and its HTML from the HTML; links now work in every HTML build. Every lesson ends with one. | Small |
 
 ## Where it stopped, and what came next
 

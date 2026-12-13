@@ -18,10 +18,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk \
-            librsvg2-bin poppler-utils
+            librsvg2-bin poppler-utils python3-pypdf
       - name: Install Rust (SR Kit's pinned toolchain)
         run: rustup toolchain install 1.85.1 --profile minimal && rustup default 1.85.1
-      - name: Build every lesson
+      - name: Build every lesson and the site
         run: ./build.sh
       - name: Component stills were drawn
         # the Navigator panels' PDF stills are drawn by Chrome; a blank still is tiny
@@ -33,8 +33,8 @@ jobs:
           done
           [ "$n" -gt 0 ] || { echo "no component stills"; exit 1; }
           echo "$n component stills drawn"
-          for f in lessons/06-sky/build/aux/stills/tc-component-1-2.png lessons/08-charts/build/aux/stills/tc-component-2-2.png; do
-            echo "STILL $(base64 -w0 "$f")"; done
+      - name: Lessons link to each other
+        run: python3 tools/check_links.py
       - name: Figures are deterministic
         run: |
           cargo run --release --quiet --manifest-path figures/Cargo.toml -- build/figures-again
