@@ -1,0 +1,52 @@
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install TeX Live, librsvg and Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk \
+            librsvg2-bin poppler-utils
+      - name: Install Rust (SR Kit's pinned toolchain)
+        run: rustup toolchain install 1.85.1 --profile minimal && rustup default 1.85.1
+      - name: Build every lesson
+        run: ./build.sh
+      - name: Assemble the site
+        run: |
+          mkdir -p site/lessons
+          for dir in lessons/*/; do
+            name=$(basename "$dir")
+            mkdir -p "site/lessons/$name"
+            cp "$dir"build/*.pdf "$dir"build/*.html "site/lessons/$name/"
+          done
+          cp docs/index.html site/index.html
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

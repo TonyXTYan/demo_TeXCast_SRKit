@@ -10,16 +10,22 @@ A first course in special relativity, built from two tools:
 
 This is a demo: it shows how the two fit together, one lesson at a time.
 
+**Site:** https://tonyxtyan.github.io/demo_TeXCast_SRKit/ (the HTML player, slides and handouts,
+rebuilt from `main` on every push).
+
 ## Lessons
 
 | # | Lesson | Figures |
 |---|--------|---------|
-| 1 | [Light and the postulates, c = 1](lessons/01-light/lesson.tex) | srkit-edu: a ship at 0.6 c, built up in four steps |
+| 1 | [Light and the postulates, c = 1](lessons/01-light/lesson.tex) | srkit-edu: a ship at 0.6 c, built up in four steps; the boost into the ship's frame in seven |
 
 Lesson 1 has five slides. On "A ship at 0.6 c" the diagram grows one layer per step: the
 light cone of the launch, the ship's worldline, the ship's clock (it reads 8 years when 10
-have passed at home), then the ship's own axes, tilted towards the light cone. The handout
-shows the final state.
+have passed at home), then the ship's own axes, tilted towards the light cone. On "Turning
+into the ship's frame" the same events are redrawn by an observer who speeds up from the
+station to the ship in equal steps of rapidity, the way SR Kit's Navigator turns its spacetime
+chart between frames: the ship's worldline stands up, the station's tips over, and light stays
+at 45°. The handout shows the final state of each slide.
 
 ## Build
 
@@ -45,7 +51,8 @@ cd demo_TeXCast_SRKit
    - `lesson.html`: an HTML player that steps through the slides
 
 CI runs the same build on every push, checks that the figures are deterministic, and keeps
-the PDFs and HTML as a build artifact.
+the PDFs and HTML as a build artifact. A second workflow publishes them to GitHub Pages, with
+[`docs/index.html`](docs/index.html) as the front page.
 
 ## How the pieces fit
 
@@ -71,7 +78,7 @@ git -C vendor/TeXCast pull origin main
 - **Lesson text, slides, handouts and figures** (everything under `lessons/` and the diagrams
   the build produces): [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0)
   (CC BY 4.0).
-- **Code** (`figures/`, `build.sh`, the CI workflow): [MIT](LICENSE).
+- **Code** (`figures/`, `build.sh`, the workflows, the site's front page): [MIT](LICENSE).
 
 Copyright (c) 2026 TonyXTYan.
 

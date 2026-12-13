@@ -6,7 +6,9 @@
 //!
 //! Every figure is deterministic, byte for byte, so the SVGs can be checked in CI.
 //! Lesson 1 ("Light and the postulates, c = 1") builds the "ship at 0.6 c" diagram in
-//! four layers, one SVG per animation step, all with the same window so they line up.
+//! four layers, one SVG per animation step, all with the same window so they line up, then
+//! boosts the same scene from the station's frame into the ship's frame in equal steps of
+//! rapidity, the way SR Kit's Navigator turns its spacetime chart from one frame to another.
 
 use std::{fs, path::Path, process::ExitCode};
 
@@ -76,6 +78,75 @@ fn ship_at_0_6(layer: Layer, theme: Theme) -> Result<String, Error> {
     Ok(diagram.render())
 }
 
+/// Steps of the boost from the station's frame (step 0) to the ship's (step `BOOST_STEPS`).
+const BOOST_STEPS: u32 = 6;
+
+/// Lesson 1: the station and the ship at 0.6 c, drawn by an observer whose rapidity is
+/// `step / BOOST_STEPS` of the ship's. Equal steps in rapidity look like a steady turn,
+/// because rapidities add along one axis where velocities do not.
+fn boost(step: u32, theme: Theme) -> Result<String, Error> {
+    let origin = Event::new(0.0, Vec3::ZERO);
+    let v = 0.6;
+    let velocity = Vec3::new(v, 0.0, 0.0);
+    let station = WorldlineBuf::new([Segment::rest(-20.0, 20.0, Vec3::ZERO)], 0.0, 0.0)
+        .map_err(|_| Error::NonFinite)?;
+    let ship = WorldlineBuf::new(
+        [Segment::inertial(-20.0, 20.0, velocity * -20.0, velocity)],
+        0.0,
+        0.0,
+    )
+    .map_err(|_| Error::NonFinite)?;
+    let (station, ship) = (station.view(), ship.view());
+    let ship_frame = Frame::moving_with(&ship, 0.0, Vec3::X)?;
+    let station_frame = Frame::new(origin, 0.0);
+    let observer = Frame::new(
+        origin,
+        ship_frame.rapidity * f64::from(step) / f64::from(BOOST_STEPS),
+    );
+
+    let view = View::equal_scales((-5.0, 5.0), (-1.0, 8.0), 40.0).frame(observer);
+    let mut diagram = Diagram::new(view)?;
+    // As for the ship diagram: no legend and no title, so every step shares one layout.
+    diagram
+        .theme(theme)
+        .legend(false)
+        .axis_titles("x (ly)", "t (yr)");
+    diagram
+        .light_cone(
+            origin,
+            Cone::Both,
+            "Light cone of the meeting",
+            Style::light(),
+        )?
+        .frame_axes(
+            station_frame,
+            "Station's axes",
+            Style::new(Colour::Series(2), 1.25, Dash::DashDot),
+        )?
+        .frame_axes(
+            ship_frame,
+            "Ship's axes",
+            Style::new(Colour::Series(1), 1.25, Dash::DashDot),
+        )?
+        .worldline(&station, "Station", Style::series(2))?
+        .worldline(&ship, "Ship", Style::series(0))?
+        .proper_time_ticks(
+            &station,
+            1.0,
+            TickNumbers::None,
+            "Station clock, every year",
+            Style::series(2),
+        )?
+        .proper_time_ticks(
+            &ship,
+            1.0,
+            TickNumbers::None,
+            "Ship clock, every year",
+            Style::series(0),
+        )?;
+    Ok(diagram.render())
+}
+
 fn write(dir: &Path, name: &str, svg: Result<String, Error>) -> Result<(), String> {
     let svg = svg.map_err(|e| format!("{name}: {e}"))?;
     fs::write(dir.join(name), svg).map_err(|e| format!("{name}: {e}"))
@@ -94,6 +165,13 @@ fn main() -> ExitCode {
                 dir,
                 &format!("l01-ship-step{n}.svg"),
                 ship_at_0_6(layer, Theme::Light),
+            )?;
+        }
+        for step in 0..=BOOST_STEPS {
+            write(
+                dir,
+                &format!("l01-boost-step{step}.svg"),
+                boost(step, Theme::Light),
             )?;
         }
         Ok(())
