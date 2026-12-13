@@ -22,9 +22,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk \
-            librsvg2-bin poppler-utils python3-pypdf tex-gyre
+            librsvg2-bin poppler-utils python3-pypdf fonts-texgyre
       - name: Which TeX Gyre Heros files TeX can see
-        run: kpsewhich texgyreheros-regular.otf || true; ls /usr/share/texmf/fonts/opentype/public/tex-gyre 2>/dev/null | head -3 || true
+        run: fc-list | grep -i 'heros' | head -3 || true
       - name: Build the showcase
         run: ./build.sh showcase
       - name: The showcase's numbers and scenes agree with SR Kit

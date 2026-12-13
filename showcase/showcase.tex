@@ -22,7 +22,7 @@
 % a live scene behind the whole slide: \Scene[<more keys>]{<component>}{<params>}
 \NewDocumentCommand\Scene{O{}mm}{%
   \Component[in=page,align=south west,width=160,height=90,behind,script/.expanded=\Scenes,
-    params={#3},#1]{#2}}
+    types={mode=discrete},params={#3},#1]{#2}}
 % a see-through panel in the right-hand column
 \newcommand\Glass[2][42]{\Put[in=column,align=north west,width=#1,
   node={fill=tcPanel,fill opacity=.82,text opacity=1,rounded corners=1.4mm,inner sep=2.6mm}]{#2}}
@@ -168,7 +168,7 @@
     {mode=fourv,ox=55,oy=14,u=19,x0=9,x1=100,y0=10,y1=75.2,phi=0,swing=0,fan=1,t=1}
   \Glass{%
     Every \cM{four-velocity} ends on the same \cI{hyperbola}:
-    \[u^\mu=\gamma\,(c,\ \mathbf v),\qquad \cI{u\cdot u}=\gamma^2(c^2-v^2)=c^2\]
+    \[u^\mu=\gamma\,(c,\ \mathbf v)\]\[\cI{u\cdot u}=\gamma^2(c^2-v^2)=c^2\]
     \Anim[from=2]{You always move through spacetime at $c$. Sit still and all of it goes into time;
       move through space and less is left for your clock. \cL{Light} puts it all into space: $d\tau=0$.}}
 \end{tcslide}
