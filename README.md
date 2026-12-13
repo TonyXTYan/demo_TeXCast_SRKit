@@ -1,4 +1,4 @@
-# demo_texcast_srkit
+# demo_TeXCast_SRKit
 
 A first course in special relativity, built from two tools:
 
@@ -27,8 +27,8 @@ You need Rust (`cargo`), `rsvg-convert` (librsvg), a TeX distribution with LuaLa
 `latexmk`, Python 3 and `pdftocairo` (Poppler).
 
 ```sh
-git clone --recurse-submodules https://github.com/TonyXTYan/demo_texcast_srkit.git
-cd demo_texcast_srkit
+git clone --recurse-submodules https://github.com/TonyXTYan/demo_TeXCast_SRKit.git
+cd demo_TeXCast_SRKit
 ./build.sh             # every lesson
 ./build.sh 01-light    # one lesson
 ```
