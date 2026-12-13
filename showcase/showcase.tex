@@ -32,7 +32,7 @@
 
 % ------------------------------------------------------------------ 1
 \begin{tcslide}[layout=plain,name=cold-open]{Everything moves at the speed of light}
-  \Scene{sc-sky}{beta=0,lon=205,lat=-14,fov=118,spin=0.35,labels=1,t=0}
+  \Scene[types={quiet=discrete}]{sc-sky}{beta=0,lon=205,lat=-14,fov=118,spin=0.35,labels=1,quiet=0 0 100 40,t=0}
   \Put[in=body,align=south west,width=120,id=title]{%
     {\color{tcMuted}\fontsize{8}{10}\selectfont\addfontfeatures{LetterSpace=12}SPECIAL RELATIVITY IN TWELVE SCENES}\par\smallskip
     {\fontsize{25}{28}\selectfont Everything moves\\at the speed of light}}
@@ -171,7 +171,7 @@
 
 % ------------------------------------------------------------------ 12
 \begin{tcslide}[layout=plain,name=credits]{Credits}
-  \Scene{sc-sky}{beta=0,lon=205,lat=-14,fov=118,spin=0.35,labels=0.6,gain=-0.4,t=0}
+  \Scene[types={quiet=discrete}]{sc-sky}{beta=0,lon=205,lat=-14,fov=118,spin=0.35,labels=0.6,gain=-0.4,quiet=0 0 120 75,t=0}
   \Put[in=body,align=west,width=104,node={fill=tcPanel,fill opacity=.82,text opacity=1,rounded corners=1.4mm,inner sep=3mm}]{%
     {\fontsize{14}{17}\selectfont Made with}\par\medskip
     \cL{TeXCast}: one LaTeX source, as slides, handouts and this player.\par

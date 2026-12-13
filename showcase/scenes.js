@@ -183,6 +183,7 @@
        fov     field of view across the box, degrees (stereographic projection)
        ring    0..1: draw where the stars that were at right angles to the motion are now seen
        labels  0..1: names of the brightest stars
+       quiet   x0,y0,x1,y1 in mm (y up): no names inside this box, where the slide's text is
        gain    brightness: 0 is the naked eye (stars down to about V = 6.5 show)
      Optics: aberration and Doppler from SR Kit (optics.observe). A star's brightness in V is that of a
      blackbody at its temperature: seen from a moving ship a point source's spectrum at frequency nu is
@@ -241,7 +242,9 @@
         COL.inv, 0.28, 0.55 * ring, [1.2, 1.2]);
       spark(ctx, cx, cy, 0.5, COL.light, 0.6 * ring);
     }
-    for (const [n, X, Y, rad] of named) text(ctx, n, X + rad * 0.6 + 1.2, Y - 1.2, 2.3, COL.dim, 0.75 * labels);
+    const q = String(P.quiet || '').split(/[ ;]/).map(Number);
+    const quiet = q.length === 4 && q.every(Number.isFinite) ? q : null;
+    for (const [n, X, Y, rad] of named) if (!quiet || X < quiet[0] - 2 || X > quiet[2] || Y < quiet[1] || Y > quiet[3] + 3) text(ctx, n, X + rad * 0.6 + 1.2, Y - 1.2, 2.3, COL.dim, 0.75 * labels);
   });
 
   // ------------------------------------------------------------------ the light clock
