@@ -25,7 +25,7 @@ ls build/figures/*.pdf | sed 's/^/  /'
 status=0
 for dir in lessons/${1:-*}/; do
   echo "== $(basename "$dir") (TeXCast)"
-  sh vendor/TeXCast/tools/texcast -m all -H -S "$dir/lesson.tex" || status=1
+  sh vendor/TeXCast/tools/texcast -m all -P -S "$dir/lesson.tex" || status=1
 done
 if [ -z "${1:-}" ]; then
   echo "== site/"
