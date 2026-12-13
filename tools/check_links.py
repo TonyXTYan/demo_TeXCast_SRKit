@@ -21,7 +21,9 @@ def report(ok, what):
 def pdf_targets(path):
     out = []
     for page in PdfReader(path).pages:
-        for a in page.get('/Annots') or []:
+        annots = page.get('/Annots')
+        annots = annots.get_object() if hasattr(annots, 'get_object') else annots   # older pypdf
+        for a in annots or []:
             act = a.get_object().get('/A') or {}
             act = act.get_object() if hasattr(act, 'get_object') else act
             t = act.get('/F') if act.get('/S') == '/GoToR' else act.get('/URI') if act.get('/S') == '/URI' else None
