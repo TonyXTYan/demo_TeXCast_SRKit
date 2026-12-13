@@ -3,7 +3,8 @@
 #   ./build.sh            all lessons: slides PDF, handout PDF and HTML player
 #                         (built with -S: anything that doesn't fit its place fails the build)
 #   ./build.sh 01-light   one lesson
-# Needs: Rust (cargo), rsvg-convert (librsvg), LuaLaTeX + latexmk, Python 3 and pdftocairo.
+# Needs: Rust (cargo), rsvg-convert (librsvg), LuaLaTeX + latexmk, Python 3, pdftocairo, Node.js
+# and Chrome or Chromium (CHROME=...) for the PDF stills of the Navigator panels.
 # Output: lessons/<name>/build/  (figures in build/figures/)
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

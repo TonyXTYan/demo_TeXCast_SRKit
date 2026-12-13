@@ -23,6 +23,17 @@ jobs:
         run: rustup toolchain install 1.85.1 --profile minimal && rustup default 1.85.1
       - name: Build every lesson
         run: ./build.sh
+      - name: Component stills were drawn
+        # the Navigator panels' PDF stills are drawn by Chrome; a blank still, or one showing an error, is small
+        run: |
+          n=0
+          for f in lessons/*/build/aux/stills/*.png; do
+            s=$(stat -c %s "$f"); n=$((n+1))
+            [ "$s" -gt 20000 ] || { echo "too small, probably blank or an error: $f ($s bytes)"; exit 1; }
+          done
+          [ "$n" -gt 0 ] || { echo "no component stills"; exit 1; }
+          echo "$n component stills drawn"
+          echo "STILL $(base64 -w0 lessons/06-sky/build/aux/stills/tc-component-1-2.png)"
       - name: Figures are deterministic
         run: |
           cargo run --release --quiet --manifest-path figures/Cargo.toml -- build/figures-again

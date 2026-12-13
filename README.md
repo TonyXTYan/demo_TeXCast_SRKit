@@ -17,7 +17,7 @@ rebuilt from `main` on every push).
 
 | # | Lesson | Figures |
 |---|--------|---------|
-| 1 | [Light and the postulates, c = 1](lessons/01-light/lesson.tex) | srkit-edu: a ship at 0.6 c, built up in four steps; the boost into the ship's frame in seven |
+| 1 | [Light and the postulates, c = 1](lessons/01-light/lesson.tex) | srkit-edu: a ship at 0.6 c, built up in four steps; the boost into the ship's frame as one smooth turn |
 | 2 | [Events, light cones and simultaneity](lessons/02-simultaneity/lesson.tex) | srkit-edu: timelike, lightlike and spacelike events; two flashes, simultaneous only for the station |
 | 3 | [The twins](lessons/03-twins/lesson.tex) | srkit-edu: to a star and back at 0.6 c, with the ship's "now" swinging at the turn; srkit-edu's `twin_paradox` to Proxima Centauri at one gravity |
 | 4 | [Acceleration and horizons](lessons/04-horizons/lesson.tex) | srkit-edu's `rindler_chase`: the horizon behind a ship holding one gravity |
@@ -26,25 +26,34 @@ rebuilt from `main` on every push).
 | 7 | [Round trips and circles](lessons/07-loops/lesson.tex) | the Navigator's twins round trip, a circular orbit and the orbit's radar, with srkit-core's orbit numbers |
 | 8 | [Spacetime charts and histories](lessons/08-charts/lesson.tex) | the Navigator's 2+1D light cones, frozen-home histories, "which now?" and the Penrose diagram |
 
-Lessons 5 to 8 run SR Kit's Relativistic Navigator live inside the HTML player, each slide
-opening one of the Navigator's "Try it" presets. The PDF slides and handouts show a card in its
-place that links to the same live view on the site. The Navigator page and a small wrapper,
-[`web/play.html`](web/play.html), that opens a preset by number (`play.html?preset=7`) are
-copied to the site's `navigator/` folder. The preset numbers follow the order of the
-Navigator's "Try it" buttons in the pinned SR Kit, so check them when SR Kit moves.
+Lessons 5 to 8 show panels of SR Kit's Relativistic Navigator (the sky, the maps, the
+spacetime charts and the histories), drawn by SR Kit itself: SR Kit ships them as components,
+[`srkit-views.js`](https://github.com/TonyXTYan/SRKit/blob/main/navigator/README.md#views), and
+[`web/srkit-texcast.js`](web/srkit-texcast.js) registers each as a TeXCast component
+(`srkit-sky`, `srkit-map`, ...). `\NavView` in [`lessons/navigator.tex`](lessons/navigator.tex)
+places one, opened on one of the Navigator's "Things to try" presets; TeXCast tweens its ship
+time, so the ship flies between steps in the HTML player, and the PDFs show a still of each
+step, drawn by the same code in a headless Chrome. The preset numbers follow the order of the
+Navigator's list in the pinned SR Kit, so check them when SR Kit moves. The full Navigator,
+with [`web/play.html`](web/play.html), which opens a preset by number (`play.html?preset=7`),
+is still published in the site's `navigator/` folder, and slides link to it.
 
 Lesson 1 has five slides. On "A ship at 0.6 c" the diagram grows one layer per step: the
 light cone of the launch, the ship's worldline, the ship's clock (it reads 8 years when 10
 have passed at home), then the ship's own axes, tilted towards the light cone. On "Turning
 into the ship's frame" the same events are redrawn by an observer who speeds up from the
-station to the ship in equal steps of rapidity, the way SR Kit's Navigator turns its spacetime
-chart between frames: the ship's worldline stands up, the station's tips over, and light stays
-at 45°. The handout shows the final state of each slide.
+station to the ship, evenly in rapidity, the way SR Kit's Navigator turns its spacetime chart
+between frames: the ship's worldline stands up, the station's tips over, and light stays at 45°.
+That diagram is a TeXCast component, [`web/boost.js`](web/boost.js), whose observer speed is a
+`speed` parameter: the HTML player turns it smoothly, and the PDF shows 0, 1/3 and 0.6 c. The
+handout shows the final state of each slide.
 
 ## Build
 
 You need Rust (`cargo`), `rsvg-convert` (librsvg), a TeX distribution with LuaLaTeX and
-`latexmk`, Python 3 and `pdftocairo` (Poppler).
+`latexmk`, Python 3, `pdftocairo` (Poppler), Node.js, and Chrome or Chromium for the PDF
+stills of the Navigator panels (set `CHROME` if it isn't on the path). Without Chrome the
+build stops at those stills (`-S`); `tools/texcast` without `-S` builds with placeholders.
 
 ```sh
 git clone --recurse-submodules https://github.com/TonyXTYan/demo_TeXCast_SRKit.git
@@ -66,7 +75,8 @@ cd demo_TeXCast_SRKit
 
    `-S` makes the build fail if any text or figure doesn't fit its place on the slide.
 
-CI runs the same build on every push, checks that the figures are deterministic, and keeps
+CI runs the same build on every push, checks that the figures are deterministic and that the
+Navigator stills were drawn, and keeps
 the PDFs and HTML as a build artifact. What TeXCast lacked while building these lessons is
 listed in [`docs/TEXCAST_GAPS.md`](docs/TEXCAST_GAPS.md). A second workflow publishes them to GitHub Pages, with
 [`docs/index.html`](docs/index.html) as the front page.
@@ -75,8 +85,10 @@ listed in [`docs/TEXCAST_GAPS.md`](docs/TEXCAST_GAPS.md). A second workflow publ
 
 - **Figures:** each lesson's diagrams are drawn in Rust with `srkit-edu`. A stepped figure is
   drawn as several SVGs with the same window, so the layers line up exactly.
-- **Animation:** the slide shows one SVG per step with TeXCast's `only` preset; the last one is
-  the final state used in the handout.
+- **Animation:** most slides show one SVG per step with TeXCast's `only` preset; the last one
+  is the final state used in the handout. Where something moves (lesson 1's boost, the
+  Navigator's ship), a TeXCast component takes key values per step and TeXCast tweens between
+  them.
 - **Text:** the slide's own words name each line, in the same colour roles as the diagram, so
   the diagrams need no legend.
 
@@ -105,7 +117,7 @@ The submodules keep their own licences: SR Kit is MIT, TeXCast is LPPL 1.3c.
 
 - Spacetime diagrams: [SR Kit](https://github.com/TonyXTYan/SRKit), `srkit-edu`.
 - Slides, handouts and HTML: [TeXCast](https://github.com/TonyXTYan/TeXCast).
-- Live views (lessons 5 to 8): SR Kit's Relativistic Navigator (MIT). Its star table contains
+- Navigator panels (lessons 5 to 8): SR Kit's Relativistic Navigator and its views (MIT). Its star table contains
   information from the SIMBAD database, operated at CDS, Strasbourg, France, which is made
   available under the ODbL; star names are from the IAU Catalog of Star Names (CC BY). Each
   slide that shows the Navigator credits this.

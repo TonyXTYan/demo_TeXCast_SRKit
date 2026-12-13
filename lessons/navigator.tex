@@ -1,19 +1,18 @@
-% Shared by the lessons that embed SR Kit's Relativistic Navigator.
-% \NavEmbed{<preset>}{<what it shows>} puts the live Navigator, opened on one of its
-% "Try it" presets, in the figure area. The HTML player runs it; PDFs show a card that
-% links to it on the course site. Presets are numbered as in SR Kit's Navigator (0 is the
-% first "Try it"), at the SR Kit version pinned in vendor/SRKit. The addresses are in braces
-% because they contain "=".
-\newcommand\NavEmbed[2]{%
-  \tcEmbed[in=figure,align=center,url={../../navigator/play.html?preset=#1},
-    link={https://tonyxtyan.github.io/demo_TeXCast_SRKit/navigator/play.html?preset=#1},
-    title={Relativistic Navigator: #2}]{\NavCard{#2}}}
-\newcommand\NavCard[1]{\begin{tikzpicture}[x=1mm,y=1mm]
-    \fill[tcInk!5] (0,0) rectangle (90,62);
-    \draw[tcRule] (0,0) rectangle (90,62);
-    \node[align=center,text width=78mm,font=\large\bfseries,text=tcInk] at (45,40) {#1};
-    \node[align=center,text width=78mm,font=\small,text=tcMuted] at (45,22)
-      {Live in the HTML version of this lesson:\\ SR Kit's Relativistic Navigator.\\[2pt]
-       In a PDF, click here to open it.};
-  \end{tikzpicture}}
-\newcommand\NavCredit{Live: SR Kit Relativistic Navigator. Star data: SIMBAD (CDS, Strasbourg), ODbL}
+% Shared by the lessons that show SR Kit's Relativistic Navigator.
+%
+% \NavView[<keys>]{<panel>}{<preset>}{<tau at step 1>}{<tau at step 2>}
+%   puts one panel of the Navigator in the figure area, as a TeXCast component drawn by SR Kit
+%   itself (vendor/SRKit/navigator/srkit-views.js, through web/srkit-texcast.js). The panel is
+%   opened on one of the Navigator's "Things to try" presets (0 is the first, at the SR Kit
+%   version pinned in vendor/SRKit). tau is ship time as a fraction of the ride: TeXCast moves
+%   it smoothly from the first value to the second when step 2 arrives, so the ship flies.
+%   Panels: sky, look, map, spacetime, spacetime3d, histories.
+%   <keys> go to \Component: a size (width=, height=), more key steps (at={3}{tau=..}), ...
+%   The HTML player draws the panel live; PDFs show one still per step (made with Chrome).
+% \NavLink{<preset>} links to the full Navigator on the course site, on that preset.
+\newcommand\NavScripts{../../vendor/SRKit/navigator/srkit-views.js,../../web/srkit-texcast.js}
+\NewDocumentCommand\NavView{O{}mmmm}{%
+  \Component[in=figure,align=center,width=90,height=60,script/.expanded=\NavScripts,
+    params={preset=#3,tau=#4},at={2}{tau=#5,duration=4},#1]{srkit-#2}}
+\newcommand\NavLink[1]{\href{https://tonyxtyan.github.io/demo_TeXCast_SRKit/navigator/play.html?preset=#1}{open it in the full Navigator}}
+\newcommand\NavCredit{SR Kit Relativistic Navigator. Star data: SIMBAD (CDS, Strasbourg), ODbL}
