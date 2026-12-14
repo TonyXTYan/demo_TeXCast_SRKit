@@ -156,12 +156,17 @@ async function morph(at, name, settle) {
   await open(desk, at); await wait(settle);
   const a = await chart(); await desk.screenshot({path: path.join(out, name + '-0.png')});
   await desk.keyboard.press('ArrowRight');
+  const an = await desk.evaluate(() => { const h = document.querySelector('.slide.on .component'), v = h && h.srkitView;
+    return v ? JSON.stringify({anim: v.navigator.S1.anim && v.navigator.S1.anim.mode, chart: v.navigator.S1.chart, scale: v.navigator.S1.scale}) : 'no view'; });
+  notes.push('     ' + name + ' just after the key: ' + an);
   const m = await desk.evaluate(() => new Promise(r => setTimeout(() => { const c = [...document.querySelectorAll('.slide.on canvas')]
     .sort((a, b) => b.width * b.height - a.width * a.height)[0]; r(c ? c.toDataURL() : ''); }, 250)));
   await desk.screenshot({path: path.join(out, name + '-mid.png')});
   await wait(2200);
   const b = await chart(); await desk.screenshot({path: path.join(out, name + '-end.png')});
-  ok(a && m !== a && m !== b && a !== b, name + ': the chart moves part way between steps');
+  const st = await desk.evaluate(() => { const h = document.querySelector('.slide.on .component'), v = h && h.srkitView;
+    if (!v) return 'no view'; const S1 = v.navigator.S1; return [S1.chart, S1.scale, S1.across, !!S1.anim, matchMedia('(prefers-reduced-motion: reduce)').matches].join(' '); });
+  ok(a && m !== a && m !== b && a !== b, name + ': the chart moves part way between steps (mid differs from start ' + (m !== a) + ', from end ' + (m !== b) + '; now ' + st + ')');
 }
 await morph('charts.1', '17-chart-gal-to-mcrf', 1500);
 await morph('charts.3', '18-chart-radar-to-lc', 1500);

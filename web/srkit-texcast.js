@@ -10,6 +10,7 @@
     window.TeXCast.component('srkit-' + panel, {
       mount(el, params) {
         const view = window.SRKitViews.mount(el, Object.assign({}, params, { panel }));
+        el.srkitView = view;   // for tests: the view, and its navigator
         return { update: (p) => view.update(p), destroy: () => view.destroy() };
       },
     });
