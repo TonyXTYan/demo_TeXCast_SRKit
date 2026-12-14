@@ -26,6 +26,17 @@
 % a see-through panel in the right-hand column
 \newcommand\Glass[2][42]{\Put[in=column,align=north west,width=#1,
   node={fill=tcPanel,fill opacity=.82,text opacity=1,rounded corners=1.4mm,inner sep=2.6mm}]{#2}}
+% the names of a Penrose diagram's corners and edges, set by LaTeX on the points the scene reports:
+% \PenroseNames{<component id>}{<steps, as from=>}
+\newcommand\PenroseNames[2]{%
+  \Label[anchor=west,dx=1.6,from=#2]{#1}{iplus}{\small$i^+$}%
+  \Label[anchor=west,dx=1.6,from=#2]{#1}{iminus}{\small$i^-$}%
+  \Label[anchor=west,dx=1.6,from=#2]{#1}{izero}{\small$i^0$}%
+  \Label[anchor=east,dx=-1.6,from=#2]{#1}{izeroleft}{\small$i^0$}%
+  \Label[anchor=south west,dx=1.2,dy=1.2,from=#2]{#1}{scriplus}{\small$\mathcal{I}^+$}%
+  \Label[anchor=south east,dx=-1.2,dy=1.2,from=#2]{#1}{scripleft}{\small$\mathcal{I}^+$}%
+  \Label[anchor=north west,dx=1.2,dy=-1.2,from=#2]{#1}{scriminus}{\small$\mathcal{I}^-$}%
+  \Label[anchor=north east,dx=-1.2,dy=-1.2,from=#2]{#1}{scrimleft}{\small$\mathcal{I}^-$}}
 \newcommand\StarCredit{Stars: SIMBAD, ODbL; names: IAU WGSN}
 \tcDeckParts{Light,Spacetime,Journey,Infinity,Energy}
 \begin{document}
@@ -38,7 +49,7 @@
     {\fontsize{25}{28}\selectfont Everything moves\\at the speed of light}}
   \Put[in=foot,align=west]{{\color{tcMuted}\tcCreditFont Every star here is real, and every number is computed by SR Kit.
     \quad Press $\rightarrow$}}
-  \Note{The sky tonight around Orion, drawn from 9,715 real stars. Hold this for a moment before starting.}
+  \Note{Open on the sky and let it sit. These are 9,715 real stars around Orion. The claim on the title sounds wrong: we are sitting still. By the end it will be literally true: everything moves through spacetime at exactly the speed of light, and what changes is only how much of that motion goes into space and how much into time. Drag the sky if you like, then press on.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 2
@@ -56,7 +67,9 @@
     \Anim[from=3]{\[\bigl(\tfrac12\cL{c\,\Delta t}\bigr)^2=\cI{L}^2+\bigl(\tfrac12\cM{v\,\Delta t}\bigr)^2\]
       \[\Delta t=\gamma\,\Delta\tau,\quad \gamma=\tfrac{1}{\sqrt{1-v^2/c^2}}\]
       Every clock aboard must agree, or you could tell you were moving.}}
-  \Note{beta = 0.6 gives gamma = 1.25 exactly: 4 ticks to 5. The scene keeps that ratio; only the speed of light on screen is slowed.}
+  \Note{The simplest clock there is: light bouncing between two mirrors. One tick is two L over c. Nothing about it depends on what the clock is made of.}
+  \Note[from=2]{Now the same clock flies past at 0.6 c. From where we stand its light runs along a diagonal, so each tick takes longer, while light still moves at c. It ticks 4 times to our 5: gamma is exactly 1.25. Drag the speed slider to show how the gap grows, and how slowly it starts.}
+  \Note[from=3]{The triangle is Pythagoras: half of c times delta t squared is L squared plus half of v times delta t squared. Solve it and out comes gamma. Point at the last line: every clock aboard must slow the same way, or the crew could tell they were moving.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 3
@@ -70,6 +83,9 @@
       \[\cI{s^2}=c^2t^2-x^2\]
       and equal $s^2$ means one \cI{hyperbola}.}\par\medskip
     \Anim[from=3]{A moving grid is ours, squeezed along the light lines. Each \cN{event} slides along its hyperbola: a boost is a rotation where circles are hyperbolae.}}
+  \Note{One diagram for the rest of the talk: time up, space across, one year against one light-year. Light runs at 45 degrees, and everyone agrees on that.}
+  \Note[from=2]{What everyone agrees on is the interval, c squared t squared minus x squared. The set of events at the same interval from us is a hyperbola, not a circle: that minus sign is the whole of relativity.}
+  \Note[from=3]{Here is a frame moving at about 0.55 c. Its grid is squeezed along the light lines, and each event slides along its own hyperbola. A boost is a rotation in a geometry where circles are hyperbolae.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 4
@@ -83,6 +99,9 @@
     \Anim[from=2]{For the \cM{ship}, \cN{now} is tilted: it meets B first, then A. Neither is wrong.}\par\medskip
     \Anim[from=3]{But C lies inside A's \cL{light cone}: A can cause C, and every observer sees A first.
       Only events that light cannot join can swap their order, so cause and effect stay safe.}}
+  \Note{Two flashes, A and B. For home they happen at the same moment: the horizontal now line meets both together.}
+  \Note[from=2]{For the ship at 0.42 c, now is tilted: it meets B first, then A. Neither is wrong; simultaneity depends on how you move. Drag the speed slider through zero to swing the now line from one side to the other.}
+  \Note[from=3]{C is inside A's light cone, so A can cause C, and no slider setting puts C before A. Only events that light cannot join can swap order, so cause and effect are safe.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 5
@@ -94,6 +113,9 @@
     \Anim[from=2]{Add $0.5\,c$ again and again. Rapidities add, each boost sweeping equal \cM{area};
       speeds go $\frac{v_1+v_2}{1+v_1v_2/c^2}$: 0.5, 0.8, 0.929, \dots}\par\medskip
     \Anim[from=3]{Seven boosts give $0.99909\,c$. \cL{Light} is an infinite rapidity away.}}
+  \Note{Speed is the wrong number to add. The right one is the rapidity, a hyperbolic angle: v equals c times tanh phi.}
+  \Note[from=2]{Add 0.5 c again and again, each time in the latest frame. The rapidities add, each boost sweeping the same area under the hyperbola, but the speeds go 0.5, 0.8, 0.929.}
+  \Note[from=3]{Seven boosts of 0.5 c give 0.99909 c. Light is at infinite rapidity: you can always boost again, and you never arrive.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 6
@@ -108,7 +130,9 @@
     \Anim[from=3]{Proper time is the length of a worldline,
       \[\tau=\int\!\sqrt{1-v^2/c^2}\;dt\ \le\ \int\! dt\]
       so the unaccelerated twin, on the straight line, ages most.}}
-  \Note{SR Kit: flip and burn to 4.246 ly at 1 g takes 5.872 years at home and 3.542 on board, each way; the round trip is 11.744 and 7.084. Peak speed 0.95 c (gamma 3.19).}
+  \Note{The twins, with real numbers: Proxima Centauri, 4.246 light-years away, at a steady 1 g, turning round halfway each way.}
+  \Note[from=2]{Watch the clocks. Home ages 11.7 years, the ship 7.1. Each sends a flash every birthday: going out the ship hears from home slowly, coming back quickly, and both see the same totals at the reunion. Peak speed is 0.95 c, gamma 3.19.}
+  \Note[from=3]{Proper time is the length of a worldline, and in this geometry the straight line is the longest. The twin who never accelerates ages most. That is the minus sign again.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 7
@@ -125,7 +149,10 @@
     \Only{2}{\textbf{Your rest frame now.} The inertial frame moving with you this instant: home and Proxima lean as they slide past, and their distance shrinks by $\gamma$.}%
     \Only{3}{\textbf{Your radar.} Ping an event and time the echo: half the round trip is its distance, the midpoint its time. Built on your own clock, so it bends where you accelerated.}%
     \Only{4}{\textbf{Your light cone.} Every event sits where you saw it: at your clock when its light arrived, back by its light age. What you can actually know is on these lines.}}
-  \Note{The four buttons of the Navigator's spacetime panel. Flip-and-burn to 4.246 ly at 1 g: peak speed 0.950 c, gamma 3.19, at tau = 0.5.}
+  \Note{SR Kit's own spacetime chart, the same ride to Proxima at the flip: 0.95 c, gamma 3.19. First, the Galaxy's frame: home and Proxima stand still and our worldline bends from one to the other.}
+  \Note[from=2]{Your rest frame at this instant. Home and Proxima lean as they slide past and their distance shrinks by gamma. Same events, other coordinates.}
+  \Note[from=3]{Radar time: ping an event and time the echo. Built only from your own clock, so it bends where you accelerated.}
+  \Note[from=4]{The light cone: every event where you actually saw it. This is the chart of what you can know, and it is the one we will squeeze into a diamond later.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 8
@@ -149,7 +176,11 @@
       into the infrared and fades.}%
     \Only{5}{\cM{$0.999\,c$}, $\gamma=22.4$. The whole front half of the sky is within \cI{$2.6^\circ$},
       its light \cL{44.7} times bluer: so far into the ultraviolet that it dims again.}}
-  \Note{Brightness: the photon flux from each star rises as D squared and each photon's energy as D, so a star's total flux goes as D squared (sky surface brightness as D to the fourth, since stars also crowd together). In the visible band each star looks like a blackbody at D times its temperature, scaled by one over D squared.}
+  \Note{Back to the sky, heading for the centre of the Galaxy in Sagittarius, at rest. Everything you will see is computed star by star: aberration, Doppler shift and brightness.}
+  \Note[from=2]{0.5 c, gamma 1.15. The ring marks stars that were beside us: they now appear 60 degrees ahead. Drag the sky round to look behind and see it thin out.}
+  \Note[from=3]{0.9 c, gamma 2.29. Half the sky is within 25.8 degrees of dead ahead and up to 4.36 times bluer. The stars crowd ahead because of where we are going, not because of the middle of the screen: drag the view and the crowding moves with the direction of travel.}
+  \Note[from=4]{0.99 c, gamma 7.09. The ring is at 8.1 degrees. Behind us, starlight is shifted into the infrared and fades.}
+  \Note[from=5]{0.999 c, gamma 22.4. The whole front half of the sky is inside 2.6 degrees and 44.7 times bluer, so far into the ultraviolet that it dims again. Use the speed slider to go back and forth; the brightening always sits on the direction of travel.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 9
@@ -166,9 +197,9 @@
     \Anim[from=2]{At the turn-round, $\gamma\approx51\,600$.}\par\medskip
     \Anim[from=3]{\cM{100\,000 light-years} in \cM{22.4 years} on board,
       while \cH{100\,002 years} pass in the Galaxy.}}
-  \Note{The sky carries on from the last slide at 0.999 c and keeps pace with the map. Near the turn-round the
-    cosmic microwave background ahead is blue-shifted to about 280,000 K and shows as one dazzling point.
-    The stars drawn are today's local ones as a stand-in; on arrival they fade, since the real sky there is a different one.}
+  \Note{The sky carries on at 0.999 c, and the map shows the whole ride: accelerate at 1 g, turn round halfway, brake.}
+  \Note[from=2]{At the turn-round gamma is about 51,600. The cosmic microwave background ahead is blue-shifted into a single dazzling point, right on the direction of travel.}
+  \Note[from=3]{100,000 light-years in 22.4 years on board, while 100,002 years pass in the Galaxy. You could cross it in one lifetime; the price is that everyone you left is 100,000 years gone. The stars fade on arrival because the real sky there is a different one.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 10
@@ -180,13 +211,16 @@
     Leave \cH{home} and accelerate at 1\,g for ever. Home sends a \cL{flash} every three months.\par\medskip
     \Anim[from=2]{Flashes sent after \cN{0.97 years} never reach you, though you never pass light speed.
       A \cN{horizon} follows you, $c^2/g\approx0.97$ light-years behind: what happens beyond it, you will never see.}}
+  \Note{Leave home and hold 1 g for ever. Home sends a flash every three months. The first few catch up with you.}
+  \Note[from=2]{Flashes sent after 0.97 years never reach you, even though you never pass light speed. A horizon trails c squared over g, about 0.97 light-years, behind you. Remember this line: the next slide shows where it ends.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 11
 \begin{tcslide}[steps=3,layout=full,name=penrose,credit={Conformal compactification; 1\,g; units: years and light-years}]{All of spacetime in a diamond}
   % the scene carries on from the horizon (same picture, then squeezed): arctan on light's own coordinates
-  \Scene[at={2}{warp=1,duration=4},at={3}{fan=1,labels=1,duration=1.4}]{sc-spacetime}%
+  \Scene[id=penrose-scene,at={2}{warp=1,duration=4},at={3}{fan=1,labels=1,duration=1.4}]{sc-spacetime}%
     {mode=penrose,ox=54,oy=42.6,u=6,L=5,x0=9,x1=100,y0=10,y1=75.2,warp=0,fan=0,labels=0,t=3}
+  \PenroseNames{penrose-scene}{3}
   \Control[in=figure,align=south west,width=36,from=2,label={\color{tcMuted}\footnotesize Squeeze},label above,
     min=0,max=1,by=0.01,digits=2,color=tcInvInk,text=Squeeze]{}{warp}
   \Glass{%
@@ -195,18 +229,23 @@
       \cL{Light} stays at $45^\circ$, and the whole infinite plane folds into a diamond.}\par\medskip
     \Anim[from=3]{Every \cI{coasting} traveller comes from $i^-$ and ends at $i^+$. The \cM{ship} ends on $\mathcal{I}^+$ instead,
       and the light ray that ends with it is its \cN{horizon}.}}
-  \Note{u' = s0 atan(u/s0), v' = s0 atan(v/s0); the slider moves s0 from infinity (plain) down to 2L/pi (the whole diamond). i+ and i- are the infinite future and past of anything slower than light, i0 infinitely far away, scri+ and scri- (null infinity) where light ends and begins. The ship's worldline ends on scri+ at u = c/g = 0.97 yr; the horizon is the null line u = 0.97 yr.}
+  \Note{The same picture, about to be squeezed.}
+  \Note[from=2]{Take light's own coordinates, u = t minus x and v = t plus x, and squeeze each with an arctangent. Light stays at 45 degrees and the whole infinite plane folds into a diamond. Drag the Squeeze slider back and forth to show plain spacetime turning into the diamond.}
+  \Note[from=3]{Now the edges are infinity. Every coasting traveller comes from i minus and ends at i plus. Light starts on scri minus and ends on scri plus. The ship that holds 1 g for ever ends on scri plus, at u = 0.97 years, and the light ray that ends with it is its horizon.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 12
 \begin{tcslide}[steps=3,layout=split,name=diamond,credit={SR Kit Navigator, ``The whole ride in a Penrose diagram''; \StarCredit}]{The whole ride in one diamond}
-  \Component[in=figure,align=center,width=90,height=64,script/.expanded=\NavScripts,types={scale=switch},
-    params={preset=11,across=axis,scale=lin,tau=0.5},at={2}{scale=penrose},at={3}{tau=1,duration=6}]{srkit-spacetime}
+  \Component[in=figure,align=center,width=90,height=64,id=diamond-chart,script/.expanded=\NavScripts,types={scale=switch,marks=switch},
+    params={preset=11,chart=gal,across=axis,grid=gal,marks=off,scale=lin,tau=0.5},at={2}{scale=penrose},at={3}{tau=1,duration=6}]{srkit-spacetime}
+  \PenroseNames{diamond-chart}{2}
   \Glass{%
     Halfway to the \cM{Galactic centre} at 1\,g, in your light-cone chart on a plain scale: a few light-years either side of you fill it, and the centre, 13\,000 light-years ahead, is far off the edge.\par\medskip
     \Anim[from=2]{The same arctangent squeeze: home, the centre and every star, from the infinite past to the infinite future, fit one diamond around you.}\par\medskip
     \Anim[from=3]{Fly on to arrival: \cM{19.8 years} on board, while \cH{26\,002 years} pass in the Galaxy. At the flip, $\gamma\approx13\,400$.}}
-  \Note{SR Kit's own spacetime chart, preset 11 of the Navigator (light-cone chart, Penrose scale, linear within 10 c^2/a of you), shown along the axis so both sides of you show. Flip and burn to 26,000 ly at 1 g: 19.757 years on board, 26,001.9 in the Galaxy, peak gamma 13,421.}
+  \Note{SR Kit's spacetime chart in the Galaxy's frame, halfway to the Galactic centre at 1 g, on a plain scale: a few light-years either side fill it, and the centre is 13,000 light-years off the edge.}
+  \Note[from=2]{The same arctangent squeeze. Home, the centre and every beacon, from the infinite past to the infinite future, fit one diamond. The names on the corners are the ones from the last slide.}
+  \Note[from=3]{Fly on to arrival: 19.8 years on board, 26,002 years in the Galaxy, peak gamma about 13,400. The whole ride is one short curve inside the diamond.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 13
@@ -220,6 +259,8 @@
     Every state of a particle lies on this \cI{hyperbola}; \cL{light}, with $m=0$, on the lines.\par\medskip
     \Anim[from=2]{At rest, $p=0$ and $E=mc^2$. Moving adds the \cL{kinetic energy},
       $(\gamma-1)\,mc^2$.}}
+  \Note{Energy and momentum form one four-vector, and its length is the mass: E squared minus p c squared equals m c squared squared. Every state of a particle sits on this hyperbola; light, with zero mass, on the 45-degree lines.}
+  \Note[from=2]{At rest p is zero and E is m c squared. Moving adds the kinetic energy, gamma minus 1 times m c squared. At rapidity 0.9, gamma is 1.43, so the kinetic energy is 0.43 of the rest energy.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 14
@@ -231,6 +272,8 @@
     \[u^\mu=\gamma\,(c,\ \mathbf v)\]\[\cI{u\cdot u}=\gamma^2(c^2-v^2)=c^2\]
     \Anim[from=2]{You always move through spacetime at $c$. Sit still and all of it goes into time;
       move through space and less is left for your clock. \cL{Light} puts it all into space: $d\tau=0$.}}
+  \Note{Now the payoff of the title. Every four-velocity ends on the same hyperbola: u dot u equals c squared, for everything, always.}
+  \Note[from=2]{So you always move through spacetime at c. Sit still and all of it goes into time. Move through space and less is left for your clock: that is time dilation. Light puts all of it into space, and its clock never ticks. Back to the first slide: everything moves at the speed of light.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 15
@@ -246,6 +289,7 @@
     Text and figures CC BY 4.0, code MIT. \textcopyright\ 2026 TonyXTYan.\par}\medskip
     \href{../index.html}{\cM{The course: eight lessons $\rightarrow$}}\qquad
     \href{../navigator/relativistic-navigator.html}{\cM{Fly the Navigator $\rightarrow$}}}
+  \Note{Everything here is one LaTeX source and SR Kit's physics. The course and the Navigator are linked from here for anyone who wants to fly it themselves.}
 \end{tcslide}
 
 \end{document}

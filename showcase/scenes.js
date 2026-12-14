@@ -55,6 +55,7 @@
         let P = Object.assign({}, params), raf = 0, dead = false, last = 0;
         const born = performance.now(), st = {};
         let modeBorn = born, old = null, oldCv = null;   // old: {P, t0} of the mode fading out
+        let shown = {};   // the points the last frame reported
         const user = {yaw: 0, pitch: 0, vy: 0, vp: 0, held: false, q: null, q0: null};
         function frame(now) {
           if (dead) return;
@@ -75,8 +76,10 @@
             const f = Math.exp(-3.5 * dt); user.vy *= f; user.vp *= f;
             if (Math.abs(user.vy) + Math.abs(user.vp) < 0.05) user.vy = user.vp = 0;
           }
-          const env = {W: box.width, H: box.height, s, live, dt, tl, st, user};
+          const pins = {};   // points for LaTeX labels (\Label): env.pin(name, x, y, opacity), in mm, y up
+          const env = {W: box.width, H: box.height, s, live, dt, tl, st, user, pin: (n, x, y, a) => { pins[n] = [x, y, a == null ? 1 : a]; }};
           paint(ctx, W, H, s, P, time, env);
+          shown = pins;
           if (old) {   // the mode before, fading out over this one
             const u = (now - old.t0) / 1000 / MODE_FADE;
             if (u >= 1 || !live) old = null;
@@ -84,7 +87,7 @@
               oldCv = oldCv || document.createElement('canvas');
               if (oldCv.width !== W || oldCv.height !== H) { oldCv.width = W; oldCv.height = H; }
               const o = oldCv.getContext('2d');
-              paint(o, W, H, s, old.P, time, Object.assign({}, env, {tl: (now - old.born) / 1000, st: old.st}));
+              paint(o, W, H, s, old.P, time, Object.assign({}, env, {tl: (now - old.born) / 1000, st: old.st, pin() {}}));
               ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - smooth(u); ctx.drawImage(oldCv, 0, 0); ctx.globalAlpha = 1;
             }
           }
@@ -110,6 +113,7 @@
             if (!live) frame(0);
           },
           destroy() { dead = true; cancelAnimationFrame(raf); cv.remove(); },
+          anchors() { return shown; },
         };
         if (opts.look && live) {
           let lastT = 0;
@@ -175,9 +179,30 @@
     ctx.lineWidth = w; ctx.strokeStyle = rgba(col, k);
     if (dash) ctx.setLineDash(dash);
     ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    trace(ctx, pts);
     ctx.stroke();
     ctx.restore();
+  }
+  // a polyline; a null in it starts a new piece (see clipPts)
+  function trace(c, pts) { let up = true; for (const p of pts) { if (!p) { up = true; continue; } if (up) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); up = false; } }
+  // the parts of a polyline inside a box [x0, y0, x1, y1], pieces split by null: a line that runs off to
+  // infinity is cut at the box, so the canvas never gets coordinates far outside it (which it draws wrongly)
+  function clipPts(pts, b) {
+    const out = []; let open = false;
+    const inside = p => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i];
+      if (!p || !q || !isFinite(p[0] + p[1] + q[0] + q[1])) { if (open) { out.push(null); open = false; } continue; }
+      // Liang-Barsky
+      let t0 = 0, t1 = 1; const dx = q[0] - p[0], dy = q[1] - p[1];
+      const cut = (pp, qq) => { if (pp === 0) return qq >= 0; const r = qq / pp; if (pp < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } return true; };
+      if (!(cut(-dx, p[0] - b[0]) && cut(dx, b[2] - p[0]) && cut(-dy, p[1] - b[1]) && cut(dy, b[3] - p[1]))) { if (open) { out.push(null); open = false; } continue; }
+      const a = [p[0] + t0 * dx, p[1] + t0 * dy], e = [p[0] + t1 * dx, p[1] + t1 * dy];
+      if (!open || t0 > 0) { if (open) out.push(null); out.push(a); }
+      out.push(e); open = t1 === 1;
+      if (!open) out.push(null);
+    }
+    return out;
   }
   function spark(ctx, x, y, r, col, k) {
     k = k == null ? 1 : k;
@@ -299,10 +324,9 @@
   }
   scene('sc-sky', function (ctx, P, time, env) {
     const W = env.W, H = env.H;
+    // the sky is evenly dark: any brightening comes from the physics (beaming and the CMB, both centred on the direction
+    // of travel, which follows a drag or a tilt), never from the screen's centre
     ctx.fillStyle = '#02040a'; ctx.fillRect(0, 0, W, H);
-    const g0 = ctx.createRadialGradient(W / 2, H / 2, 1, W / 2, H / 2, W * 0.7);
-    g0.addColorStop(0, 'rgba(20,30,60,.55)'); g0.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
     const phi = P.eta != null && P.eta !== '' ? Math.max(0, num(P.eta, 0)) : Math.atanh(clamp(num(P.beta, 0), 0, 0.9999999));
     const R = Math.PI / 180;
     const lon = (num(P.lon, 0) + (env.live ? num(P.spin, 0) * time : num(P.spin, 0) * num(P.t, 0))) * R;
@@ -724,10 +748,14 @@
       const shipU = t => 2 * t / (1 + a * t + Math.sqrt(1 + a * a * t * t));   // t - x on the ship, without cancellation; -> 1/a
       const xs = t => (Math.sqrt(1 + a * a * t * t) - 1) / a;
       // a whole line, given as q -> [u, v]: even steps in atan(q / L) reach its ends, which are drawn once they are finite
-      const path = (uv, n, from) => { const pts = []; n = n || 240; const th0 = from == null ? -Math.PI / 2 : Math.atan(from / L);
-        for (let i = 0; i <= n; i++) { const th = th0 + (Math.PI / 2 - th0) * i / n, q = th <= -Math.PI / 2 + 1e-12 ? -Infinity : th >= Math.PI / 2 - 1e-12 ? Infinity : L * Math.tan(th);
-          const e = Wn(...uv(q)); if (e) pts.push(e); } return pts; };
-      const toPath = pts => c => pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
+      // even steps in atan(q / k), k the smaller of L and the core s0, so the samples crowd where the squeeze bends the line
+      // (near i+-, i0 and scri) at any warp; the line is then cut at the scene's box, so a line that runs far off it in
+      // the plain diagram never reaches the canvas as huge coordinates
+      const kq = Math.min(L, isFinite(s0) ? s0 : L), BOX = [x0 - 3, y0 - 3, x1 + 3, y1 + 3];
+      const path = (uv, n, from) => { const pts = []; n = n || 320; const th0 = from == null ? -Math.PI / 2 : Math.atan(from / kq);
+        for (let i = 0; i <= n; i++) { const th = th0 + (Math.PI / 2 - th0) * i / n, q = th <= -Math.PI / 2 + 1e-12 ? -Infinity : th >= Math.PI / 2 - 1e-12 ? Infinity : kq * Math.tan(th);
+          const e = Wn(...uv(q)); pts.push(e); } return clipPts(pts, BOX); };
+      const toPath = pts => c => trace(c, pts);
       // the grid: lines of constant t and constant x, every year; they crowd towards the edges and meet at i0 and i+-
       const gk = num(P.grid, 1), N = Math.round(num(P.n, 40));
       for (let i = -N; i <= N; i++) {
@@ -758,8 +786,9 @@
       }
       // inertial travellers: every one of them came from i- and ends at i+
       const fan = num(P.fan, 0);
-      if (fan > 0) for (const [x0, v] of [[-3, 0.3], [2, -0.5], [-1, 0.8], [4, 0], [-6, 0.6], [1, 0.95], [6, -0.2], [-2, -0.9]])
-        glow(ctx, toPath(path(q => [q * (1 - v) - x0, q * (1 + v) + x0])), COL.inv, 0.1, 0.6 * fan);
+      // (a fan through the launch event, symmetric, so the eye sees them all leave i- and gather at i+)
+      if (fan > 0) for (const v of [-0.9, -0.6, -0.3, 0.3, 0.6, 0.9])
+        glow(ctx, toPath(path(q => [q * (1 - v), q * (1 + v)])), COL.inv, 0.1, 0.6 * fan);
       // home, for ever; the ship from launch, holding 1 g for ever: it ends on scri+, at u = 1/a
       glow(ctx, toPath(path(q => [q, q])), COL.home, 0.28, 1);
       glow(ctx, toPath(path(q => (q === Infinity ? [1 / a, Infinity] : [shipU(q), 2 * q - shipU(q)]), 360, 0)), COL.matter, 0.28, 1);
@@ -774,15 +803,15 @@
         }
       }
       // labels, once the edges are infinity
+      // the diamond's corners and edges, for labels set by LaTeX (\Label in the slide): shown once they are infinity
+      // and inside the scene's box
       const lb = num(P.labels, 1) * smooth((w - 0.75) / 0.25);
-      if (lb > 0 && isFinite(B)) {
-        const d = 2.4, R2 = B * U, m = R2 / 2 + 1.8;
-        halo(ctx, 'i⁺', ox + d, oy + R2 - 1.2, 3.4, COL.ink, lb, 'left', '600');   // beside the corners, which touch the frame
-        halo(ctx, 'i⁻', ox + d, oy - R2 + 1.2, 3.4, COL.ink, lb, 'left', '600');
-        halo(ctx, 'i⁰', ox + R2 + d, oy, 3.4, COL.ink, lb, 'left', '600');
-        halo(ctx, 'i⁰', ox - R2 - d, oy, 3.4, COL.ink, lb, 'right', '600');
-        for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]])
-          halo(ctx, 'ℐ' + (sy > 0 ? '⁺' : '⁻'), ox + sx * m, oy + sy * m, 3.4, COL.ink, lb, sx > 0 ? 'left' : 'right', '600');
+      if (isFinite(B)) {
+        const inBox = p => p[0] >= x0 - 0.5 && p[0] <= x1 + 0.5 && p[1] >= y0 - 0.5 && p[1] <= y1 + 0.5 ? 1 : 0;
+        for (const [n, x, t] of [['iplus', 0, B], ['iminus', 0, -B], ['izero', B, 0], ['izeroleft', -B, 0],
+          ['scriplus', B / 2, B / 2], ['scripleft', -B / 2, B / 2], ['scriminus', B / 2, -B / 2], ['scrimleft', -B / 2, -B / 2]]) {
+          const p = X(x, t); env.pin(n, p[0], p[1], lb * inBox(p));
+        }
       }
     } else if (mode === 'shell' || mode === 'fourv') {
       restGrid(0.35);

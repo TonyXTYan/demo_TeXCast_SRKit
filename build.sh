@@ -32,9 +32,9 @@ if [ "$only" != showcase ]; then
 fi
 if [ -z "$only" ] || [ "$only" = showcase ]; then
   # the showcase talk: slides and handout PDFs, and the HTML player with the presenting
-  # add-on (-P: filmstrip, overview grid, keyboard shortcuts; speaker notes stay in the source, not on the site); its scenes are drawn by showcase/scenes.js
+  # add-on (-P: filmstrip, overview grid, keyboard shortcuts, presenter window; -N: speaker notes, which are public on the site); its scenes are drawn by showcase/scenes.js
   echo "== showcase (TeXCast)"
-  sh vendor/TeXCast/tools/texcast -m all -H -P -S showcase/showcase.tex || status=1
+  sh vendor/TeXCast/tools/texcast -m all -H -P -N -S showcase/showcase.tex || status=1
 fi
 if [ -z "${1:-}" ]; then
   echo "== site/"

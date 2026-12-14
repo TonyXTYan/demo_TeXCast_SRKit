@@ -196,6 +196,70 @@ if (await sq.count() === 1) {
   ok(await pos(desk) === 'penrose.3', 'a drag on the squeeze slider leaves the slide where it was (' + await pos(desk) + ')');
 }
 
+// labels set by LaTeX on the diamond's corners (\Label): layer images that follow the scene's points
+const shownLabels = page => page.evaluate(() => [...document.querySelectorAll('.slide.on img.layer[data-layer^="tc-label"]')]
+  .filter(i => getComputedStyle(i).display !== 'none' && +getComputedStyle(i).opacity > 0.5).length);
+await open(desk, 'penrose.3'); await wait(1500);
+ok(await shownLabels(desk) >= 6, 'the Penrose diamond shows its corner and edge names (' + await shownLabels(desk) + ')');
+await desk.screenshot({path: path.join(out, '25-penrose-latex-labels.png')});
+await open(desk, 'diamond.2'); await wait(3500);
+ok(await shownLabels(desk) >= 4, 'SR Kit\'s diamond shows the corner names set by LaTeX (' + await shownLabels(desk) + ')');
+await desk.screenshot({path: path.join(out, '26-diamond-latex-labels.png')});
+await desk.keyboard.press('ArrowRight'); await shots(desk, '27-diamond-fly', [1500, 6500]);
+
+// the sky at 0.999 c: the crowding and the CMB stay on the direction of travel when the view turns
+await open(desk, 'fly.5'); await wait(1500);
+await desk.screenshot({path: path.join(out, '28-sky-ahead.png')});
+for (const [k, name] of [[1, 'sideways'], [2, 'behind']]) {
+  await desk.mouse.move(1100, 360); await desk.mouse.down();
+  for (let i = 1; i <= 24; i++) { await desk.mouse.move(1100 - 37 * i, 360); await wait(16); }
+  await desk.mouse.up(); await wait(1500);
+  await desk.screenshot({path: path.join(out, '29-sky-' + k + '-' + name + '.png')});
+}
+
+// the presenter window: the current and next steps are the deck itself, live, following the slides window
+await open(desk, 'penrose.1');
+const [pw] = await Promise.all([desk.waitForEvent('popup', {timeout: 10000}).catch(() => null), desk.keyboard.press('p')]);
+ok(!!pw, 'P opens the presenter window');
+if (pw) {
+  watch(pw, 'presenter');
+  await pw.setViewportSize({width: 1200, height: 760});
+  await wait(6000);
+  const frames = () => { const f = pw.frames().filter(x => /[?&]mirror/.test(x.url()));
+    return {cur: f.find(x => !/[?&]static/.test(x.url())), nxt: f.find(x => /[?&]static/.test(x.url()))}; };
+  const fpos = f => f ? f.evaluate(() => { const p = TeXCast.deck.pos, el = TeXCast.deck.slides[p.slide]; return (el.dataset.name || el.id) + '.' + p.step; }).catch(e => 'error ' + e.message) : 'none';
+  let F = frames();
+  ok(!!F.cur && !!F.nxt, 'the presenter window has a live current and next view');
+  await pw.screenshot({path: path.join(out, '30-presenter-penrose-1.png')});
+  ok(await fpos(F.cur) === 'penrose.1' && await fpos(F.nxt) === 'penrose.2', 'they show the current and next steps (' + await fpos(F.cur) + ', ' + await fpos(F.nxt) + ')');
+  await desk.keyboard.press('ArrowRight');
+  for (const t of [800, 2000, 4500]) { await wait(t === 800 ? 800 : t === 2000 ? 1200 : 2500); await pw.screenshot({path: path.join(out, '31-presenter-squeeze-' + t + 'ms.png')}); }
+  ok(await fpos(F.cur) === 'penrose.2' && await fpos(F.nxt) === 'penrose.3', 'a step moves both views (' + await fpos(F.cur) + ', ' + await fpos(F.nxt) + ')');
+  // a slider moved in the room moves in the presenter window too
+  const sq2 = desk.locator('.slide.on .tc-ctl input[type=range]');
+  if (await sq2.count() === 1) {
+    const box = await sq2.boundingBox(), y = box.y + box.height / 2;
+    await desk.mouse.move(box.x + box.width * 0.97, y); await desk.mouse.down();
+    for (let i = 1; i <= 10; i++) { await desk.mouse.move(box.x + box.width * (0.97 - 0.05 * i), y); await wait(16); }
+    await desk.mouse.up(); await wait(800);
+    const u = await F.cur.evaluate(() => JSON.stringify(TeXCast.deck.user(TeXCast.deck.pos.slide)));
+    const d = await desk.evaluate(() => JSON.stringify(TeXCast.deck.user(TeXCast.deck.pos.slide)));
+    ok(u === d && u !== '{}', 'a slider in the slides window moves the presenter\'s view too (' + u + ')');
+    await pw.screenshot({path: path.join(out, '32-presenter-slider.png')});
+  }
+  // a slide built on a live component: the next view shows it running, not an empty box
+  await desk.keyboard.press('ArrowRight'); await wait(400); await desk.keyboard.press('ArrowRight'); await wait(6000);
+  F = frames();
+  const nxtLive = F.nxt ? await F.nxt.evaluate(() => { const c = document.querySelector('.slide.on .component'); return !!(c && c.childElementCount); }).catch(() => false) : false;
+  ok(await fpos(F.nxt) === 'diamond.2' && nxtLive, 'the next view runs the live chart (' + await fpos(F.nxt) + ', ' + nxtLive + ')');
+  await pw.screenshot({path: path.join(out, '33-presenter-diamond.png')});
+  await desk.keyboard.press('ArrowRight'); await wait(4000);
+  await pw.screenshot({path: path.join(out, '34-presenter-diamond-2.png')});
+  await desk.goto(html + '#fly.3'); await wait(4000);
+  await pw.screenshot({path: path.join(out, '35-presenter-sky.png')});
+  await pw.close();
+}
+
 // ---------------------------------------------------------------- phone
 // portrait, so the screen's angle is 0 and the made-up readings below mean what they say: the phone
 // turns 40 degrees to the left and tips 10 degrees down, so dead ahead should move right and up
