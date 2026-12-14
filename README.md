@@ -16,12 +16,13 @@ rebuilt from `main` on every push).
 ## The showcase
 
 Next to the lessons, [`showcase/`](showcase/) holds one talk made to show off what the two
-tools do together: "Everything moves at the speed of light", twelve slides on dark live
-scenes, from a clock made of light to the four-velocity, with the real sky as you fly into it at
-0.999 c. Its scenes ([`showcase/scenes.js`](showcase/scenes.js)) are TeXCast components drawn
-behind the slide's text, and their physics and every number the text quotes come from SR Kit
-([`showcase/numbers.js`](showcase/numbers.js) prints them and checks the scenes against SR Kit).
-See [`showcase/README.md`](showcase/README.md).
+tools do together: "How far could you go in one lifetime?", seventeen slides on dark live
+scenes. It opens on the real sky facing Andromeda, builds the relativity needed, from a clock made
+of light to the Penrose diamond, then flies a 1 g ride past the centre of the Galaxy to Andromeda:
+48.1 years on board, 2,538,622 years in the Galaxy. Its scenes ([`showcase/scenes.js`](showcase/scenes.js))
+are TeXCast components drawn behind the slide's text, and their physics and every number the text
+quotes come from SR Kit ([`showcase/numbers.js`](showcase/numbers.js) prints them and checks the
+scenes against SR Kit). See [`showcase/README.md`](showcase/README.md).
 
 ## Lessons
 
