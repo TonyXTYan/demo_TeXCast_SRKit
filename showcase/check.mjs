@@ -101,14 +101,16 @@ const th2 = await desk.evaluate(() => [...document.querySelectorAll('#tc-strip i
 ok(th2 === th.n, 'filmstrip thumbnails still loaded after scrolling: ' + th2);
 await desk.screenshot({path: path.join(out, '10-filmstrip-scrolled.png')});
 
-// the filmstrip glides in, and out again
+// the filmstrip glides in, and out again (the player remembers it between visits, so close it first)
 await open(desk, 'energy.1');
+const stripOn = () => desk.evaluate(() => document.body.classList.contains('tc-strip'));
+if (await stripOn()) { await desk.keyboard.press('s'); await wait(600); }
 await desk.keyboard.press('s');
 await shots(desk, '13-strip-in', [60, 150, 400]);
+ok(await stripOn(), 'S opens the filmstrip');
 await desk.keyboard.press('s');
 await shots(desk, '13-strip-out', [60, 150, 400]);
-ok(await desk.evaluate(() => { const s = document.getElementById('tc-strip'); return !s || getComputedStyle(s).visibility === 'hidden' || !document.body.classList.contains('tc-strip'); }),
-  'S again closes the filmstrip');
+ok(!await stripOn(), 'S again closes the filmstrip');
 
 // a slider drawn on the slide: dragging it moves the scene at once, the next step glides it back
 await open(desk, 'now.2'); await wait(800);
@@ -129,6 +131,7 @@ if (await sl.count() === 1) {
   ok(r1 !== r0, 'dragging the slider changes its value (' + r0 + ' to ' + r1 + ')');
   ok(await pos(desk) === 'now.2', 'a drag on the slider leaves the slide where it was (' + await pos(desk) + ')');
   await desk.keyboard.press('ArrowRight'); await wait(1200);
+  ok(await pos(desk) === 'now.3', 'after a drag, the arrow key steps the deck (' + await pos(desk) + ')');
   const r2 = await readout();
   ok(/0\.42/.test(r2), 'the next step glides the slider back (' + r2 + ')');
   await desk.screenshot({path: path.join(out, '15-slider-next-step.png')});
