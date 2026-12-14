@@ -151,7 +151,9 @@ ok(await pos(desk) === 'fly.2', 'the explore panel leaves the slide where it was
 // way through differs from both ends), and the Penrose squeeze has a slider on the slide
 // SR Kit's chart, read in the page (a screenshot can take longer than the morph's 0.9 s): after the key, wait for the
 // chart's own animation to start, take its canvas part way, then again once it has settled
-const chart = () => desk.evaluate(() => { const h = document.querySelector('.slide.on .component'), c = h && (h.querySelector('#s1c') || h.querySelector('canvas'));
+// (SR Kit's views draw inside a shadow root)
+const chart = () => desk.evaluate(() => { const h = document.querySelector('.slide.on .component');
+  const c = h && [h, ...h.querySelectorAll('*')].map(n => n.shadowRoot && n.shadowRoot.querySelector('#s1c')).find(Boolean);
   return c ? c.toDataURL() : ''; });
 async function morph(at, name, settle) {
   await open(desk, at); await wait(settle);
@@ -159,7 +161,8 @@ async function morph(at, name, settle) {
   await desk.keyboard.press('ArrowRight');
   const m = await desk.evaluate(() => new Promise(r => { const t0 = performance.now();
     (function poll() { const h = document.querySelector('.slide.on .component'), v = h && h.srkitView, A = v && v.navigator.S1.anim;
-      if (A) return setTimeout(() => { const c = h.querySelector('#s1c') || h.querySelector('canvas'); r({seen: true, img: c ? c.toDataURL() : ''}); }, 200);
+      if (A) return setTimeout(() => { const c = [h, ...h.querySelectorAll('*')].map(n => n.shadowRoot && n.shadowRoot.querySelector('#s1c')).find(Boolean);
+        r({seen: true, img: c ? c.toDataURL() : ''}); }, 200);
       if (performance.now() - t0 > 1500) return r({seen: false, img: ''});
       setTimeout(poll, 10); })(); }));
   await desk.screenshot({path: path.join(out, name + '-mid.png')});
