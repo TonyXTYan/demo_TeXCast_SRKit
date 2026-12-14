@@ -1,5 +1,10 @@
 # The SR showcase: an overhaul proposal
 
+**Built (14 Dec 2026):** hook 1, "How far could you go in one lifetime?", with the ride going past the
+centre of the Galaxy and ending at Andromeda (see the slide table and "The route" in README.md). The
+energy slide was cut; the distance ladder opens and closes the talk. The rest of this file is the
+proposal as written before, kept for the reasons behind it.
+
 A proposal, not a plan: nothing here is built yet. It looks at the 15 slides as they stand, then
 proposes one hook the whole talk hangs on, an arc with one idea per slide, a visual language, and
 what TeXCast would need for it.
