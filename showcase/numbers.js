@@ -95,7 +95,7 @@ console.log('  total rapidity change', rap.toFixed(3), '; a photon rocket starts
 // the answer slide: ship time at 1 g, flip and burn, against distance
 const px0 = K.trip.flipBurn(4.2465, g);
 console.log('Answer: 1 g ship time to Proxima', px0.tau.toFixed(3), ', the centre', gcFb.tau.toFixed(3), ', Andromeda', m31Fb.tau.toFixed(3), '; x10 per', (2 / g * Math.log(10)).toFixed(3), 'yr');
-has('\\cM{3.5 years} to Proxima', 'answer'); has('\\cM{19.8} to the centre', 'answer'); has('\\cM{28.6} to Andromeda', 'answer'); has('4.46 years', 'ten times further');
+has('\\cM{3.5}, \\cM{19.8} and \\cM{28.6 years}', 'answer: Proxima, the centre, Andromeda'); has('4.46 years', 'ten times further');
 near(2 / g * Math.log(10), 4.461, 5e-4, 'ten times further per 4.46 years');
 console.log('  straight there and back:', (2 * m31Fb.tau).toFixed(3), 'yr on board,', (2 * m31Fb.t).toFixed(0), 'yr at home');
 const sc = sb.TeXCast.sceneMath;

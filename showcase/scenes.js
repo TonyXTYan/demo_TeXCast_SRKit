@@ -478,7 +478,7 @@
       if (c && e1 && e2 && c[0] > -20 && c[0] < W + 20 && c[1] > -20 && c[1] < H + 20) {
         const D = ob.D, x = XV / 4500, ratio = D === 1 ? 1 : Math.expm1(x) / Math.expm1(x / D) / (D * D);
         const m = 3.44 - 2.5 * Math.log10(ratio > 0 ? ratio : 1e-30) - gain;
-        const k0 = clamp(0.5 * Math.pow(10, -0.2 * (m - 3.44)), 0, 0.9);
+        const k0 = clamp(0.95 * Math.pow(10, -0.2 * (m - 3.44)), 0, 1);
         const ax = (e1[0] - e2[0]) / 2, ay = (e1[1] - e2[1]) / 2, len = Math.max(0.25, Math.hypot(ax, ay)), ang = Math.atan2(ay, ax);
         if (k0 > 0.01) {
           ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(ang); ctx.scale(len, Math.max(0.12, len * 0.31));
@@ -585,15 +585,15 @@
     env.pin('ship', sh[0], sh[1], vis(sh) ? 1 : 0);
     // a scale bar, 1, 2 or 5 times a power of ten
     { const want = S * 0.28, p10 = Math.pow(10, Math.floor(Math.log10(want))), v = [5, 2, 1].map(m => m * p10).find(x => x <= want);
-      const len = v * k, x0 = W - 3 - len, y0 = 3;
+      const len = v * k, x0 = W - 3 - len, y0 = H - 6;
       line(ctx, [[x0, y0], [x0 + len, y0]], COL.dim, 0.25, 0.8); line(ctx, [[x0, y0 - 0.7], [x0, y0 + 0.7]], COL.dim, 0.2, 0.8);
       line(ctx, [[x0 + len, y0 - 0.7], [x0 + len, y0 + 0.7]], COL.dim, 0.2, 0.8);
-      text(ctx, (v >= 1e6 ? (v / 1e6) + ' million' : thou(v)) + ' ly', x0 + len, y0 + 2, 2.2, COL.dim, 0.9, 'right'); }
+      text(ctx, (v >= 1e6 ? (v / 1e6) + ' million' : thou(v)) + ' ly', x0 + len, y0 + 2.2, 2.2, COL.dim, 0.9, 'right'); }
     ctx.restore();
     // the clocks
     const ck = num(P.clocks, 1);
     if (ck > 0) {
-      const x = 3, y = H - 4, sz = 2.5;
+      const x = 3, y = 11.2, sz = 2.5;
       text(ctx, 'On board  ' + rs.tau.toFixed(1) + ' years', x, y, sz, COL.matter, ck);
       text(ctx, 'In the Galaxy  ' + thou(rs.t) + ' years', x, y - 3.6, sz, COL.home, ck);
       const sp = rs.eta < 1e-9 ? 'at rest' : rs.eta < 3.8 ? 'speed ' + Math.tanh(rs.eta).toFixed(3) + ' c' : 'slower than light by ' + shortOfC(rs.eta);
@@ -655,7 +655,7 @@
     ctx.restore();
     for (const [n, d] of places) env.pin(n, X(d), by0, mk);
     env.pin('light', X(Math.min(ymax, 30)), Y(Math.min(ymax, 30)), lk);
-    env.pin('ship', X(3e6), Y(tauShip(3e6)), sk >= 1 ? 1 : 0);
+    env.pin('ship', X(3e4), Y(tauShip(3e4)), sk >= 1 ? 1 : 0);
     env.pin('tenx', X(1e6), (Y(tauShip(1e5)) + Y(tauShip(1e6))) / 2, tk);
     env.pin('route', X(2.5e6), Y(ROUTE.T.arrive), rk);
   });
