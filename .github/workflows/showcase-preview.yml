@@ -32,6 +32,11 @@ jobs:
       - name: Screenshots of every step
         if: always()
         run: sh showcase/screens.sh
+      - name: The player in Chrome (slide changes, overview, filmstrip, drag, Motion button)
+        if: always()
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright-core@1
+          CHROME=$(command -v google-chrome) node showcase/check.mjs
       - name: Upload
         if: always()
         uses: actions/upload-artifact@v4
@@ -41,6 +46,7 @@ jobs:
             showcase/build/*.pdf
             showcase/build/*.html
             showcase/build/screens/*.png
+            showcase/build/check/*
             showcase/build/aux/*/*.log
             showcase/build/aux/*/out.txt
       - name: Push the preview to preview/<branch>
@@ -49,6 +55,7 @@ jobs:
           d=$(mktemp -d)
           cp showcase/build/*.pdf showcase/build/*.jsonl "$d"/ 2>/dev/null || true
           cp showcase/build/screens/*.png "$d"/ 2>/dev/null || true
+          mkdir -p "$d/check" && cp showcase/build/check/* "$d/check"/ 2>/dev/null || true
           for f in showcase/build/aux/*/out.txt; do [ -f "$f" ] && cp "$f" "$d/$(basename "$(dirname "$f")").out.txt"; done
           for f in showcase/build/aux/*/*.log; do [ -f "$f" ] && cp "$f" "$d"/; done
           cd "$d" && git init -q -b preview && git add -A

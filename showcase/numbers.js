@@ -38,6 +38,17 @@ for (const b of [0.5, 0.9, 0.99, 0.999]) {
 }
 const far = K.trip.flipBurn(100000, g);
 console.log('Across the Galaxy, 100000 ly at 1 g: ship', far.tau.toFixed(2), 'yr, galaxy', far.t.toFixed(0), 'yr, peak gamma', far.gammaPeak.toFixed(0));
+// the sky's rapidities in showcase.tex: the fly slide's keys, and the galaxy slide keeping pace with the map
+const tex = fs.readFileSync(path.join(__dirname, 'showcase.tex'), 'utf8');
+for (const b of [0.5, 0.9, 0.99, 0.999]) {
+  const e = Math.atanh(b).toFixed(4);
+  if (!tex.includes('eta=' + e)) { console.log('MISSING in showcase.tex: eta=' + e, 'for', b, 'c'); bad++; }
+}
+const etaPeak = far.phiPeak, tau0 = Math.atanh(0.999) / (2 * etaPeak);
+console.log('  sky: peak rapidity', etaPeak.toFixed(4), '(acosh of gamma', far.gammaPeak.toFixed(0) + '); map starts at tau', tau0.toFixed(4));
+near(etaPeak, Math.acosh(far.gammaPeak), 1e-6, 'peak rapidity');
+if (!tex.includes('eta=' + etaPeak.toFixed(4)) || !tex.includes('tau=' + tau0.toFixed(4))) { console.log('MISMATCH galaxy slide eta/tau'); bad++; }
+console.log('  CMB ahead at the turn-round: hottest', (2.7255 * Math.exp(etaPeak)).toFixed(0), 'K');
 console.log('Horizon at 1 g: c/g =', (1 / g).toFixed(4), 'yr, c^2/g =', (1 / g).toFixed(4), 'ly');
 if (bad) { console.log(bad, 'mismatches'); process.exit(1); }
 console.log('Scenes agree with SR Kit.');

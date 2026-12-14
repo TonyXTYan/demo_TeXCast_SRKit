@@ -35,9 +35,15 @@
   const num = (v, d) => (v == null || v === '' || isNaN(+v) ? d : +v);
 
   // ------------------------------------------------------------------ the scene runner
-  // draw(ctx, P, time, env): ctx is in mm, y up. env: {W, H (mm), s (px per mm), live, dt, tl (s since mount),
-  // st (the scene's own state)}.
-  function scene(name, draw) {
+  // draw(ctx, P, time, env): ctx is in mm, y up. env: {W, H (mm), s (px per mm), live, dt, tl (s since mount,
+  // or since the mode last changed), st (the scene's own state), user (drags and tilt, see below)}.
+  // A scene carried to the next slide (TeXCast carries backdrops of the same kind) keeps running; when its
+  // mode changes, the old mode's picture fades out over the new one's for MODE_FADE seconds.
+  // opts.look: the scene can be looked around: drags turn user.yaw and user.pitch (degrees, with a little
+  // glide after letting go), and the device's tilt, once turned on, sets user.q (a rotation, 3x3 rows).
+  const MODE_FADE = 0.9;
+  function scene(name, draw, opts) {
+    opts = opts || {};
     TC.component(name, {
       mount(el, params, box) {
         const cv = document.createElement('canvas');
@@ -47,6 +53,8 @@
         const live = !!(el.closest && el.closest('.slide'));
         let P = Object.assign({}, params), raf = 0, dead = false, last = 0;
         const born = performance.now(), st = {};
+        let modeBorn = born, old = null, oldCv = null;   // old: {P, t0} of the mode fading out
+        const user = {yaw: 0, pitch: 0, vy: 0, vp: 0, held: false, q: null, q0: null};
         function frame(now) {
           if (dead) return;
           const r = el.getBoundingClientRect();
@@ -57,22 +65,82 @@
           const dt = live ? clamp((now - (last || now)) / 1000, 0, 0.05) : 0;
           last = now;
           const time = live ? now / 1000 : num(P.t, 0);
-          const tl = live ? (now - born) / 1000 : num(P.t, 0);
-          ctx.setTransform(1, 0, 0, 1, 0, 0);
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.clearRect(0, 0, W, H);
-          ctx.setTransform(s, 0, 0, -s, 0, H);
-          try { draw(ctx, P, time, {W: box.width, H: box.height, s, live, dt, tl, st}); } catch (e) { console.error(e); }
+          const tl = live ? (now - modeBorn) / 1000 : num(P.t, 0);
+          if (!user.held && (user.vy || user.vp)) {   // the glide after a drag
+            user.yaw += user.vy * dt; user.pitch = clamp(user.pitch + user.vp * dt, -89, 89);
+            const f = Math.exp(-3.5 * dt); user.vy *= f; user.vp *= f;
+            if (Math.abs(user.vy) + Math.abs(user.vp) < 0.05) user.vy = user.vp = 0;
+          }
+          const env = {W: box.width, H: box.height, s, live, dt, tl, st, user};
+          paint(ctx, W, H, s, P, time, env);
+          if (old) {   // the mode before, fading out over this one
+            const u = (now - old.t0) / 1000 / MODE_FADE;
+            if (u >= 1 || !live) old = null;
+            else {
+              oldCv = oldCv || document.createElement('canvas');
+              if (oldCv.width !== W || oldCv.height !== H) { oldCv.width = W; oldCv.height = H; }
+              const o = oldCv.getContext('2d');
+              paint(o, W, H, s, old.P, time, Object.assign({}, env, {tl: (now - old.born) / 1000, st: old.st}));
+              ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - smooth(u); ctx.drawImage(oldCv, 0, 0); ctx.globalAlpha = 1;
+            }
+          }
           if (live) raf = requestAnimationFrame(frame);
         }
+        function paint(c, W, H, s, Q, time, env) {
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          c.globalCompositeOperation = 'source-over';
+          c.clearRect(0, 0, W, H);
+          c.setTransform(s, 0, 0, -s, 0, H);
+          try { draw(c, Q, time, env); } catch (e) { console.error(e); }
+          c.globalAlpha = 1;
+        }
         if (live) raf = requestAnimationFrame(frame); else frame(0);
-        return {
-          update(p) { P = Object.assign({}, P, p); if (!live) frame(0); },
+        const inst = {
+          update(p) {
+            if (live && p.mode != null && P.mode != null && String(p.mode) !== String(P.mode)) {
+              const now = performance.now();
+              old = {P: Object.assign({}, P), t0: now, born: modeBorn, st: Object.assign({}, st)};
+              modeBorn = now; for (const k in st) delete st[k];
+              P = Object.assign({}, p);   // a new mode starts clean: nothing leaks in from the last one
+            } else P = Object.assign({}, P, p);
+            if (!live) frame(0);
+          },
           destroy() { dead = true; cancelAnimationFrame(raf); cv.remove(); },
         };
+        if (opts.look && live) {
+          let lastT = 0;
+          inst.drag = d => {
+            const fov = clamp(num(P.fov, 100), 2, 300), now = performance.now();
+            if (d.phase === 'start') { user.held = true; user.vy = user.vp = 0; lastT = now; return; }
+            if (d.phase === 'end') { user.held = false; if (now - lastT > 120) user.vy = user.vp = 0; return; }
+            // grab the sky: moving the pointer right brings what was on the left into view
+            const dy = -d.dx * fov * 0.6, dp = d.dy * fov * 0.6 * box.height / box.width, dts = Math.max(0.008, (now - lastT) / 1000);
+            user.yaw += dy; user.pitch = clamp(user.pitch + dp, -89, 89);
+            user.vy = 0.7 * user.vy + 0.3 * dy / dts; user.vp = 0.7 * user.vp + 0.3 * dp / dts; lastT = now;
+          };
+          inst.tilt = o => {
+            if (!o || o.alpha == null) { user.q = user.q0 = null; return; }
+            const R = rotOf(o.alpha, o.beta, o.gamma, o.screen || 0);
+            if (!user.q0) user.q0 = R;
+            user.q = mulT(user.q0, R);   // the device's turn since the first reading, in its first frame
+          };
+        }
+        return inst;
       },
     });
   }
+  // the device's orientation (W3C: R = Rz(alpha) Rx(beta) Ry(gamma), then the screen's rotation) as rows
+  function rotOf(a, b, g, scr) {
+    const R = Math.PI / 180, ca = Math.cos(a * R), sa = Math.sin(a * R), cb = Math.cos(b * R), sb = Math.sin(b * R);
+    const cg = Math.cos(g * R), sg = Math.sin(g * R), cs = Math.cos(-scr * R), ss = Math.sin(-scr * R);
+    const M = [[ca * cg - sa * sb * sg, -sa * cb, ca * sg + sa * sb * cg],
+               [sa * cg + ca * sb * sg, ca * cb, sa * sg - ca * sb * cg],
+               [-cb * sg, sb, cb * cg]];
+    const S = [[cs, -ss, 0], [ss, cs, 0], [0, 0, 1]];
+    return mul(M, S);
+  }
+  function mul(A, B) { return A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j])); }
+  function mulT(A, B) { const T = [0, 1, 2].map(i => [A[0][i], A[1][i], A[2][i]]); return mul(T, B); }
 
   // ------------------------------------------------------------------ drawing helpers (mm, y up)
   function background(ctx, env, glow) {
@@ -177,6 +245,7 @@
   const XV = 26160;  // h c / (k lambda) for lambda = 550 nm (V band), in kelvin
 
   /* sc-sky parameters
+       eta     rapidity of the ship (beta = tanh eta); used when given, else beta
        beta    speed as a fraction of c (tween it with type speed)
        lon, lat  direction of travel and of the view centre, galactic, degrees
        spin    degrees per second added to lon in the live player (a slow drift)
@@ -188,14 +257,36 @@
      Optics: aberration and Doppler from SR Kit (optics.observe). A star's brightness in V is that of a
      blackbody at its temperature: seen from a moving ship a point source's spectrum at frequency nu is
      D^-2 B_nu(T D) (photon flux rises as D^2, frequencies as D), so the V-band flux changes by
-     D^-2 (e^x - 1) / (e^(x/D) - 1) with x = h nu_V / k T, and its colour is that of a blackbody at D T. */
+     D^-2 (e^x - 1) / (e^(x/D) - 1) with x = h nu_V / k T, and its colour is that of a blackbody at D T.
+     The cosmic microwave background: I_nu / nu^3 is invariant, so in direction theta' it looks like a
+     blackbody at D T_CMB. Its V-band surface brightness, as a fraction of the Sun's, is
+     (e^x_sun - 1) / (e^(x_V / (D T_CMB)) - 1); integrated over the sky it gives the brightness of the
+     point ahead, drawn as one star (it shows only above gamma ~ 150, where D T_CMB passes 1000 K).
+     Looking around (drag, or the device's tilt) turns the camera; the ship's motion stays where it was. */
+  // the CMB seen ahead at rapidity phi: {m, T} (V magnitude of all of it, hottest temperature), or null
+  const T_CMB = 2.7255, X_SUN = XV / 5772, OMEGA_SUN = 6.8e-5;
+  const CMB_CACHE = {};
+  function cmbAhead(phi) {
+    if (phi < 4.5) return null;   // gamma < 45: D T_CMB < 250 K, nothing in V
+    const key = phi.toFixed(3);
+    if (key in CMB_CACHE) return CMB_CACHE[key];
+    const g = Math.cosh(phi), b = Math.tanh(phi), n = 400, la = Math.log(1e-9), lb = Math.log(Math.PI);
+    let F = 0;
+    for (let i = 0; i < n; i++) {   // integral of S(theta') dOmega over ln theta'
+      const th = Math.exp(la + (lb - la) * (i + 0.5) / n), D = 1 / (g * (1 - b * Math.cos(th)));
+      const S = Math.expm1(X_SUN) / Math.expm1(XV / (D * T_CMB));
+      F += S * 2 * Math.PI * Math.sin(th) * th * (lb - la) / n;
+    }
+    const out = F > 0 ? {m: -26.74 - 2.5 * Math.log10(F / OMEGA_SUN), T: T_CMB * (1 + b) * g} : null;
+    return (CMB_CACHE[key] = out && out.m < 8 ? out : null);
+  }
   scene('sc-sky', function (ctx, P, time, env) {
     const W = env.W, H = env.H;
     ctx.fillStyle = '#02040a'; ctx.fillRect(0, 0, W, H);
     const g0 = ctx.createRadialGradient(W / 2, H / 2, 1, W / 2, H / 2, W * 0.7);
     g0.addColorStop(0, 'rgba(20,30,60,.55)'); g0.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
-    const beta = clamp(num(P.beta, 0), 0, 0.9999999), phi = Math.atanh(beta);
+    const phi = P.eta != null && P.eta !== '' ? Math.max(0, num(P.eta, 0)) : Math.atanh(clamp(num(P.beta, 0), 0, 0.9999999));
     const R = Math.PI / 180;
     const lon = (num(P.lon, 0) + (env.live ? num(P.spin, 0) * time : num(P.spin, 0) * num(P.t, 0))) * R;
     const lat = num(P.lat, 0) * R, fov = clamp(num(P.fov, 100), 2, 300) * R;
@@ -204,8 +295,22 @@
     const f = [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
     let r = [f[1], -f[0], 0]; const rn = Math.hypot(r[0], r[1]) || 1; r = [r[0] / rn, r[1] / rn, 0];
     const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    // the camera: the ship's axes turned by the user's drag (yaw about u, pitch about r), then by the tilt
+    const U = env.user || {}, yw = num(U.yaw, 0) * R, pt = num(U.pitch, 0) * R;
+    const lin = (a, x, b, y) => [a * x[0] + b * y[0], a * x[1] + b * y[1], a * x[2] + b * y[2]];
+    const f1 = lin(Math.cos(yw), f, Math.sin(yw), r), r1 = lin(Math.cos(yw), r, -Math.sin(yw), f);
+    let cf = lin(Math.cos(pt), f1, Math.sin(pt), u), cu = lin(Math.cos(pt), u, -Math.sin(pt), f1), cr = r1;
+    if (U.q) {
+      const q = U.q, w = (x, y, z) => [x * cr[0] + y * cu[0] - z * cf[0], x * cr[1] + y * cu[1] - z * cf[1], x * cr[2] + y * cu[2] - z * cf[2]];
+      const nr = w(q[0][0], q[1][0], q[2][0]), nu = w(q[0][1], q[1][1], q[2][1]), nb = w(q[0][2], q[1][2], q[2][2]);
+      cr = nr; cu = nu; cf = [-nb[0], -nb[1], -nb[2]];
+    }
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const k = (W / 2) / (2 * Math.tan(fov / 4));   // stereographic: rho = 2 tan(theta'/2)
     const cx = W / 2, cy = H / 2;
+    // where a direction seen on board (o.f, o.r, o.u in the ship's axes) lands on the slide, or null
+    const proj = (of, or, ou) => { const d = lin(of, f, or, r), e = [d[0] + ou * u[0], d[1] + ou * u[1], d[2] + ou * u[2]];
+      const fw = dot(e, cf); if (fw < -0.9) return null; const q = 2 / (1 + fw); return [cx + k * dot(e, cr) * q, cy + k * dot(e, cu) * q]; };
     const SR = window.SRKit, obs = SR && SR.optics && SR.optics.observe;
     const list = stars(), labels = num(P.labels, 0);
     ctx.save();
@@ -217,8 +322,8 @@
       const bu = s.v[0] * u[0] + s.v[1] * u[1] + s.v[2] * u[2];
       let fw = a, rt = br, up = bu, D = 1;
       if (phi > 1e-9 && obs) { const o = obs(phi, a, br, bu); fw = o.f; rt = o.r; up = o.u; D = o.D; }
-      if (fw < -0.9) continue;
-      const q = 2 / (1 + fw), X = cx + k * rt * q, Y = cy + k * up * q;
+      const xy = proj(fw, rt, up); if (!xy) continue;
+      const X = xy[0], Y = xy[1];
       if (X < -3 || X > W + 3 || Y < -3 || Y > H + 3) continue;
       const x = XV / s.T;
       const ratio = D === 1 ? 1 : Math.expm1(x) / Math.expm1(x / D) / (D * D);
@@ -233,19 +338,28 @@
       ctx.drawImage(sprite(rgb), X - rad, Y - rad, 2 * rad, 2 * rad);
       if (labels > 0 && s.name && s.m < 1.0 && m < 2.5) named.push([s.name, X, Y, rad]);
     }
+    // the cosmic microwave background ahead, as one point
+    const cmb = cmbAhead(phi), ahead = proj(1, 0, 0);
+    if (cmb && ahead) {
+      const m = cmb.m - gain, L = Math.pow(10, -0.4 * (m - 6.5));
+      const rad = clamp(0.35 + 0.33 * Math.log10(1 + L), 0.35, 3.6), img = sprite(bbRGB(cmb.T));
+      ctx.globalAlpha = clamp(0.22 * Math.sqrt(L), 0, 1); ctx.drawImage(img, ahead[0] - rad, ahead[1] - rad, 2 * rad, 2 * rad);
+      ctx.globalAlpha = clamp(0.05 * Math.log10(1 + L), 0, 0.6); ctx.drawImage(img, ahead[0] - 4 * rad, ahead[1] - 4 * rad, 8 * rad, 8 * rad);
+      ctx.globalAlpha = 1;
+    }
     ctx.restore();
-    // where the side stars went: rest-frame angle 90 degrees is seen at tan(theta'/2) = e^-phi, rho = 2 e^-phi
+    // where the side stars went: rest-frame angle 90 degrees is seen at tan(theta'/2) = e^-phi
     const ring = num(P.ring, 0);
     if (ring > 0) {
-      const rr = k * 2 * Math.exp(-phi);
-      line(ctx, Array.from({length: 181}, (_, i) => [cx + rr * Math.cos(i * 2 * Math.PI / 180), cy + rr * Math.sin(i * 2 * Math.PI / 180)]),
-        COL.inv, 0.28, 0.55 * ring, [1.2, 1.2]);
-      spark(ctx, cx, cy, 0.5, COL.light, 0.6 * ring);
+      const th = 2 * Math.atan(Math.exp(-phi)), pts = [];
+      for (let i = 0; i <= 180; i++) { const ps = i * 2 * Math.PI / 180, xy = proj(Math.cos(th), Math.sin(th) * Math.cos(ps), Math.sin(th) * Math.sin(ps)); if (xy) pts.push(xy); }
+      if (pts.length > 1) line(ctx, pts, COL.inv, 0.28, 0.55 * ring, [1.2, 1.2]);
+      if (ahead) spark(ctx, ahead[0], ahead[1], 0.5, COL.light, 0.6 * ring);
     }
     const q = String(P.quiet || '').split(/[ ;]/).map(Number);
     const quiet = q.length === 4 && q.every(Number.isFinite) ? q : null;
     for (const [n, X, Y, rad] of named) if (!quiet || X < quiet[0] - 2 || X > quiet[2] || Y < quiet[1] || Y > quiet[3] + 3) text(ctx, n, X + rad * 0.6 + 1.2, Y - 1.2, 2.3, COL.dim, 0.75 * labels);
-  });
+  }, {look: true});
 
   // ------------------------------------------------------------------ the light clock
   /* sc-clock parameters

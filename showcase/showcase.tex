@@ -107,10 +107,12 @@
 
 % ------------------------------------------------------------------ 7
 \Part{Journey}
-\begin{tcslide}[steps=5,layout=full,name=fly,credit={\StarCredit; optics: SR Kit}]{Fly into the stars}
-  \Scene[at={2}{beta=0.5,ring=1,duration=3},at={3}{beta=0.9,fov=100,duration=3},
-    at={4}{beta=0.99,fov=56,duration=3},at={5}{beta=0.999,fov=22,duration=3}]{sc-sky}%
-    {beta=0,lon=0,lat=0,fov=120,spin=0,ring=0,labels=0.8,t=0}
+\begin{tcslide}[steps=5,layout=full,name=fly,transition=zoom,credit={\StarCredit; optics: SR Kit}]{Fly into the stars}
+  % speeds as rapidities, eta = atanh(beta), so the speed-up is even in the ship's own terms:
+  % 0.5 c -> 0.5493, 0.9 c -> 1.4722, 0.99 c -> 2.6467, 0.999 c -> 3.8002
+  \Scene[at={2}{eta=0.5493,ring=1,duration=3},at={3}{eta=1.4722,fov=100,duration=3},
+    at={4}{eta=2.6467,fov=56,duration=3},at={5}{eta=3.8002,fov=22,duration=3}]{sc-sky}%
+    {eta=0,lon=0,lat=0,fov=120,spin=0,ring=0,labels=0.8,gain=0,t=0}
   \Glass[40]{%
     \Only{1}{\cH{At rest}, heading for the centre of the Galaxy, in Sagittarius.}%
     \Only{2}{\cM{$0.5\,c$}, $\gamma=1.15$. Stars that were beside us are now seen \cI{$60^\circ$} ahead (the ring).}%
@@ -125,14 +127,21 @@
 
 % ------------------------------------------------------------------ 8
 \begin{tcslide}[steps=3,layout=split,name=galaxy,credit={SR Kit Navigator, ``Cross the galaxy in 22 years''; \StarCredit}]{Across the Galaxy in one lifetime}
-  \Scene{sc-sky}{beta=0,lon=0,lat=0,fov=150,spin=0.25,gain=-1.2,labels=0,t=0}
+  % the sky goes on from the last slide (0.999 c, eta = 3.8002) and keeps pace with the map:
+  % at 1 g the rapidity grows evenly with ship time, eta = 2 x 11.5447 x tau up to the turn, so
+  % tau = 3.8002 / 23.0894 = 0.1646 now; eta peaks at acosh(51616) = 11.5447 at tau = 0.5
+  \Scene[at={2}{eta=11.5447,duration=5},at={3}{eta=0,gain=-7,duration=5}]{sc-sky}%
+    {eta=3.8002,lon=0,lat=0,fov=150,spin=0.25,gain=-1.2,labels=0,ring=0,t=0}
   \Component[in=figure,align=center,width=64,height=64,script/.expanded=\NavScripts,
-    params={preset=0,tau=0.02},at={2}{tau=0.5,duration=5},at={3}{tau=1,duration=5}]{srkit-map}
+    params={preset=0,tau=0.1646},at={2}{tau=0.5,duration=5},at={3}{tau=1,duration=5}]{srkit-map}
   \Glass{%
     Accelerate at a steady \cM{1\,g}, turn round halfway, and brake.\par\medskip
     \Anim[from=2]{At the turn-round, $\gamma\approx51\,600$.}\par\medskip
     \Anim[from=3]{\cM{100\,000 light-years} in \cM{22.4 years} on board,
       while \cH{100\,002 years} pass in the Galaxy.}}
+  \Note{The sky carries on from the last slide at 0.999 c and keeps pace with the map. Near the turn-round the
+    cosmic microwave background ahead is blue-shifted to about 280,000 K and shows as one dazzling point.
+    The stars drawn are today's local ones as a stand-in; on arrival they fade, since the real sky there is a different one.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 9
@@ -170,7 +179,7 @@
 \end{tcslide}
 
 % ------------------------------------------------------------------ 12
-\begin{tcslide}[layout=plain,name=credits]{Credits}
+\begin{tcslide}[layout=plain,name=credits,transition=zoom]{Credits}
   \Scene[types={quiet=discrete}]{sc-sky}{beta=0,lon=205,lat=-14,fov=118,spin=0.35,labels=0.6,gain=-0.4,quiet=0 0 120 75,t=0}
   \Put[in=body,align=west,width=104,node={fill=tcPanel,fill opacity=.82,text opacity=1,rounded corners=1.4mm,inner sep=3mm}]{%
     {\fontsize{14}{17}\selectfont Made with}\par\medskip

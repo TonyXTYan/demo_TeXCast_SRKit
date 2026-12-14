@@ -1,0 +1,134 @@
+// check.mjs: drives the showcase's HTML player in headless Chrome and saves pictures of what moves:
+// frames part way through slide changes (a fade, and a scene carried from one slide to the next),
+// the overview opening and closing, the filmstrip's thumbnails, a drag on the sky, and the Motion
+// button on a phone-sized touch screen. It also checks what a picture can't show: that a carried
+// scene is the same element on both slides, that the thumbnails have loaded, that a drag doesn't
+// turn the page, and that nothing is logged as an error.
+//   node showcase/check.mjs [OUT-DIR]   (after ./build.sh showcase; needs playwright-core and Chrome, CHROME=...)
+// Part of demo_TeXCast_SRKit. MIT licence (see LICENSE).
+import {chromium} from 'playwright-core';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const out = process.argv[2] || path.join(here, 'build', 'check');
+const html = 'file://' + path.join(here, 'build', 'showcase.html');
+const chrome = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(f => fs.existsSync(f));
+fs.mkdirSync(out, {recursive: true});
+const fails = [], notes = [];
+const ok = (c, what) => { (c ? notes : fails).push((c ? 'ok   ' : 'FAIL ') + what); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const browser = await chromium.launch({executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars']});
+const errors = [];
+function watch(page, tag) {
+  page.on('console', m => { if (m.type() === 'error') errors.push(tag + ': ' + m.text()); });
+  page.on('pageerror', e => errors.push(tag + ': ' + e.message));
+}
+const pos = page => page.evaluate(() => { const p = TeXCast.deck.pos, el = TeXCast.deck.slides[p.slide];
+  return ((el && (el.dataset.name || el.id)) || p.slide) + '.' + p.step; });
+async function open(page, at) {
+  await page.goto(html + '#' + at); await page.waitForFunction(() => window.TeXCast && TeXCast.deck && TeXCast.deck.pos);
+  await wait(2500);
+}
+// the live scene behind the slide on show, marked so we can tell whether the next slide keeps it
+const mark = page => page.evaluate(() => { const n = document.querySelector('.slide.on .component.behind'); if (n) n.dataset.probe = '1'; return !!n; });
+const kept = page => page.evaluate(() => !!document.querySelector('.slide.on .component.behind[data-probe="1"]'));
+async function shots(page, name, times) {
+  let t0 = Date.now();
+  for (const t of times) { await wait(Math.max(0, t - (Date.now() - t0))); await page.screenshot({path: path.join(out, name + '-' + t + 'ms.png')}); }
+}
+
+// ---------------------------------------------------------------- desktop
+const desk = await browser.newPage({viewport: {width: 1280, height: 720}});
+watch(desk, 'desktop');
+await open(desk, 'cold-open.1');
+await desk.screenshot({path: path.join(out, '01-cold-open.png')});
+
+// a plain fade: cold open -> light clock
+await desk.keyboard.press('ArrowRight');
+await shots(desk, '02-fade-1-to-2', [120, 300, 520]);
+ok(await pos(desk) !== 'cold-open.1', 'ArrowRight leaves the first slide');
+
+// a carried scene: spacetime-shape (last step) -> now
+await open(desk, 'spacetime-shape.3'); await wait(2000);
+ok(await mark(desk), 'spacetime-shape has a live scene');
+await desk.keyboard.press('ArrowRight');
+await shots(desk, '03-carry-3-to-4', [250, 600, 1000, 1600]);
+ok(await kept(desk), 'the spacetime scene is carried to the next slide (same element)');
+
+// the sky carried from the fly slide into the galaxy, then the turn-round
+await open(desk, 'fly.5'); await wait(3500);
+ok(await mark(desk), 'fly has a live sky');
+await desk.keyboard.press('ArrowRight');
+await shots(desk, '04-carry-fly-to-galaxy', [300, 800, 1500]);
+ok(await kept(desk), 'the sky is carried from fly to galaxy (same element)');
+await desk.keyboard.press('ArrowRight'); await wait(5800);
+await desk.screenshot({path: path.join(out, '05-galaxy-turn-round.png')});
+await desk.keyboard.press('ArrowRight'); await wait(5800);
+await desk.screenshot({path: path.join(out, '06-galaxy-arrival.png')});
+
+// a drag on the sky turns the view and does not turn the page
+await open(desk, 'fly.3'); await wait(1500);
+const before = await desk.screenshot({path: path.join(out, '07-drag-before.png')});
+await desk.mouse.move(640, 300); await desk.mouse.down();
+for (let i = 1; i <= 12; i++) { await desk.mouse.move(640 - 25 * i, 300 + 8 * i); await wait(16); }
+await desk.mouse.up(); await wait(900);
+const after = await desk.screenshot({path: path.join(out, '07-drag-after.png')});
+ok(await pos(desk) === 'fly.3', 'a drag on the sky leaves the slide where it was (' + await pos(desk) + ')');
+ok(!before.equals(after), 'a drag on the sky changes the picture');
+
+// the overview zooms out of the slide and back into it
+await open(desk, 'twins.1');
+await desk.keyboard.press('g');
+await shots(desk, '08-grid-open', [100, 250, 700]);
+ok(await desk.evaluate(() => document.getElementById('tc-grid').classList.contains('show')), 'G opens the overview');
+await desk.keyboard.press('ArrowRight'); await desk.keyboard.press('Enter');
+await shots(desk, '09-grid-close', [100, 250, 700]);
+ok(await desk.evaluate(() => !document.getElementById('tc-grid').classList.contains('show')), 'Enter closes the overview');
+ok(await pos(desk) !== 'twins.1', 'the overview went to the picked slide (' + await pos(desk) + ')');
+
+// the filmstrip and its thumbnails
+await open(desk, 'rapidity.1');
+await desk.keyboard.press('s'); await wait(1500);
+const th = await desk.evaluate(() => { const im = [...document.querySelectorAll('#tc-strip img')];
+  return {n: im.length, loaded: im.filter(i => i.complete && i.naturalWidth > 0).length}; });
+ok(th.n > 0 && th.loaded === th.n, 'filmstrip thumbnails loaded: ' + th.loaded + ' of ' + th.n);
+await desk.screenshot({path: path.join(out, '10-filmstrip.png')});
+await desk.evaluate(() => { const s = document.getElementById('tc-strip'); s.scrollLeft = s.scrollWidth; }); await wait(800);
+const th2 = await desk.evaluate(() => [...document.querySelectorAll('#tc-strip img')].filter(i => i.complete && i.naturalWidth > 0).length);
+ok(th2 === th.n, 'filmstrip thumbnails still loaded after scrolling: ' + th2);
+await desk.screenshot({path: path.join(out, '10-filmstrip-scrolled.png')});
+
+// ---------------------------------------------------------------- phone
+const ctx = await browser.newContext({viewport: {width: 844, height: 390}, deviceScaleFactor: 2, isMobile: true, hasTouch: true});
+await ctx.addInitScript(() => {   // what iOS offers: a permission prompt behind a tap
+  window.__asked = 0;
+  if (window.DeviceOrientationEvent) DeviceOrientationEvent.requestPermission = async () => { window.__asked++; return 'granted'; };
+});
+const ph = await ctx.newPage();
+watch(ph, 'phone');
+await open(ph, 'fly.3');
+const btn = ph.locator('.tc-tilt');
+ok(await btn.isVisible(), 'the Motion button shows on a touch screen');
+await ph.screenshot({path: path.join(out, '11-phone-motion-off.png')});
+if (await btn.isVisible()) {
+  await btn.tap(); await wait(300);
+  ok(await ph.evaluate(() => window.__asked) === 1, 'a tap on Motion asks for permission');
+  ok(await btn.evaluate(b => b.classList.contains('on')), 'Motion turns on');
+  for (const [a, b, g] of [[0, 80, 0], [10, 80, 0], [25, 75, 0], [40, 70, 5]]) {
+    await ph.evaluate(([a, b, g]) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', {alpha: a, beta: b, gamma: g, absolute: false})), [a, b, g]);
+    await wait(150);
+  }
+  await wait(400);
+  await ph.screenshot({path: path.join(out, '12-phone-motion-on.png')});
+  ok(await pos(ph) === 'fly.3', 'the tap on Motion leaves the slide where it was (' + await pos(ph) + ')');
+}
+
+await browser.close();
+ok(errors.length === 0, 'no errors logged' + (errors.length ? ':\n     ' + errors.slice(0, 12).join('\n     ') : ''));
+const report = notes.concat(fails).join('\n');
+fs.writeFileSync(path.join(out, 'check.txt'), report + '\n');
+console.log(report);
+process.exit(fails.length ? 1 : 0);
