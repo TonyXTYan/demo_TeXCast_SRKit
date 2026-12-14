@@ -203,7 +203,7 @@ await open(desk, 'penrose.1'); await desk.evaluate(() => TeXCast.deck.resetContr
 await desk.keyboard.press('ArrowRight'); await wait(4500); await desk.keyboard.press('ArrowRight'); await wait(2500);
 const why = await desk.evaluate(() => { const el = document.querySelector('.slide.on'), st = el._tc || {};
   const x = st.live && st.live['penrose-scene'];
-  return JSON.stringify({live: Object.keys(st.live || {}), anchors: x && x.inst && x.inst.anchors ? x.inst.anchors() : null,
+  return JSON.stringify({p: st.p, target: st.target, user: st.user, back: Object.keys(st.back || {}), glide: Object.keys(st.glide || {}), v: x && x.v, live: Object.keys(st.live || {}), anchors: x && x.inst && x.inst.anchors ? x.inst.anchors() : null,
     labels: (st.list || []).filter(t => t.kind === 'label').length, imgs: el.querySelectorAll('img.layer[data-layer^="tc-label"]').length,
     op: [...el.querySelectorAll('img.layer[data-layer^="tc-label"]')].map(i => i.style.opacity + '/' + getComputedStyle(i).display).slice(0, 3)}); });
 notes.push('info ' + why);
