@@ -1,7 +1,7 @@
 // check.mjs: drives the showcase's HTML player in headless Chrome and saves pictures of what moves:
 // frames part way through slide changes (a fade, and a scene carried from one slide to the next),
-// the overview opening and closing, the filmstrip's thumbnails, a drag on the sky, and the Motion
-// button on a phone-sized touch screen. It also checks what a picture can't show: that a carried
+// the overview opening and closing, the filmstrip's thumbnails and its glide, a drag on the sky, a
+// slider on a slide and the explore panel, and the Motion button on a phone-sized touch screen. It also checks what a picture can't show: that a carried
 // scene is the same element on both slides, that the thumbnails have loaded, that a drag doesn't
 // turn the page, and that nothing is logged as an error.
 //   node showcase/check.mjs [OUT-DIR]   (after ./build.sh showcase; needs playwright-core and Chrome, CHROME=...)
@@ -101,6 +101,49 @@ const th2 = await desk.evaluate(() => [...document.querySelectorAll('#tc-strip i
 ok(th2 === th.n, 'filmstrip thumbnails still loaded after scrolling: ' + th2);
 await desk.screenshot({path: path.join(out, '10-filmstrip-scrolled.png')});
 
+// the filmstrip glides in, and out again
+await open(desk, 'energy.1');
+await desk.keyboard.press('s');
+await shots(desk, '13-strip-in', [60, 150, 400]);
+await desk.keyboard.press('s');
+await shots(desk, '13-strip-out', [60, 150, 400]);
+ok(await desk.evaluate(() => { const s = document.getElementById('tc-strip'); return !s || getComputedStyle(s).visibility === 'hidden' || !document.body.classList.contains('tc-strip'); }),
+  'S again closes the filmstrip');
+
+// a slider drawn on the slide: dragging it moves the scene at once, the next step glides it back
+await open(desk, 'now.2'); await wait(800);
+const sl = desk.locator('.slide.on .tc-ctl input[type=range]');
+ok(await sl.count() === 1, 'the now slide has one slider (' + await sl.count() + ')');
+const readout = () => desk.evaluate(() => { const o = document.querySelector('.slide.on .tc-ctl output'); return o ? o.textContent.trim() : ''; });
+const r0 = await readout();
+ok(/0\.42/.test(r0), 'the slider starts at the step\'s value (' + r0 + ')');
+if (await sl.count() === 1) {
+  const box = await desk.locator('.slide.on .tc-ctl').first().boundingBox();
+  const y = box.y + box.height / 2;
+  await desk.screenshot({path: path.join(out, '14-slider-before.png')});
+  await desk.mouse.move(box.x + box.width * 0.45, y); await desk.mouse.down();
+  for (let i = 1; i <= 10; i++) { await desk.mouse.move(box.x + box.width * (0.45 - 0.04 * i), y); await wait(16); }
+  await desk.mouse.up(); await wait(400);
+  await desk.screenshot({path: path.join(out, '14-slider-after.png')});
+  const r1 = await readout();
+  ok(r1 !== r0, 'dragging the slider changes its value (' + r0 + ' to ' + r1 + ')');
+  ok(await pos(desk) === 'now.2', 'a drag on the slider leaves the slide where it was (' + await pos(desk) + ')');
+  await desk.keyboard.press('ArrowRight'); await wait(1200);
+  const r2 = await readout();
+  ok(/0\.42/.test(r2), 'the next step glides the slider back (' + r2 + ')');
+  await desk.screenshot({path: path.join(out, '15-slider-next-step.png')});
+}
+// the explore panel lists the controls of the slide, with the ones that live only there
+await open(desk, 'fly.2'); await wait(600);
+await desk.keyboard.press('e'); await wait(400);
+const ex = await desk.evaluate(() => { const p = document.getElementById('tc-explore');
+  return p ? {shown: !p.hidden, rows: p.querySelectorAll('input').length} : {shown: false, rows: 0}; });
+ok(ex.shown && ex.rows >= 2, 'E opens the explore panel with the slide\'s controls (' + ex.rows + ' inputs)');
+await desk.screenshot({path: path.join(out, '16-explore.png')});
+await desk.keyboard.press('Escape'); await wait(300);
+ok(await desk.evaluate(() => { const p = document.getElementById('tc-explore'); return !p || p.hidden; }), 'Escape closes the explore panel');
+ok(await pos(desk) === 'fly.2', 'the explore panel leaves the slide where it was (' + await pos(desk) + ')');
+
 // ---------------------------------------------------------------- phone
 // portrait, so the screen's angle is 0 and the made-up readings below mean what they say: the phone
 // turns 40 degrees to the left and tips 10 degrees down, so dead ahead should move right and up
@@ -112,7 +155,7 @@ await ctx.addInitScript(() => {   // what iOS offers: a permission prompt behind
 const ph = await ctx.newPage();
 watch(ph, 'phone');
 await open(ph, 'fly.3');
-const btn = ph.locator('.tc-tilt');
+const btn = ph.locator('.tc-tilt:not(.tc-exbtn)');
 ok(await btn.isVisible(), 'the Motion button shows on a touch screen');
 await ph.screenshot({path: path.join(out, '11-phone-motion-off.png')});
 if (await btn.isVisible()) {

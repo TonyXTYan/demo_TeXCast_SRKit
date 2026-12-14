@@ -44,7 +44,11 @@
 % ------------------------------------------------------------------ 2
 \Part{Light}
 \begin{tcslide}[steps=3,layout=full,name=light-clock,credit={Two clocks; the light's speed is slowed for the eye}]{A clock made of light}
-  \Scene[at={2}{moving=1,duration=1.2},at={3}{tri=1,duration=1}]{sc-clock}{beta=0.6,moving=0,tri=0,t=2.6}
+  \Scene[id=clock,at={2}{moving=1,duration=1.2},at={3}{tri=1,duration=1}]{sc-clock}{beta=0.6,speed=30,moving=0,tri=0,t=2.6}
+  % other speeds: the slider sits above the moving clock; the panel (E) also sets the light's speed on screen
+  \Control[in=figure,align=north east,width=40,from=2,label={\color{tcMuted}\footnotesize Speed},
+    min=0,max=0.8,by=0.01,color=tcMatterInk,text=Speed of the moving clock]{clock}{beta}
+  \Control[panel,min=10,max=60,by=1,digits=0,unit={mm/s},text=Light's speed on screen]{clock}{speed}
   \Glass{%
     Light bounces between mirrors \cI{$L$} apart: one tick every $2L/c$.\par\medskip
     \Anim[from=2]{The same clock passing at \cM{$0.6\,c$}: its light runs further each tick at the same speed,
@@ -71,7 +75,9 @@
 % ------------------------------------------------------------------ 4
 \begin{tcslide}[steps=3,layout=full,name=now,credit={Ship at $0.42\,c$}]{``Now'' depends on how you move}
   \Scene[at={2}{ship=1,duration=1.2},at={3}{cone=1,duration=1.2}]{sc-spacetime}%
-    {mode=now,ox=55,oy=14,u=9.5,x0=9,x1=100,y0=10,y1=75.2,phi=0.45,ship=0,cone=0,sweepAt=2.2,t=1}
+    {mode=now,ox=55,oy=14,u=9.5,x0=9,x1=100,y0=10,y1=75.2,v=0.42,ship=0,cone=0,sweepAt=2.2,t=1}
+  \Control[in=column,align=south west,width=44,from=2,label={\color{tcMuted}\footnotesize Ship's speed},label above,
+    min=-0.9,max=0.9,by=0.01,scale=speed,digits=2,unit=c,color=tcMatterInk,text=Ship's speed]{}{v}
   \Glass{%
     Flashes \textbf{A} and \textbf{B} go off at the same moment for \cH{home}: its \cN{now} meets both at once.\par\medskip
     \Anim[from=2]{For the \cM{ship}, \cN{now} is tilted: it meets B first, then A. Neither is wrong.}\par\medskip
@@ -108,11 +114,14 @@
 % ------------------------------------------------------------------ 7
 \Part{Journey}
 \begin{tcslide}[steps=5,layout=full,name=fly,transition=zoom,credit={\StarCredit; optics: SR Kit}]{Fly into the stars}
-  % speeds as rapidities, eta = atanh(beta), so the speed-up is even in the ship's own terms:
-  % 0.5 c -> 0.5493, 0.9 c -> 1.4722, 0.99 c -> 2.6467, 0.999 c -> 3.8002
-  \Scene[at={2}{eta=0.5493,ring=1,duration=3},at={3}{eta=1.4722,fov=100,duration=3},
-    at={4}{eta=2.6467,fov=56,duration=3},at={5}{eta=3.8002,fov=22,duration=3}]{sc-sky}%
-    {eta=0,lon=0,lat=0,fov=120,spin=0,ring=0,labels=0.8,gain=0,ax=0.5,ay=0.5,t=0}
+  % beta is a speed: TeXCast moves it evenly in rapidity, eta = atanh(beta), so the speed-up is even
+  % in the ship's own terms (0.5 c, 0.9 c, 0.99 c, 0.999 c are rapidities 0.5493, 1.4722, 2.6467, 3.8002)
+  \Scene[types={beta=speed},at={2}{beta=0.5,ring=1,duration=3},at={3}{beta=0.9,fov=100,duration=3},
+    at={4}{beta=0.99,fov=56,duration=3},at={5}{beta=0.999,fov=22,duration=3}]{sc-sky}%
+    {beta=0,lon=0,lat=0,fov=120,spin=0,ring=0,labels=0.8,gain=0,ax=0.5,ay=0.5,t=0}
+  \Control[in=column,align=south west,width=40,label={\color{tcMuted}\footnotesize Speed},label above,
+    min=0,max=0.999,digits=3,unit=c,color=tcMatterInk,text=Speed]{}{beta}
+  \Control[panel,min=20,max=180,by=1,digits=0,unit=degrees,text=Field of view]{}{fov}
   \Glass[40]{%
     \Only{1}{\cH{At rest}, heading for the centre of the Galaxy, in Sagittarius.}%
     \Only{2}{\cM{$0.5\,c$}, $\gamma=1.15$. Stars that were beside us are now seen \cI{$60^\circ$} ahead (the ring).}%

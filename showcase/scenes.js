@@ -28,6 +28,7 @@
     ink: '243,237,226',     // text
     dim: '154,166,184',     // secondary
     grid: '70,84,112',      // rest-frame grid
+    bg: '6,8,14',           // night, for outlines behind labels
   };
   const rgba = (c, a) => 'rgba(' + c + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -57,9 +58,12 @@
         const user = {yaw: 0, pitch: 0, vy: 0, vp: 0, held: false, q: null, q0: null};
         function frame(now) {
           if (dead) return;
-          const r = el.getBoundingClientRect();
+          // the laid-out size, not the drawn one: a zoom or a filmstrip move scales the slide, and
+          // the canvas should not be resized (and cleared) on every frame of it
+          let rw = el.offsetWidth, rh = el.offsetHeight;
+          if (!rw || !rh) { const r = el.getBoundingClientRect(); rw = r.width; rh = r.height; }
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const W = Math.max(2, Math.round(r.width * dpr)), H = Math.max(2, Math.round(r.height * dpr));
+          const W = Math.max(2, Math.round(rw * dpr)), H = Math.max(2, Math.round(rh * dpr));
           if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
           const s = W / box.width;
           const dt = live ? clamp((now - (last || now)) / 1000, 0, 0.05) : 0;
@@ -187,6 +191,18 @@
     g.addColorStop(1, rgba(col, 0));
     ctx.fillStyle = g;
     ctx.fillRect(x - r * 4, y - r * 4, r * 8, r * 8);
+    ctx.restore();
+  }
+  // text with a dark outline, for labels that sit over bright lines
+  function halo(ctx, s, x, y, size, col, k, align, weight) {
+    if (!(k > 0.002)) return;
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(1, -1);
+    ctx.font = (weight || '400') + ' ' + size + 'px "TeX Gyre Heros", "Helvetica Neue", Arial, sans-serif';
+    ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.35;
+    ctx.strokeStyle = rgba(COL.bg, 0.85 * k); ctx.strokeText(s, 0, 0);
+    ctx.fillStyle = rgba(col, k); ctx.fillText(s, 0, 0);
     ctx.restore();
   }
   function text(ctx, s, x, y, size, col, k, align, weight) {
@@ -359,7 +375,15 @@
     }
     const q = String(P.quiet || '').split(/[ ;]/).map(Number);
     const quiet = q.length === 4 && q.every(Number.isFinite) ? q : null;
-    for (const [n, X, Y, rad] of named) if (!quiet || X < quiet[0] - 2 || X > quiet[2] || Y < quiet[1] || Y > quiet[3] + 3) text(ctx, n, X + rad * 0.6 + 1.2, Y - 1.2, 2.3, COL.dim, 0.75 * labels);
+    // names, brightest first, each only where it clashes with no name already placed
+    const taken = [];
+    named.sort((a, b) => b[3] - a[3]);
+    for (const [n, X, Y, rad] of named) {
+      const x0 = X + rad * 0.6 + 1.2, bx = [x0 - 0.6, Y - 3.2, x0 + 1.3 * n.length + 0.6, Y + 0.4];
+      if (quiet && !(X < quiet[0] - 2 || X > quiet[2] || Y < quiet[1] || Y > quiet[3] + 3)) continue;
+      if (taken.some(t => bx[0] < t[2] && bx[2] > t[0] && bx[1] < t[3] && bx[3] > t[1])) continue;
+      taken.push(bx); text(ctx, n, x0, Y - 1.2, 2.3, COL.dim, 0.75 * labels);
+    }
   }, {look: true});
 
   // ------------------------------------------------------------------ the light clock
@@ -420,7 +444,8 @@
       mirrors(xm, show * fade);
       spark(ctx, xm, zig(st.ph + 10), 0.6, COL.light, show * fade);
       ticks(xm0 + span / 2, tickM, COL.matter, show);
-      text(ctx, 'moving at ' + beta.toFixed(2).replace(/0$/, '') + ' c', xm0 + span / 2, 13, 2.8, COL.matter, 0.9 * show, 'center');
+      text(ctx, 'moving at ' + String(+beta.toFixed(2)) + ' c,  \u03b3 = ' + gam.toFixed(2),
+        xm0 + span / 2, 13, 2.8, COL.matter, 0.9 * show, 'center');
       // the triangle of one half tick, frozen
       if (tri > 0) {
         const half = gam * T0 / 2, b = beta * c * half;   // lab time for one crossing, and the distance moved
@@ -468,7 +493,7 @@
        ox, oy origin on the slide (mm); u  mm per year (and per light-year)
        x0, x1, y0, y1  the area drawn in (mm)
      lattice: phi (rapidity of the cyan frame), swing (live rocking of phi), hyp (0..1 hyperbolae), lat (0..1 frame)
-     now:     phi (the ship), ship (0..1), cone (0..1), sweep (live: the "now" lines sweep up)
+     now:     v (the ship, a fraction of c) or phi (its rapidity), ship (0..1), cone (0..1), sweep (live: the "now" lines sweep up)
      compose: n (how many +0.5c boosts are drawn, may be fractional)
      twins:   prog (0..1 of the trip drawn), pulses (0..1), ticks (0..1)
      rindler: prog (0..1), horizon (0..1)
@@ -536,7 +561,9 @@
       spark(ctx, ox, oy, 0.6, COL.ink, 1);
     } else if (mode === 'now') {
       restGrid(0.7);
-      const ship = num(P.ship, 0), cone = num(P.cone, 0), b = Math.tanh(phiNow);
+      // the ship's speed: v (a fraction of c, which a slider can set) when given, else tanh(phi)
+      const ship = num(P.ship, 0), cone = num(P.cone, 0),
+        b = P.v != null && P.v !== '' ? clamp(num(P.v, 0), -0.95, 0.95) : Math.tanh(phiNow);
       // events: E1, E2 simultaneous at home; E3 in E1's future
       const E = [[-3, 2.2], [3, 2.2], [-2.2, 4.6]];
       // E1's light cone, shaded
@@ -556,8 +583,15 @@
       glow(ctx, c => { c.moveTo(...X(xa - 1, T)); c.lineTo(...X(xb + 1, T)); }, COL.now, 0.16, 0.7);
       if (ship > 0) glow(ctx, c => { c.moveTo(...X(xa - 1, T + b * (xa - 1))); c.lineTo(...X(xb + 1, T + b * (xb + 1))); }, COL.now, 0.16, 0.7 * ship);
       // labels for the now lines
-      text(ctx, 'home: now', ...X(xa + 0.3, T + 0.35), 2.4, COL.home, 0.8);
-      if (ship > 0) text(ctx, 'ship: now', ...X(xb - 0.3, T + b * (xb - 0.3) + 0.35), 2.4, COL.matter, 0.8 * ship, 'right');
+      // they fade in from the bottom edge and out at the top, and step aside from the event labels
+      const room = (x, t) => {
+        let k = clamp((t - ta - 0.5) / 0.8, 0, 1) * clamp((tb - t - 0.6) / 0.8, 0, 1);
+        E.forEach((e, i) => { if (i < 2 || cone > 0) k *= clamp((Math.hypot((x - e[0]) * 0.6, t - e[1]) - 0.5) / 0.6, 0, 1); });
+        return k;
+      };
+      const lh = xa + 0.3, ls = xb - 0.3, th = T + 0.35, ts = T + b * ls + 0.35;
+      text(ctx, 'home: now', ...X(lh, th), 2.4, COL.home, 0.8 * room(lh + 1.2, th));
+      if (ship > 0) text(ctx, 'ship: now', ...X(ls, ts), 2.4, COL.matter, 0.8 * ship * room(ls - 1.2, ts), 'right');
       // events flash when a now line passes them
       E.forEach((e, i) => {
         if (i === 2 && cone <= 0) return;
@@ -588,8 +622,13 @@
         const v = Math.tanh(wb);
         glow(ctx, c => { c.moveTo(...X(0, 0)); c.lineTo(...X(v * R * 2, R * 2)); }, COL.matter, 0.2, 0.9 * fr);
         spark(ctx, ...X(Math.sinh(wb), Math.cosh(wb)), 0.5, COL.matter, fr);
-        if (fr > 0.6) text(ctx, (kk) + ':  ' + Math.tanh(kk * p0).toFixed(kk < 3 ? 1 : 4).replace(/0+$/, '') + ' c',
-          ...X(Math.sinh(wb) + 0.15, Math.cosh(wb) - 0.25), 2.6, COL.ink, (fr - 0.6) * 2.5);
+        // the label sits just below the ray's end on the hyperbola, pushed off the ray along its normal
+        // (the ray has slope 1/v, so its right-hand normal is (1, -v)/sqrt(1 + v^2))
+        if (fr > 0.6) {
+          const hx = Math.sinh(wb), ht = Math.cosh(wb), nn = Math.hypot(1, v);
+          const lbl = kk + ':  ' + Math.tanh(kk * p0).toFixed(kk < 3 ? 1 : 4).replace(/0+$/, '') + ' c';
+          halo(ctx, lbl, ...X(hx + 0.45 / nn, ht - 0.45 * v / nn), 2.6, COL.ink, (fr - 0.6) * 2.5);
+        }
       }
       spark(ctx, ox, oy, 0.6, COL.ink, 1);
     } else if (mode === 'twins') {
