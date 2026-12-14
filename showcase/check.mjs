@@ -102,7 +102,9 @@ ok(th2 === th.n, 'filmstrip thumbnails still loaded after scrolling: ' + th2);
 await desk.screenshot({path: path.join(out, '10-filmstrip-scrolled.png')});
 
 // ---------------------------------------------------------------- phone
-const ctx = await browser.newContext({viewport: {width: 844, height: 390}, deviceScaleFactor: 2, isMobile: true, hasTouch: true});
+// portrait, so the screen's angle is 0 and the made-up readings below mean what they say: the phone
+// turns 40 degrees to the left and tips 10 degrees down, so dead ahead should move right and up
+const ctx = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 2, isMobile: true, hasTouch: true});
 await ctx.addInitScript(() => {   // what iOS offers: a permission prompt behind a tap
   window.__asked = 0;
   if (window.DeviceOrientationEvent) DeviceOrientationEvent.requestPermission = async () => { window.__asked++; return 'granted'; };

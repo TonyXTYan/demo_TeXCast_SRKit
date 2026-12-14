@@ -112,7 +112,7 @@
   % 0.5 c -> 0.5493, 0.9 c -> 1.4722, 0.99 c -> 2.6467, 0.999 c -> 3.8002
   \Scene[at={2}{eta=0.5493,ring=1,duration=3},at={3}{eta=1.4722,fov=100,duration=3},
     at={4}{eta=2.6467,fov=56,duration=3},at={5}{eta=3.8002,fov=22,duration=3}]{sc-sky}%
-    {eta=0,lon=0,lat=0,fov=120,spin=0,ring=0,labels=0.8,gain=0,t=0}
+    {eta=0,lon=0,lat=0,fov=120,spin=0,ring=0,labels=0.8,gain=0,ax=0.5,ay=0.5,t=0}
   \Glass[40]{%
     \Only{1}{\cH{At rest}, heading for the centre of the Galaxy, in Sagittarius.}%
     \Only{2}{\cM{$0.5\,c$}, $\gamma=1.15$. Stars that were beside us are now seen \cI{$60^\circ$} ahead (the ring).}%
@@ -131,7 +131,7 @@
   % at 1 g the rapidity grows evenly with ship time, eta = 2 x 11.5447 x tau up to the turn, so
   % tau = 3.8002 / 23.0894 = 0.1646 now; eta peaks at acosh(51616) = 11.5447 at tau = 0.5
   \Scene[at={2}{eta=11.5447,duration=5},at={3}{eta=0,gain=-7,duration=5}]{sc-sky}%
-    {eta=3.8002,lon=0,lat=0,fov=150,spin=0.25,gain=-1.2,labels=0,ring=0,t=0}
+    {eta=3.8002,lon=0,lat=0,fov=150,spin=0.25,gain=-1.2,labels=0,ring=0,ax=0.8,ay=0.31,t=0}
   \Component[in=figure,align=center,width=64,height=64,script/.expanded=\NavScripts,
     params={preset=0,tau=0.1646},at={2}{tau=0.5,duration=5},at={3}{tau=1,duration=5}]{srkit-map}
   \Glass{%

@@ -246,6 +246,7 @@
 
   /* sc-sky parameters
        eta     rapidity of the ship (beta = tanh eta); used when given, else beta
+       ax, ay  where on the slide dead ahead is drawn, as fractions of its width and height (0.5, 0.5)
        beta    speed as a fraction of c (tween it with type speed)
        lon, lat  direction of travel and of the view centre, galactic, degrees
        spin    degrees per second added to lon in the live player (a slow drift)
@@ -307,7 +308,7 @@
     }
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const k = (W / 2) / (2 * Math.tan(fov / 4));   // stereographic: rho = 2 tan(theta'/2)
-    const cx = W / 2, cy = H / 2;
+    const cx = W * clamp(num(P.ax, 0.5), 0, 1), cy = H * clamp(num(P.ay, 0.5), 0, 1);   // where dead ahead is drawn
     // where a direction seen on board (o.f, o.r, o.u in the ship's axes) lands on the slide, or null
     const proj = (of, or, ou) => { const d = lin(of, f, or, r), e = [d[0] + ou * u[0], d[1] + ou * u[1], d[2] + ou * u[2]];
       const fw = dot(e, cf); if (fw < -0.9) return null; const q = 2 / (1 + fw); return [cx + k * dot(e, cr) * q, cy + k * dot(e, cu) * q]; };
