@@ -149,14 +149,19 @@ ok(await pos(desk) === 'fly.2', 'the explore panel leaves the slide where it was
 
 // SR Kit's spacetime chart: a change of chart, and of scale, morphs point by point (a picture part
 // way through differs from both ends), and the Penrose squeeze has a slider on the slide
+// the chart itself, read in the page (a screenshot can take longer than the morph's 0.9 s)
+const chart = () => desk.evaluate(() => { const c = [...document.querySelectorAll('.slide.on canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+  return c ? c.toDataURL() : ''; });
 async function morph(at, name, settle) {
   await open(desk, at); await wait(settle);
-  const a = await desk.screenshot({path: path.join(out, name + '-0.png')});
-  await desk.keyboard.press('ArrowRight'); await wait(280);
-  const m = await desk.screenshot({path: path.join(out, name + '-mid.png')});
+  const a = await chart(); await desk.screenshot({path: path.join(out, name + '-0.png')});
+  await desk.keyboard.press('ArrowRight');
+  const m = await desk.evaluate(() => new Promise(r => setTimeout(() => { const c = [...document.querySelectorAll('.slide.on canvas')]
+    .sort((a, b) => b.width * b.height - a.width * a.height)[0]; r(c ? c.toDataURL() : ''); }, 250)));
+  await desk.screenshot({path: path.join(out, name + '-mid.png')});
   await wait(2200);
-  const b = await desk.screenshot({path: path.join(out, name + '-end.png')});
-  ok(!m.equals(a) && !m.equals(b) && !a.equals(b), name + ': the chart moves part way between steps');
+  const b = await chart(); await desk.screenshot({path: path.join(out, name + '-end.png')});
+  ok(a && m !== a && m !== b && a !== b, name + ': the chart moves part way between steps');
 }
 await morph('charts.1', '17-chart-gal-to-mcrf', 1500);
 await morph('charts.3', '18-chart-radar-to-lc', 1500);
@@ -172,13 +177,14 @@ await desk.screenshot({path: path.join(out, '23-penrose-labels.png')});
 const sq = desk.locator('.slide.on .tc-ctl input[type=range]');
 ok(await sq.count() === 1, 'the penrose slide has one slider (' + await sq.count() + ')');
 if (await sq.count() === 1) {
-  const box = await desk.locator('.slide.on .tc-ctl').first().boundingBox(), y = box.y + box.height / 2;
-  const p0 = await desk.screenshot();
+  const box = await sq.boundingBox(), y = box.y + box.height / 2;
+  const v0 = await sq.inputValue(), p0 = await desk.screenshot();
   await desk.mouse.move(box.x + box.width * 0.97, y); await desk.mouse.down();
   for (let i = 1; i <= 10; i++) { await desk.mouse.move(box.x + box.width * (0.97 - 0.05 * i), y); await wait(16); }
   await desk.mouse.up(); await wait(400);
   const p1 = await desk.screenshot({path: path.join(out, '24-penrose-half-squeezed.png')});
-  ok(!p0.equals(p1), 'dragging the squeeze slider changes the diagram');
+  const v1 = await sq.inputValue();
+  ok(v1 !== v0 && !p0.equals(p1), 'dragging the squeeze slider changes the squeeze (' + v0 + ' to ' + v1 + ') and the diagram');
   ok(await pos(desk) === 'penrose.3', 'a drag on the squeeze slider leaves the slide where it was (' + await pos(desk) + ')');
 }
 
