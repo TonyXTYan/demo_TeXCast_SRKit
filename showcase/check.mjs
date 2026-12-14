@@ -147,6 +147,41 @@ await desk.keyboard.press('Escape'); await wait(300);
 ok(await desk.evaluate(() => { const p = document.getElementById('tc-explore'); return !p || p.hidden; }), 'Escape closes the explore panel');
 ok(await pos(desk) === 'fly.2', 'the explore panel leaves the slide where it was (' + await pos(desk) + ')');
 
+// SR Kit's spacetime chart: a change of chart, and of scale, morphs point by point (a picture part
+// way through differs from both ends), and the Penrose squeeze has a slider on the slide
+async function morph(at, name, settle) {
+  await open(desk, at); await wait(settle);
+  const a = await desk.screenshot({path: path.join(out, name + '-0.png')});
+  await desk.keyboard.press('ArrowRight'); await wait(280);
+  const m = await desk.screenshot({path: path.join(out, name + '-mid.png')});
+  await wait(2200);
+  const b = await desk.screenshot({path: path.join(out, name + '-end.png')});
+  ok(!m.equals(a) && !m.equals(b) && !a.equals(b), name + ': the chart moves part way between steps');
+}
+await morph('charts.1', '17-chart-gal-to-mcrf', 1500);
+await morph('charts.3', '18-chart-radar-to-lc', 1500);
+await morph('diamond.1', '19-scale-lin-to-penrose', 1500);
+await desk.keyboard.press('ArrowRight'); await wait(6500);
+await desk.screenshot({path: path.join(out, '20-diamond-arrival.png')});
+await open(desk, 'penrose.1'); await wait(500);
+await desk.screenshot({path: path.join(out, '21-penrose-flat.png')});
+await desk.keyboard.press('ArrowRight');
+await shots(desk, '22-penrose-squeeze', [1000, 2000, 4500]);
+await desk.keyboard.press('ArrowRight'); await wait(1800);
+await desk.screenshot({path: path.join(out, '23-penrose-labels.png')});
+const sq = desk.locator('.slide.on .tc-ctl input[type=range]');
+ok(await sq.count() === 1, 'the penrose slide has one slider (' + await sq.count() + ')');
+if (await sq.count() === 1) {
+  const box = await desk.locator('.slide.on .tc-ctl').first().boundingBox(), y = box.y + box.height / 2;
+  const p0 = await desk.screenshot();
+  await desk.mouse.move(box.x + box.width * 0.97, y); await desk.mouse.down();
+  for (let i = 1; i <= 10; i++) { await desk.mouse.move(box.x + box.width * (0.97 - 0.05 * i), y); await wait(16); }
+  await desk.mouse.up(); await wait(400);
+  const p1 = await desk.screenshot({path: path.join(out, '24-penrose-half-squeezed.png')});
+  ok(!p0.equals(p1), 'dragging the squeeze slider changes the diagram');
+  ok(await pos(desk) === 'penrose.3', 'a drag on the squeeze slider leaves the slide where it was (' + await pos(desk) + ')');
+}
+
 // ---------------------------------------------------------------- phone
 // portrait, so the screen's angle is 0 and the made-up readings below mean what they say: the phone
 // turns 40 degrees to the left and tips 10 degrees down, so dead ahead should move right and up

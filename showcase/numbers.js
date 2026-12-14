@@ -51,6 +51,21 @@ console.log('  sky: peak rapidity', etaPeak.toFixed(4), '(acosh of gamma', far.g
 near(etaPeak, Math.acosh(far.gammaPeak), 1e-6, 'peak rapidity');
 if (!tex.includes('eta=' + etaPeak.toFixed(4)) || !tex.includes('tau=' + tau0.toFixed(4))) { console.log('MISMATCH galaxy slide eta/tau'); bad++; }
 console.log('  CMB ahead at the turn-round: hottest', (2.7255 * Math.exp(etaPeak)).toFixed(0), 'K');
+// charts slide: preset 8 rides to Proxima, flip and burn, so its peak is the flip
+near(Math.tanh(fb.phiPeak), 0.9496, 5e-4, 'Proxima peak beta'); near(fb.gammaPeak, 3.1918, 5e-4, 'Proxima peak gamma');
+if (!tex.includes('0.95')) { console.log('MISSING in showcase.tex: 0.95 c on the charts slide'); bad++; }
+if (!tex.includes(fb.gammaPeak.toFixed(2))) { console.log('MISSING in showcase.tex: gamma', fb.gammaPeak.toFixed(2), 'on the charts slide'); bad++; }
+// diamond slide: preset 11 rides to the Galactic centre, 26,000 ly
+const gc = K.trip.flipBurn(26000, g);
+console.log('Galactic centre 26000 ly at 1 g: ship', gc.tau.toFixed(3), 'yr, galaxy', gc.t.toFixed(2), 'yr, peak gamma', gc.gammaPeak.toFixed(1));
+for (const [want, what] of [[gc.tau.toFixed(1), 'ship years'], [Math.round(gc.t).toLocaleString('en-US').replace(',', '\\,'), 'galaxy years'], [(Math.round(gc.gammaPeak / 100) * 100).toLocaleString('en-US').replace(',', '\\,'), 'peak gamma']]) {
+  if (!tex.includes(want)) { console.log('MISSING in showcase.tex:', want, '(' + what + ') on the diamond slide'); bad++; }
+}
+// penrose slide: a flash sent at te < c/g catches the ship at t* = te(2 - a te)/(2(1 - a te))
+for (const te of [0.25, 0.5, 0.75]) {
+  const ts = te * (2 - g * te) / (2 * (1 - g * te)), x = (Math.sqrt(1 + (g * ts) ** 2) - 1) / g;
+  near(ts - x, te, 1e-9, 'flash at ' + te + ' catches the ship');
+}
 console.log('Horizon at 1 g: c/g =', (1 / g).toFixed(4), 'yr, c^2/g =', (1 / g).toFixed(4), 'ly');
 if (bad) { console.log(bad, 'mismatches'); process.exit(1); }
 console.log('Scenes agree with SR Kit.');

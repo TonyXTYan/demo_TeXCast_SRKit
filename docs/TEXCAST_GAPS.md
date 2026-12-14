@@ -1,6 +1,6 @@
 # What TeXCast lacked
 
-A running list, kept while building the lessons, of what [TeXCast](https://github.com/TonyXTYan/TeXCast)
+A running list, kept while building the lessons and the showcase, of what [TeXCast](https://github.com/TonyXTYan/TeXCast)
 didn't do, how this demo worked around it, and what TeXCast could add. Started against TeXCast v0.1.0; rows marked *built* are now on TeXCast's main (unreleased).
 
 | # | Gap | Workaround here | Suggested TeXCast feature | Size |
@@ -15,6 +15,10 @@ didn't do, how this demo worked around it, and what TeXCast could add. Started a
 | 8 | (SR Kit, not TeXCast.) The Navigator has no URL for its "Try it" presets. | `web/play.html` loads the Navigator and presses the preset's button. | An `?preset=` or `#preset` parameter in the Navigator. | Small |
 | 9 | A lesson can't link to the next lesson: the HTML player kept only web links, and only with `-P`. | None. | *Built:* `\DeckLink{../02-x/lesson}{text}` (TeXCast decision 26) opens the other deck's PDF from the PDF and its HTML from the HTML; links now work in every HTML build. Every lesson ends with one. | Small |
 | 10 | The diagram builds (lessons 2 and 3) add parts to a fixed drawing step by step. TeXCast's morph glides whole objects between places, so it adds nothing there; a line that should tilt or a worldline that should grow needs the drawing itself to move. | Step images with cross-fades; lesson 1's boost is a component. | None needed in TeXCast: port the srkit-edu scenes to live components (as `web/boost.js`), so tweening moves them. | Medium |
+| 11 | (Showcase.) A component that animates its own changes, like SR Kit's chart morph, needs the new value at the start of a step. TeXCast's `discrete` type switches at the end of the change, so the component's own animation starts late. | `duration=0.05` on each such key. | *Built:* type `switch` (TeXCast decision 36): the value changes as its step starts, and the component animates the change itself. | Small |
+| 12 | (Showcase.) All keys in one `at={k}{...}` share one `duration`, so a slow glide and a quick switch on the same step need two components or a compromise. | Kept such keys on different steps. | A per-key duration, for example `at={2}{scale=penrose, tau={1,duration=6}}`. | Small |
+| 13 | (Showcase.) Labels inside a live scene (i⁺, ℐ⁺ on the Penrose diamond) can't be typeset by LaTeX, because the scene moves them every frame. | The scene draws Unicode labels on the canvas. | LaTeX labels pinned to a component's named anchors, typeset once and moved by the player. Needs a design call: how a component reports anchors, and what the PDF still shows. | Needs design |
+| 14 | (Showcase.) A component that animates its own change between two key values (the chart morph) has no in-between pages in the PDF: `-T N` pages only see the tweened keys, and a `switch` key has none. | None needed: the PDF shows the key steps. | A component could expose a `progress` parameter so `-T N` can draw its own in-betweens. Only if a handout ever needs it. | Medium |
 
 ## Where it stopped, and what came next
 

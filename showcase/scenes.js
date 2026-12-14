@@ -489,7 +489,7 @@
   }
 
   /* sc-spacetime parameters (all modes)
-       mode   lattice | now | compose | twins | rindler | shell | fourv  (type discrete)
+       mode   lattice | now | compose | twins | rindler | penrose | shell | fourv  (type discrete)
        ox, oy origin on the slide (mm); u  mm per year (and per light-year)
        x0, x1, y0, y1  the area drawn in (mm)
      lattice: phi (rapidity of the cyan frame), swing (live rocking of phi), hyp (0..1 hyperbolae), lat (0..1 frame)
@@ -497,6 +497,8 @@
      compose: n (how many +0.5c boosts are drawn, may be fractional)
      twins:   prog (0..1 of the trip drawn), pulses (0..1), ticks (0..1)
      rindler: prog (0..1), horizon (0..1)
+     penrose: warp (0 plain .. 1 the whole of spacetime in a diamond), L (years from the centre to the top at warp 0 and 1),
+              n (grid lines each way), grid, light, horizon, flashes, fan (inertial travellers), labels (each 0..1)
      shell, fourv: phi, swing, fan (0..1) */
   scene('sc-spacetime', function (ctx, P, time, env) {
     background(ctx, env);
@@ -709,6 +711,79 @@
       }
       spark(ctx, ...X(sx(Tn), Tn), 0.7, COL.matter, 1);
       if (env.live && Tn > 0) { const tr = (tl * 0.5) % Tn; spark(ctx, ...X(sx(tr), tr), 0.9, COL.matter, 0.9); }
+    } else if (mode === 'penrose') {
+      // Conformal compactification, centred on the launch event. On the null coordinates u = t - x and v = t + x, each
+      // squeezed by f(q) = s0 atan(q / s0), every light ray stays a 45-degree line while all of spacetime fits a diamond.
+      // warp 0 is the plain diagram (L years from the centre to the top); as warp grows the linear core s0 = 2L / (pi warp)
+      // shrinks, and at warp 1 the diamond's corners (f = +-L) reach the frame: i+ and i- top and bottom, i0 at the sides,
+      // null infinity (scri) on the edges. The same scale as SR Kit's Navigator's "Penrose" (arctan on the null coordinates).
+      const w = clamp(num(P.warp, 0), 0, 1), L = num(P.L, 5), a = G;
+      const s0 = w > 1e-6 ? 2 * L / (Math.PI * w) : Infinity, B = s0 * Math.PI / 2;   // B: the diamond's half-diagonal
+      const f = q => (!isFinite(s0) ? q : q === Infinity ? B : q === -Infinity ? -B : s0 * Math.atan(q / s0));
+      const Wn = (u, v) => { const fu = f(u), fv = f(v); return (isFinite(fu) && isFinite(fv)) ? X((fv - fu) / 2, (fv + fu) / 2) : null; };
+      const shipU = t => 2 * t / (1 + a * t + Math.sqrt(1 + a * a * t * t));   // t - x on the ship, without cancellation; -> 1/a
+      const xs = t => (Math.sqrt(1 + a * a * t * t) - 1) / a;
+      // a whole line, given as q -> [u, v]: even steps in atan(q / L) reach its ends, which are drawn once they are finite
+      const path = (uv, n, from) => { const pts = []; n = n || 240; const th0 = from == null ? -Math.PI / 2 : Math.atan(from / L);
+        for (let i = 0; i <= n; i++) { const th = th0 + (Math.PI / 2 - th0) * i / n, q = th <= -Math.PI / 2 + 1e-12 ? -Infinity : th >= Math.PI / 2 - 1e-12 ? Infinity : L * Math.tan(th);
+          const e = Wn(...uv(q)); if (e) pts.push(e); } return pts; };
+      const toPath = pts => c => pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
+      // the grid: lines of constant t and constant x, every year; they crowd towards the edges and meet at i0 and i+-
+      const gk = num(P.grid, 1), N = Math.round(num(P.n, 40));
+      for (let i = -N; i <= N; i++) {
+        const k = gk * (i ? 0.38 : 0.6) * (1 - 0.6 * Math.abs(i) / N), lw = i ? 0.1 : 0.16;
+        line(ctx, path(q => [i - q, i + q]), COL.grid, lw, k);   // t = i
+        line(ctx, path(q => [q - i, q + i]), COL.grid, lw, k);   // x = i
+      }
+      const bk = smooth(w * 1.4 - 0.2);   // the boundary, once there is one
+      if (isFinite(B) && bk > 0) line(ctx, [X(0, -B), X(B, 0), X(0, B), X(-B, 0), X(0, -B)], COL.ink, 0.16, 0.45 * bk);
+      // beyond the horizon: events with u = t - x > 1/a send light that never reaches the ship
+      const hz = num(P.horizon, 1);
+      if (hz > 0) {
+        const fu = f(1 / a), fI = isFinite(B) ? B : 1e3, Q = (p, q) => X((q - p) / 2, (q + p) / 2);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = rgba(COL.now, 0.07 * hz);
+        ctx.beginPath(); ctx.moveTo(...Q(fu, -fI)); ctx.lineTo(...Q(fu, fI)); ctx.lineTo(...Q(fI, fI)); ctx.lineTo(...Q(fI, -fI)); ctx.closePath(); ctx.fill(); ctx.restore();
+        glow(ctx, toPath(path(q => [1 / a, q])), COL.now, 0.2, hz);
+      }
+      // light through the launch event
+      const lk = num(P.light, 1);
+      glow(ctx, toPath(path(q => [0, q])), COL.light, 0.18, 0.9 * lk);
+      glow(ctx, toPath(path(q => [q, 0])), COL.light, 0.18, 0.9 * lk);
+      // home flashes every three months: the first three catch the ship; every later one runs on to scri+
+      const fk = num(P.flashes, 1);
+      if (fk > 0) for (let te = 0.25; te <= 2.51; te += 0.25) {
+        const late = a * te >= 1, tc = late ? Infinity : te * (2 - a * te) / (2 * (1 - a * te));   // where a flash catches the ship
+        line(ctx, path(q => [te, q], 120, te), late ? COL.now : COL.light, 0.1, (late ? 0.4 : 0.55) * fk);
+        if (!late) { const end = path(q => [te, Math.min(q, 2 * tc - te)], 120, te); line(ctx, end, COL.light, 0.12, 0.7 * fk); }
+      }
+      // inertial travellers: every one of them came from i- and ends at i+
+      const fan = num(P.fan, 0);
+      if (fan > 0) for (const [x0, v] of [[-3, 0.3], [2, -0.5], [-1, 0.8], [4, 0], [-6, 0.6], [1, 0.95], [6, -0.2], [-2, -0.9]])
+        glow(ctx, toPath(path(q => [q * (1 - v) - x0, q * (1 + v) + x0])), COL.inv, 0.1, 0.6 * fan);
+      // home, for ever; the ship from launch, holding 1 g for ever: it ends on scri+, at u = 1/a
+      glow(ctx, toPath(path(q => [q, q])), COL.home, 0.28, 1);
+      glow(ctx, toPath(path(q => (q === Infinity ? [1 / a, Infinity] : [shipU(q), 2 * q - shipU(q)]), 360, 0)), COL.matter, 0.28, 1);
+      if (env.live) {   // the ship flies on for ever, reaching the edge of the diagram every few seconds
+        const ph = (tl * 0.1) % 1, t = L * Math.tan(ph * Math.PI / 2 * 0.995), e = Wn(shipU(t), 2 * t - shipU(t));
+        if (e) spark(ctx, ...e, 0.7, COL.matter, 1 - smooth((ph - 0.85) / 0.15));
+        for (let j = 0; j < 10; j++) {   // and the flashes run out from home
+          const te = 0.25 * (j + 1), late = a * te >= 1, tc = late ? Infinity : te * (2 - a * te) / (2 * (1 - a * te));
+          const pq = (tl * 0.18 + j * 0.13) % 1, v = te + 2 * L * Math.tan(pq * Math.PI / 2 * 0.995);
+          if (!late && v > 2 * tc - te) continue;
+          const e2 = Wn(te, v); if (e2) spark(ctx, ...e2, 0.32, late ? COL.now : COL.light, 0.9 * (1 - pq));
+        }
+      }
+      // labels, once the edges are infinity
+      const lb = num(P.labels, 1) * smooth((w - 0.75) / 0.25);
+      if (lb > 0 && isFinite(B)) {
+        const d = 2.4, R2 = B * U, m = R2 / 2 + 1.8;
+        halo(ctx, 'i⁺', ox, oy + R2 + d, 3.4, COL.ink, lb, 'center', '600');
+        halo(ctx, 'i⁻', ox, oy - R2 - d, 3.4, COL.ink, lb, 'center', '600');
+        halo(ctx, 'i⁰', ox + R2 + d, oy, 3.4, COL.ink, lb, 'left', '600');
+        halo(ctx, 'i⁰', ox - R2 - d, oy, 3.4, COL.ink, lb, 'right', '600');
+        for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]])
+          halo(ctx, 'ℐ' + (sy > 0 ? '⁺' : '⁻'), ox + sx * m, oy + sy * m, 3.4, COL.ink, lb, sx > 0 ? 'left' : 'right', '600');
+      }
     } else if (mode === 'shell' || mode === 'fourv') {
       restGrid(0.35);
       // axes

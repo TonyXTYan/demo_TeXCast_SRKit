@@ -7,20 +7,29 @@ together. It sits beside the eight lessons and does not replace them.
 
 The talk opens on a claim that sounds wrong, and closes by proving it.
 
-| # | Slide | What happens on screen | Physics |
-|---|-------|------------------------|---------|
-| 1 | Cold open | The real night sky (9,715 SIMBAD stars), drifting; the title rises out of it | none yet |
-| 2 | A clock made of light | A photon bounces between two mirrors; the clock starts to move and the photon's path becomes a zigzag; Pythagoras on one tick | Δt = γΔτ, derived |
-| 3 | Spacetime has a shape | A lattice of events; hyperbolae of equal interval glow; a boost squeezes the lattice along the light lines while light and the hyperbolae stay put | s² = c²t² − x², boosts |
-| 4 | Now is a matter of motion | Three events and a line of "now" that tilts with the observer; two events swap order, a cause and its effect never do | relativity of simultaneity, causality |
-| 5 | Speeds don't add, angles do | Boosts of ½c stacked one after another as hyperbolic angles; the speed creeps towards 1 and never gets there | v = tanh φ, rapidities add |
-| 6 | The longest path is the straight one | The twins: home and a 1 g round trip to Proxima Centauri, both clocks ticking along their worldlines | proper time is length |
-| 7 | Fly into the stars | The real sky, looking ahead, at 0, 0.5, 0.9, 0.99 and 0.999 c: aberration crowds it forward, Doppler turns it blue ahead and dark behind | aberration, Doppler, beaming |
-| 8 | Across the galaxy in a lifetime | SR Kit's own Relativistic Navigator, flying the 1 g ride across the galaxy | hyperbolic motion |
-| 9 | Light that never catches you | A ship holding 1 g; light chasing it from behind; beyond c²/a it chases for ever | Rindler horizon |
-| 10 | Mass is energy at rest | A particle sliding along its mass hyperbola in the energy–momentum plane; a photon on the light line | E² = (pc)² + (mc²)² |
-| 11 | Everything moves at the speed of light | Four-velocities of many particles, every tip on the same unit hyperbola | u·u = c² |
-| 12 | Credits | The sky again, at rest | |
+Fifteen slides in five parts: Light, Spacetime, Journey, Infinity, Energy.
+
+| # | Part | Slide | What happens on screen | Physics |
+|---|------|-------|------------------------|---------|
+| 1 | | Cold open | The real night sky (9,715 SIMBAD stars), drifting; the title rises out of it | none yet |
+| 2 | Light | A clock made of light | A photon bounces between two mirrors; the clock starts to move and the photon's path becomes a zigzag; Pythagoras on one tick | Δt = γΔτ, derived |
+| 3 | Spacetime | Spacetime has a shape | A lattice of events; hyperbolae of equal interval glow; a boost squeezes the lattice along the light lines while light and the hyperbolae stay put | s² = c²t² − x², boosts |
+| 4 | | Now is a matter of motion | Three events and a line of "now" that tilts with the observer; two events swap order, a cause and its effect never do | relativity of simultaneity, causality |
+| 5 | | Speeds don't add, angles do | Boosts of ½c stacked as hyperbolic angles; the speed creeps towards 1 and never gets there | v = tanh φ, rapidities add |
+| 6 | | The longest path is the straight one | The twins: home and a 1 g round trip to Proxima Centauri, both clocks ticking along their worldlines | proper time is length |
+| 7 | | One ride, four charts | SR Kit's own spacetime chart of the ride to Proxima, half way: the Galaxy's frame, the rest frame now, radar and the light cone, each change morphing point by point | coordinates are a choice; events are not |
+| 8 | Journey | Fly into the stars | The real sky, looking ahead, at 0, 0.5, 0.9, 0.99 and 0.999 c: aberration crowds it forward, Doppler turns it blue ahead and dark behind | aberration, Doppler, beaming |
+| 9 | | Across the galaxy in a lifetime | SR Kit's Navigator map, flying the 1 g ride across the galaxy | hyperbolic motion |
+| 10 | Infinity | Light that never catches you | A ship holding 1 g; light chasing it from behind; beyond c/g it chases for ever | Rindler horizon |
+| 11 | | All of spacetime in a diamond | The same horizon picture, squeezed by arctan on the light coordinates until all of spacetime fits in a diamond; a slider sets the squeeze; i±, i⁰ and ℐ± appear | conformal compactification |
+| 12 | | The whole ride in one diamond | SR Kit's chart of the 26,000 ly ride to the Galactic centre, flat, then morphing into Penrose scale; the ship flies to arrival | 19.8 years on board, 26,002 in the Galaxy |
+| 13 | Energy | Mass is energy at rest | A particle sliding along its mass hyperbola in the energy–momentum plane; a photon on the light line | E² = (pc)² + (mc²)² |
+| 14 | | Everything moves at the speed of light | Four-velocities of many particles, every tip on the same unit hyperbola | u·u = c² |
+| 15 | | Credits | The sky again, at rest | |
+
+The Infinity part grew from Tony's ask to show the Navigator's 2D spacetime diagram and its
+Penrose scaling. The horizon slide moved there from the Journey, because the diamond explains it:
+the horizon is the null line u = c/g, and the ship's worldline ends on future null infinity.
 
 ## Visual language
 

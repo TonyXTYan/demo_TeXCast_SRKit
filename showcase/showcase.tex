@@ -1,4 +1,4 @@
-% The showcase: special relativity in twelve live scenes.
+% The showcase: special relativity in fifteen live scenes.
 % Part of demo_TeXCast_SRKit. Text CC BY 4.0, code MIT (see LICENSE). Star data: SIMBAD (CDS, Strasbourg), ODbL.
 % Build from the repository root with ./build.sh showcase  (or see showcase/README.md).
 % The scenes are TeXCast components drawn by showcase/scenes.js on top of SR Kit; every number in the text
@@ -27,14 +27,14 @@
 \newcommand\Glass[2][42]{\Put[in=column,align=north west,width=#1,
   node={fill=tcPanel,fill opacity=.82,text opacity=1,rounded corners=1.4mm,inner sep=2.6mm}]{#2}}
 \newcommand\StarCredit{Stars: SIMBAD, ODbL; names: IAU WGSN}
-\tcDeckParts{Light,Spacetime,Journey,Energy}
+\tcDeckParts{Light,Spacetime,Journey,Infinity,Energy}
 \begin{document}
 
 % ------------------------------------------------------------------ 1
 \begin{tcslide}[layout=plain,name=cold-open]{Everything moves at the speed of light}
   \Scene[types={quiet=discrete}]{sc-sky}{beta=0,lon=205,lat=-14,fov=118,spin=0.35,labels=1,quiet=0 0 100 40,t=0}
   \Put[in=body,align=south west,width=120,id=title]{%
-    {\color{tcMuted}\fontsize{8}{10}\selectfont\addfontfeatures{LetterSpace=12}SPECIAL RELATIVITY IN TWELVE SCENES}\par\smallskip
+    {\color{tcMuted}\fontsize{8}{10}\selectfont\addfontfeatures{LetterSpace=12}SPECIAL RELATIVITY IN FIFTEEN SCENES}\par\smallskip
     {\fontsize{25}{28}\selectfont Everything moves\\at the speed of light}}
   \Put[in=foot,align=west]{{\color{tcMuted}\tcCreditFont Every star here is real, and every number is computed by SR Kit.
     \quad Press $\rightarrow$}}
@@ -112,6 +112,23 @@
 \end{tcslide}
 
 % ------------------------------------------------------------------ 7
+\begin{tcslide}[steps=4,layout=split,name=charts,credit={SR Kit Navigator, Proxima Centauri at 1\,g, half way, at the flip; \StarCredit}]{One ride, four charts}
+  % SR Kit's own spacetime chart; on the same ride a change of chart morphs point by point, so the
+  % chart switches as each step starts (type switch) and SR Kit animates the change
+  \Component[in=figure,align=center,width=90,height=64,script/.expanded=\NavScripts,types={chart=switch},
+    params={preset=8,across=axis,target=dest,chart=gal,tau=0.5},
+    at={2}{chart=mcrf},at={3}{chart=radar},at={4}{chart=lc}]{srkit-spacetime}
+  \Glass{%
+    The ride to \cM{Proxima Centauri} at 1\,g, half way, where the ship flips to brake: \cM{$0.95\,c$}, $\gamma=3.19$.
+    Each chart draws the same events.\par\medskip
+    \Only{1}{\textbf{The Galaxy's frame.} \cH{Home} and Proxima stand still; your worldline bends from one to the other, and \cL{light} runs at $45^\circ$.}%
+    \Only{2}{\textbf{Your rest frame now.} The inertial frame moving with you this instant: home and Proxima lean as they slide past, and their distance shrinks by $\gamma$.}%
+    \Only{3}{\textbf{Your radar.} Ping an event and time the echo: half the round trip is its distance, the midpoint its time. Built on your own clock, so it bends where you accelerated.}%
+    \Only{4}{\textbf{Your light cone.} Every event sits where you saw it: at your clock when its light arrived, back by its light age. What you can actually know is on these lines.}}
+  \Note{The four buttons of the Navigator's spacetime panel. Flip-and-burn to 4.246 ly at 1 g: peak speed 0.950 c, gamma 3.19, at tau = 0.5.}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 8
 \Part{Journey}
 \begin{tcslide}[steps=5,layout=full,name=fly,transition=zoom,credit={\StarCredit; optics: SR Kit}]{Fly into the stars}
   % beta is a speed: TeXCast moves it evenly in rapidity, eta = atanh(beta), so the speed-up is even
@@ -135,7 +152,7 @@
   \Note{Brightness: the photon flux from each star rises as D squared and each photon's energy as D, so a star's total flux goes as D squared (sky surface brightness as D to the fourth, since stars also crowd together). In the visible band each star looks like a blackbody at D times its temperature, scaled by one over D squared.}
 \end{tcslide}
 
-% ------------------------------------------------------------------ 8
+% ------------------------------------------------------------------ 9
 \begin{tcslide}[steps=3,layout=split,name=galaxy,credit={SR Kit Navigator, ``Cross the galaxy in 22 years''; \StarCredit}]{Across the Galaxy in one lifetime}
   % the sky goes on from the last slide (0.999 c, eta = 3.8002) and keeps pace with the map:
   % at 1 g the rapidity grows evenly with ship time, eta = 2 x 11.5447 x tau up to the turn, so
@@ -154,7 +171,8 @@
     The stars drawn are today's local ones as a stand-in; on arrival they fade, since the real sky there is a different one.}
 \end{tcslide}
 
-% ------------------------------------------------------------------ 9
+% ------------------------------------------------------------------ 10
+\Part{Infinity}
 \begin{tcslide}[steps=2,layout=full,name=horizon,credit={1 g; $c/g=0.969$ years}]{Light that never catches you}
   \Scene[at={2}{horizon=1,duration=1.4}]{sc-spacetime}%
     {mode=rindler,ox=42,oy=12,u=10,x0=9,x1=100,y0=10,y1=75.2,prog=1,horizon=0,t=4}
@@ -164,7 +182,34 @@
       A \cN{horizon} follows you, $c^2/g\approx0.97$ light-years behind: what happens beyond it, you will never see.}}
 \end{tcslide}
 
-% ------------------------------------------------------------------ 10
+% ------------------------------------------------------------------ 11
+\begin{tcslide}[steps=3,layout=full,name=penrose,credit={Conformal compactification; 1\,g; units: years and light-years}]{All of spacetime in a diamond}
+  % the scene carries on from the horizon (same picture, then squeezed): arctan on light's own coordinates
+  \Scene[at={2}{warp=1,duration=4},at={3}{fan=1,labels=1,duration=1.4}]{sc-spacetime}%
+    {mode=penrose,ox=54,oy=42.6,u=6,L=5,x0=9,x1=100,y0=10,y1=75.2,warp=0,fan=0,labels=0,t=3}
+  \Control[in=column,align=south west,width=44,from=2,label={\color{tcMuted}\footnotesize Squeeze},label above,
+    min=0,max=1,by=0.01,digits=2,color=tcInvInk,text=Squeeze]{}{warp}
+  \Glass{%
+    The ship holds 1\,g for ever; \cH{home} flashes every three months. The picture runs off the page, because the ride never ends.\par\medskip
+    \Anim[from=2]{Squeeze light's own coordinates, $u=t-x$ and $v=t+x$, each by an arctangent.
+      \cL{Light} stays at $45^\circ$, and the whole infinite plane folds into a diamond.}\par\medskip
+    \Anim[from=3]{Every \cI{coasting} traveller comes from $i^-$ and ends at $i^+$. The \cM{ship} ends on $\mathcal{I}^+$ instead,
+      and the light ray that ends with it is its \cN{horizon}.}}
+  \Note{u' = s0 atan(u/s0), v' = s0 atan(v/s0); the slider moves s0 from infinity (plain) down to 2L/pi (the whole diamond). i+ and i- are the infinite future and past of anything slower than light, i0 infinitely far away, scri+ and scri- (null infinity) where light ends and begins. The ship's worldline ends on scri+ at u = c/g = 0.97 yr; the horizon is the null line u = 0.97 yr.}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 12
+\begin{tcslide}[steps=3,layout=split,name=diamond,credit={SR Kit Navigator, ``The whole ride in a Penrose diagram''; \StarCredit}]{The whole ride in one diamond}
+  \Component[in=figure,align=center,width=90,height=64,script/.expanded=\NavScripts,types={scale=switch},
+    params={preset=11,scale=lin,tau=0.5},at={2}{scale=penrose},at={3}{tau=1,duration=6}]{srkit-spacetime}
+  \Glass{%
+    To the \cM{Galactic centre} at 1\,g, halfway, in your light-cone chart: 26\,000 light-years make a thin sliver.\par\medskip
+    \Anim[from=2]{The same arctangent squeeze: home, the centre and every star, from the beginning of time to its end, fit one diamond around you.}\par\medskip
+    \Anim[from=3]{Fly on to arrival: \cM{19.8 years} on board, while \cH{26\,002 years} pass in the Galaxy. At the turn-round, $\gamma\approx13\,400$.}}
+  \Note{SR Kit's own spacetime chart, preset 11 of the Navigator (light-cone chart, Penrose scale, linear within 10 c^2/a of you). Flip and burn to 26,000 ly at 1 g: 19.757 years on board, 26,001.9 in the Galaxy, peak gamma 13,421.}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 13
 \Part{Energy}
 \begin{tcslide}[steps=2,layout=full,name=energy,credit={Units: $c=1$, $m=1$}]{Mass is energy at rest}
   \Scene[at={2}{kin=1,duration=1.2}]{sc-spacetime}%
@@ -177,7 +222,7 @@
       $(\gamma-1)\,mc^2$.}}
 \end{tcslide}
 
-% ------------------------------------------------------------------ 11
+% ------------------------------------------------------------------ 14
 \begin{tcslide}[steps=2,layout=full,name=four-velocity,credit={Four-velocity $u^\mu=dx^\mu/d\tau$}]{Everything moves at the speed of light}
   \Scene[at={2}{phi=1.2,swing=0.9,duration=2}]{sc-spacetime}%
     {mode=fourv,ox=55,oy=14,u=19,x0=9,x1=100,y0=10,y1=75.2,phi=0,swing=0,fan=1,t=1}
@@ -188,7 +233,7 @@
       move through space and less is left for your clock. \cL{Light} puts it all into space: $d\tau=0$.}}
 \end{tcslide}
 
-% ------------------------------------------------------------------ 12
+% ------------------------------------------------------------------ 15
 \begin{tcslide}[layout=plain,name=credits,transition=zoom]{Credits}
   \Scene[types={quiet=discrete}]{sc-sky}{beta=0,lon=205,lat=-14,fov=118,spin=0.35,labels=0.6,gain=-0.4,quiet=0 0 120 75,t=0}
   \Put[in=body,align=west,width=104,node={fill=tcPanel,fill opacity=.82,text opacity=1,rounded corners=1.4mm,inner sep=3mm}]{%
