@@ -337,15 +337,88 @@
     const out = F > 0 ? {m: -26.74 - 2.5 * Math.log10(F / OMEGA_SUN), T: T_CMB * (1 + b) * g} : null;
     return (CMB_CACHE[key] = out && out.m < 8 ? out : null);
   }
+  // ------------------------------------------------------------------ the route: Earth, past the Galactic centre, to Andromeda
+  /* One ride at 1 g the whole way, in the plane through the Sun, the Galactic centre and Andromeda (M31).
+     c = 1; years and light-years. Distances: the centre 26,000 ly; Andromeda 2.5 million ly at l = 121.17, b = -21.57,
+     118.8 degrees from the centre on the sky, so 2,512,618 ly from the centre.
+       1. accelerate straight at the centre for tau1;
+       2. turn: the quickest way to change the four-velocity at 1 g is a geodesic on the hyperboloid of four-velocities,
+          u(s) = u1 cosh(g s) + w sinh(g s), from rapidity eta1 heading at the centre to eta1 heading at Andromeda; its
+          slowest point (0.51 c) is its midpoint, and tau1 and a tiny aim-off alpha are chosen so the ship passes
+          right through the centre there;
+       3. speed up along the straight line to Andromeda, flip, and brake to rest on arrival.
+     ROUTE.at(tau) gives {t, x, y (light-years, the Sun at 0 and the centre at (26000, 0); y towards Andromeda's side),
+     eta, h (heading in the plane, radians), lon, lat (that heading on the galactic sky, degrees)}. */
+  const ROUTE = (() => {
+    const g = 1.0322952755535963, R = Math.PI / 180, dGC = 26000, dM = 2.5e6;
+    const lM = 121.17 * R, bM = -21.57 * R;
+    const m3 = [Math.cos(bM) * Math.cos(lM), Math.cos(bM) * Math.sin(lM), Math.sin(bM)];
+    const cosT = m3[0], th = Math.acos(cosT), sinT = Math.sin(th);
+    const e2 = [0, m3[1] / sinT, m3[2] / sinT];   // in the plane, at right angles to the centre's direction
+    const M = [dM * cosT, dM * sinT], GC = [dGC, 0];
+    const mdot = (a, c) => a[0] * c[0] - a[1] * c[1] - a[2] * c[2];
+    function build(tau1, al) {
+      const e1 = g * tau1, m = [Math.cos(al), Math.sin(al)], eta2 = e1;
+      const x1 = [(Math.cosh(e1) - 1) / g * m[0], (Math.cosh(e1) - 1) / g * m[1]], t1 = Math.sinh(e1) / g;
+      const u1 = [Math.cosh(e1), Math.sinh(e1) * m[0], Math.sinh(e1) * m[1]];
+      let n2 = [Math.cos(th), Math.sin(th)], r = null;
+      for (let it = 0; it < 40; it++) {
+        const u2 = [Math.cosh(eta2), Math.sinh(eta2) * n2[0], Math.sinh(eta2) * n2[1]];
+        const cd = mdot(u1, u2), d = Math.acosh(cd), sd = Math.sinh(d);
+        const w = u2.map((v, i) => (v - u1[i] * cd) / sd);
+        const turn = s => { const S = Math.sinh(g * s), C = Math.cosh(g * s) - 1;
+          return {t: t1 + (u1[0] * S + w[0] * C) / g, x: x1[0] + (u1[1] * S + w[1] * C) / g, y: x1[1] + (u1[2] * S + w[2] * C) / g,
+            u: u1.map((v, i) => v * Math.cosh(g * s) + w[i] * Math.sinh(g * s))}; };
+        const T2 = d / g, P2 = turn(T2), dx = M[0] - P2.x, dy = M[1] - P2.y, D = Math.hypot(dx, dy), nn = [dx / D, dy / D];
+        const ep = Math.acosh((g * D + 1 + Math.cosh(eta2)) / 2);
+        r = {g, tau1, al, e1, eta2, m, x1, t1, T2, d, turn, P2, D, ep, n2: nn, u1, w};
+        const done = Math.hypot(nn[0] - n2[0], nn[1] - n2[1]) < 1e-15; n2 = nn; if (done) break;
+      }
+      return r;
+    }
+    const miss = (tau1, al) => { const r = build(tau1, al), p = r.turn(r.T2 / 2); return [p.x - GC[0], p.y - GC[1]]; };
+    let tau1 = 9.9, al = 0;
+    for (let it = 0; it < 40; it++) {
+      const [fx, fy] = miss(tau1, al), h = 1e-7, [ax, ay] = miss(tau1 + h, al), [bx, by] = miss(tau1, al + h);
+      const J = [[(ax - fx) / h, (bx - fx) / h], [(ay - fy) / h, (by - fy) / h]], det = J[0][0] * J[1][1] - J[0][1] * J[1][0];
+      const dt = (J[1][1] * fx - J[0][1] * fy) / det, da = (-J[1][0] * fx + J[0][0] * fy) / det;
+      tau1 -= dt; al -= da; if (Math.abs(dt) + Math.abs(da) < 1e-13) break;
+    }
+    const r = build(tau1, al), ta = (r.ep - r.eta2) / g, tb = r.ep / g;
+    const T = {launch: 0, peak1: tau1, centre: tau1 + r.T2 / 2, turned: tau1 + r.T2, peak3: tau1 + r.T2 + ta, arrive: tau1 + r.T2 + ta + tb};
+    const h2 = Math.atan2(r.n2[1], r.n2[0]);
+    function at(tau) {
+      tau = clamp(num(tau, 0), 0, T.arrive);
+      let t, x, y, eta, h;
+      if (tau <= T.peak1) {
+        eta = g * tau; const s = (Math.cosh(eta) - 1) / g;
+        t = Math.sinh(eta) / g; x = s * r.m[0]; y = s * r.m[1]; h = al;
+      } else if (tau <= T.turned) {
+        const p = r.turn(tau - tau1); t = p.t; x = p.x; y = p.y;
+        const sp = Math.hypot(p.u[1], p.u[2]); eta = Math.asinh(sp); h = Math.atan2(p.u[2], p.u[1]);
+      } else {
+        const s = tau - T.turned, c2 = Math.cosh(r.eta2), s2 = Math.sinh(r.eta2); let dist;
+        if (s <= ta) { eta = r.eta2 + g * s; dist = (Math.cosh(eta) - c2) / g; t = r.P2.t + (Math.sinh(eta) - s2) / g; }
+        else { eta = Math.max(0, r.ep - g * (s - ta)); dist = (2 * Math.cosh(r.ep) - c2 - Math.cosh(eta)) / g;
+          t = r.P2.t + (2 * Math.sinh(r.ep) - s2 - Math.sinh(eta)) / g; }
+        x = r.P2.x + dist * r.n2[0]; y = r.P2.y + dist * r.n2[1]; h = h2;
+      }
+      const v = [Math.cos(h) + Math.sin(h) * e2[0], Math.sin(h) * e2[1], Math.sin(h) * e2[2]];
+      return {tau, t, x, y, eta, h, lon: Math.atan2(v[1], v[0]) / R, lat: Math.asin(clamp(v[2], -1, 1)) / R};
+    }
+    return {at, T, M, GC, theta: th, r, e2};
+  })();
   scene('sc-sky', function (ctx, P, time, env) {
     const W = env.W, H = env.H;
     // the sky is evenly dark: any brightening comes from the physics (beaming and the CMB, both centred on the direction
     // of travel, which follows a drag or a tilt), never from the screen's centre
     ctx.fillStyle = '#02040a'; ctx.fillRect(0, 0, W, H);
-    const phi = P.eta != null && P.eta !== '' ? Math.max(0, num(P.eta, 0)) : Math.atanh(clamp(num(P.beta, 0), 0, 0.9999999));
+    // on the route (route=1), ship time tau sets the speed and the heading; otherwise eta (or beta), lon and lat do
+    const onRoute = num(P.route, 0) > 0, rs = onRoute ? ROUTE.at(num(P.tau, 0)) : null;
+    const phi = rs ? rs.eta : P.eta != null && P.eta !== '' ? Math.max(0, num(P.eta, 0)) : Math.atanh(clamp(num(P.beta, 0), 0, 0.9999999));
     const R = Math.PI / 180;
-    const lon = (num(P.lon, 0) + (env.live ? num(P.spin, 0) * time : num(P.spin, 0) * num(P.t, 0))) * R;
-    const lat = num(P.lat, 0) * R, fov = clamp(num(P.fov, 100), 2, 300) * R;
+    const lon = ((rs ? rs.lon : num(P.lon, 0)) + (env.live ? num(P.spin, 0) * time : num(P.spin, 0) * num(P.t, 0))) * R;
+    const lat = (rs ? rs.lat : num(P.lat, 0)) * R, fov = clamp(num(P.fov, 100), 2, 300) * R;
     const gain = num(P.gain, 0);
     // ship axes: forward f, right r, up u (galactic)
     const f = [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
@@ -394,6 +467,27 @@
       ctx.drawImage(sprite(rgb), X - rad, Y - rad, 2 * rad, 2 * rad);
       if (labels > 0 && s.name && s.m < 1.0 && m < 2.5) named.push([s.name, X, Y, rad]);
     }
+    // Andromeda (M31) as the smudge it is to the eye: about 3.2 by 1 degrees, its long axis at these two ends
+    // (galactic, from position angle 38 degrees), treated as a 4500 K source of magnitude 3.44 for the Doppler shift
+    const sight = (lb, ob) => { const l = lb[0] * R, b = lb[1] * R, v = [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)];
+      const a = v[0] * f[0] + v[1] * f[1] + v[2] * f[2], br = v[0] * r[0] + v[1] * r[1] + v[2] * r[2], bu = v[0] * u[0] + v[1] * u[1] + v[2] * u[2];
+      if (phi > 1e-9 && obs) { const o = obs(phi, a, br, bu); if (ob) ob.D = o.D; return proj(o.f, o.r, o.u); }
+      if (ob) ob.D = 1; return proj(a, br, bu); };
+    {
+      const ob = {}, c = sight([121.174, -21.573], ob), e1 = sight([122.273, -20.345]), e2 = sight([120.057, -22.794]);
+      if (c && e1 && e2 && c[0] > -20 && c[0] < W + 20 && c[1] > -20 && c[1] < H + 20) {
+        const D = ob.D, x = XV / 4500, ratio = D === 1 ? 1 : Math.expm1(x) / Math.expm1(x / D) / (D * D);
+        const m = 3.44 - 2.5 * Math.log10(ratio > 0 ? ratio : 1e-30) - gain;
+        const k0 = clamp(0.95 * Math.pow(10, -0.2 * (m - 3.44)), 0, 1);
+        const ax = (e1[0] - e2[0]) / 2, ay = (e1[1] - e2[1]) / 2, len = Math.max(0.25, Math.hypot(ax, ay)), ang = Math.atan2(ay, ax);
+        if (k0 > 0.01) {
+          ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(ang); ctx.scale(len, Math.max(0.12, len * 0.31));
+          const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, 1), cc = bbRGB(4500 * D).map(Math.round).join(',');
+          gr.addColorStop(0, rgba(cc, k0)); gr.addColorStop(0.18, rgba(cc, 0.45 * k0)); gr.addColorStop(1, rgba(cc, 0));
+          ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+        }
+      }
+    }
     // the cosmic microwave background ahead, as one point
     const cmb = cmbAhead(phi), ahead = proj(1, 0, 0);
     if (cmb && ahead) {
@@ -412,6 +506,15 @@
       if (pts.length > 1) line(ctx, pts, COL.inv, 0.28, 0.55 * ring, [1.2, 1.2]);
       if (ahead) spark(ctx, ahead[0], ahead[1], 0.5, COL.light, 0.6 * ring);
     }
+    // the Galactic centre and Andromeda, ringed, for LaTeX names (\Label on the points gc and m31); marks: 0..1
+    const marks = num(P.marks, 0);
+    for (const [n, lb] of [['gc', [359.944, -0.046]], ['m31', [121.174, -21.573]]]) {
+      const xy = sight(lb);
+      if (!xy || xy[0] < 1 || xy[0] > W - 1 || xy[1] < 1 || xy[1] > H - 1) { env.pin(n, 0, 0, 0); continue; }
+      env.pin(n, xy[0], xy[1], marks);
+      if (marks > 0) { ctx.save(); ctx.strokeStyle = rgba(COL.dim, 0.7 * marks); ctx.lineWidth = 0.22;
+        ctx.beginPath(); ctx.arc(xy[0], xy[1], 3.6, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
+    }
     const q = String(P.quiet || '').split(/[ ;]/).map(Number);
     const quiet = q.length === 4 && q.every(Number.isFinite) ? q : null;
     // names, brightest first, each only where it clashes with no name already placed
@@ -424,6 +527,138 @@
       taken.push(bx); text(ctx, n, x0, Y - 1.2, 2.3, COL.dim, 0.75 * labels);
     }
   }, {look: true});
+
+  // ------------------------------------------------------------------ how fast c minus v is, in words
+  // c - v for rapidity eta, in metres per second (or km/s, mm/s), computed without losing the digits: 1 - tanh = 2 / (e^2eta + 1)
+  function shortOfC(eta) {
+    const ms = 299792458 * 2 / (Math.exp(2 * eta) + 1);
+    const f = (v, u) => (v >= 100 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' ' + u;
+    return ms >= 1e4 ? f(ms / 1000, 'km/s') : ms >= 1 ? f(ms, 'm/s') : ms >= 1e-3 ? f(ms * 1000, 'mm/s') : f(ms * 1e6, 'µm/s');
+  }
+  const thou = v => Math.round(v).toLocaleString('en-US');
+
+  /* sc-route: a map of the route (see ROUTE), in its plane
+       tau     ship time, years (0 .. 48.08)
+       wide    0 the centre's neighbourhood (60,000 ly across) .. 1 the whole route (2.9 million ly across)
+       clocks  0..1 the ship's clock, the Galaxy's, the speed
+       panel   0..1 a dark glass behind the map
+     Points for LaTeX names: sun, gc, mw (the Milky Way, at wide), m31, ship. */
+  scene('sc-route', function (ctx, P, time, env) {
+    const W = env.W, H = env.H, wide = clamp(num(P.wide, 0), 0, 1), rs = ROUTE.at(num(P.tau, 0));
+    const panel = num(P.panel, 1);
+    if (panel > 0) { ctx.fillStyle = rgba(COL.bg, 0.82 * panel); ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(0, 0, W, H, 1.4); else ctx.rect(0, 0, W, H); ctx.fill(); }
+    ctx.save(); clipRect(ctx, 0, 0, W, H);
+    const S0 = 62000, S1 = 2.9e6, S = S0 * Math.pow(S1 / S0, wide), C0 = [17000, 4000], C1 = [-590000, 1.1e6];
+    const q = (S - S0) / (S1 - S0), C = [C0[0] + (C1[0] - C0[0]) * q, C0[1] + (C1[1] - C0[1]) * q];
+    const k = Math.min(W, H) / S, cx = W / 2, cy = H * 0.46;
+    const X = p => [cx + (p[0] - C[0]) * k, cy + (p[1] - C[1]) * k];
+    const box = [-5, -5, W + 5, H + 5];
+    // the Milky Way: its disk (radius 50,000 ly) seen square-on to the route's plane, which is tilted 24.8 degrees to it
+    const blob = (p, rx, ry, col, a) => { const c = X(p), sx = Math.max(0.3, rx * k), sy = Math.max(0.3, ry * k);
+      ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(sx, sy); const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      gr.addColorStop(0, rgba(col, a)); gr.addColorStop(0.25, rgba(col, a * 0.45)); gr.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); };
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    blob(ROUTE.GC, 50000, 50000 * Math.cos(24.8 * Math.PI / 180), '200,190,170', 0.32);
+    blob(ROUTE.GC, 6000, 4000, '255,220,170', 0.4);
+    blob(ROUTE.M, 76000, 76000, '220,200,180', 0.3);   // Andromeda's disk, about 152,000 ly across; its tilt not drawn
+    ctx.restore();
+    // the path: ahead faint, done bright
+    const N = 900, T = ROUTE.T.arrive, all = [], done = [];
+    for (let i = 0; i <= N; i++) {   // finer where the turn is
+      const u = i / N, tau = u < 0.5 ? ROUTE.T.peak1 * 0.6 + (ROUTE.T.turned + 2 - ROUTE.T.peak1 * 0.6) * (u / 0.5) : ROUTE.T.turned + 2 + (T - ROUTE.T.turned - 2) * (u - 0.5) / 0.5;
+      const pt = ROUTE.at(tau), xy = X([pt.x, pt.y]); all.push(xy); if (tau <= rs.tau) done.push(xy);
+    }
+    all.unshift(X([0, 0])); done.unshift(X([0, 0]));
+    if (rs.tau > 0) done.push(X([rs.x, rs.y]));
+    line(ctx, clipPts(all, box), COL.matter, 0.22, 0.3, [0.8, 0.8]);
+    glow(ctx, c => trace(c, clipPts(done, box)), COL.matter, 0.28, 0.85);
+    // places
+    const sun = X([0, 0]), gc = X(ROUTE.GC), m31 = X(ROUTE.M), sh = X([rs.x, rs.y]);
+    const vis = p => p[0] > 1 && p[0] < W - 1 && p[1] > 1 && p[1] < H - 1;
+    spark(ctx, sun[0], sun[1], 0.35, COL.home, 1 - 0.6 * wide);
+    spark(ctx, sh[0], sh[1], 0.5, COL.matter, 1);
+    const sep = Math.hypot(sun[0] - gc[0], sun[1] - gc[1]), split = smooth((sep - 3) / 6);
+    env.pin('sun', sun[0], sun[1], vis(sun) ? split : 0); env.pin('gc', gc[0], gc[1], vis(gc) ? split : 0);
+    env.pin('mw', gc[0], gc[1], vis(gc) ? 1 - split : 0); env.pin('m31', m31[0], m31[1], vis(m31) ? 1 : 0);
+    env.pin('ship', sh[0], sh[1], vis(sh) ? 1 : 0);
+    // a scale bar, 1, 2 or 5 times a power of ten
+    { const want = S * 0.28, p10 = Math.pow(10, Math.floor(Math.log10(want))), v = [5, 2, 1].map(m => m * p10).find(x => x <= want);
+      const len = v * k, x0 = W - 3 - len, y0 = H - 6;
+      line(ctx, [[x0, y0], [x0 + len, y0]], COL.dim, 0.25, 0.8); line(ctx, [[x0, y0 - 0.7], [x0, y0 + 0.7]], COL.dim, 0.2, 0.8);
+      line(ctx, [[x0 + len, y0 - 0.7], [x0 + len, y0 + 0.7]], COL.dim, 0.2, 0.8);
+      text(ctx, (v >= 1e6 ? (v / 1e6) + ' million' : thou(v)) + ' ly', x0 + len, y0 + 2.2, 2.2, COL.dim, 0.9, 'right'); }
+    ctx.restore();
+    // the clocks
+    const ck = num(P.clocks, 1);
+    if (ck > 0) {
+      const x = 3, y = 11.2, sz = 2.5;
+      text(ctx, 'On board  ' + rs.tau.toFixed(1) + ' years', x, y, sz, COL.matter, ck);
+      text(ctx, 'In the Galaxy  ' + thou(rs.t) + ' years', x, y - 3.6, sz, COL.home, ck);
+      const sp = rs.eta < 1e-9 ? 'at rest' : rs.eta < 3.8 ? 'speed ' + Math.tanh(rs.eta).toFixed(3) + ' c' : 'slower than light by ' + shortOfC(rs.eta);
+      text(ctx, sp + (rs.eta > 0.05 ? '   γ ' + (Math.cosh(rs.eta) < 100 ? Math.cosh(rs.eta).toFixed(2) : thou(Math.cosh(rs.eta))) : ''), x, y - 7.2, sz, COL.ink, 0.85 * ck);
+    }
+  });
+
+  /* sc-ladder: how far, and how long. Distance across on a log scale (1 ly .. 10 million ly), years up.
+       marks   0..1 Proxima Centauri, the Galactic centre and Andromeda on the distance axis
+       light   0..1 light's travel time (years at home): t = d
+       ship    0..1 the ship's own time at 1 g, flip and burn: tau = (2c/g) acosh(1 + g d / 2c^2)
+       route   0..1 the route past the centre to Andromeda (48.1 years on board)
+       tenx    0..1 one step of ten times further on the ship's curve
+       bx0, bx1, by0, by1  the plot box on the slide (mm); ymax  years at the top
+     Points for LaTeX names: proxima, gc, m31, light, ship, route, tenx, xaxis, yaxis. */
+  scene('sc-ladder', function (ctx, P, time, env) {
+    background(ctx, env);
+    const bx0 = num(P.bx0, 16), bx1 = num(P.bx1, 96), by0 = num(P.by0, 18), by1 = num(P.by1, 72), ymax = num(P.ymax, 50);
+    const X = d => bx0 + (bx1 - bx0) * clamp(Math.log10(d) / 7, -0.02, 1.02), Y = t => by0 + (by1 - by0) * t / ymax;
+    // axes and ticks
+    line(ctx, [[bx0, by1], [bx0, by0], [bx1, by0]], COL.dim, 0.22, 0.8);
+    const dec = ['1', '10', '100', '1,000', '10,000', '100,000', '1 million', '10 million'];
+    for (let i = 0; i <= 7; i++) {
+      const x = X(Math.pow(10, i)); line(ctx, [[x, by0], [x, by0 - 1]], COL.dim, 0.2, 0.8);
+      line(ctx, [[x, by0], [x, by1]], COL.grid, 0.1, 0.35); text(ctx, dec[i], x, by0 - 2.8, 2.3, COL.dim, 0.9, 'center');
+      if (i < 7) for (let j = 2; j < 10; j++) { const xm = X(j * Math.pow(10, i)); line(ctx, [[xm, by0], [xm, by0 - 0.5]], COL.dim, 0.12, 0.5); }
+    }
+    for (let t = 0; t <= ymax; t += 10) { const y = Y(t); line(ctx, [[bx0 - 1, y], [bx0, y]], COL.dim, 0.2, 0.8);
+      if (t) line(ctx, [[bx0, y], [bx1, y]], COL.grid, 0.1, 0.35); text(ctx, String(t), bx0 - 1.8, y, 2.3, COL.dim, 0.9, 'right'); }
+    env.pin('xaxis', (bx0 + bx1) / 2, by0 - 5.6, 1); env.pin('yaxis', bx0 - 1, by1 + 2.5, 1);
+    const g = G, tauShip = d => 2 / g * Math.acosh(1 + g * d / 2);
+    const places = [['proxima', 4.2465], ['gc', 26000], ['m31', 2.5e6]];
+    const mk = num(P.marks, 0);
+    ctx.save(); clipRect(ctx, bx0 - 2, by0 - 2, bx1 + 3, by1 + 1);
+    for (const [n, d] of places) { const x = X(d); line(ctx, [[x, by0], [x, by1]], COL.inv, 0.16, 0.45 * mk, [0.8, 0.8]); spark(ctx, x, by0, 0.45, COL.inv, mk); }
+    // light: t = d, from 1 ly up to the top of the plot
+    const lk = num(P.light, 0);
+    if (lk > 0) {
+      const pts = []; for (let i = 0; i <= 200; i++) { const d = Math.pow(ymax * 1.02, i / 200); pts.push([X(d), Y(d)]); }
+      glow(ctx, c => trace(c, pts), COL.light, 0.24, lk);
+      const px = X(4.2465), py = Y(4.2465); spark(ctx, px, py, 0.4, COL.light, lk);
+    }
+    // the ship at 1 g
+    const sk = num(P.ship, 0);
+    if (sk > 0) {
+      const dmax = Math.pow(10, 7 * clamp(sk, 0, 1)), pts = [];
+      for (let i = 0; i <= 300; i++) { const d = Math.pow(dmax, i / 300); pts.push([X(d), Y(tauShip(d))]); }
+      glow(ctx, c => trace(c, pts), COL.matter, 0.26, 1);
+      for (const [n, d] of places) if (d <= dmax) { const p = [X(d), Y(tauShip(d))]; spark(ctx, p[0], p[1], 0.45, COL.matter, 1); }
+    }
+    const tk = num(P.tenx, 0);
+    if (tk > 0) {   // one step: ten times further for 2 (c/g) ln 10 = 4.46 more years
+      const a = [X(1e5), Y(tauShip(1e5))], b = [X(1e6), Y(tauShip(1e6))];
+      line(ctx, [a, [b[0], a[1]], b], COL.inv, 0.2, 0.9 * tk, [0.7, 0.6]);
+    }
+    const rk = num(P.route, 0);
+    if (rk > 0) { const p = [X(2.5e6), Y(ROUTE.T.arrive)], q = [X(2.5e6), Y(tauShip(2.5e6))];
+      line(ctx, [q, p], COL.matter, 0.16, 0.6 * rk, [0.6, 0.6]); spark(ctx, p[0], p[1], 0.5, COL.now, rk); }
+    ctx.restore();
+    for (const [n, d] of places) env.pin(n, X(d), by0, mk);
+    env.pin('light', X(Math.min(ymax, 30)), Y(Math.min(ymax, 30)), lk);
+    env.pin('ship', X(3e4), Y(tauShip(3e4)), sk >= 1 ? 1 : 0);
+    env.pin('tenx', X(1e5), (Y(tauShip(1e5)) + Y(tauShip(1e6))) / 2 + 2, tk);
+    env.pin('route', X(2.5e6), Y(ROUTE.T.arrive), rk);
+  });
 
   // ------------------------------------------------------------------ the light clock
   /* sc-clock parameters
@@ -885,5 +1120,5 @@
     }
     ctx.restore();
   });
-  TC.sceneMath = {roundTrip, G};   // for showcase/numbers.js, which checks them against SR Kit
+  TC.sceneMath = {roundTrip, G, ROUTE};   // for showcase/numbers.js, which checks them against SR Kit
 })();

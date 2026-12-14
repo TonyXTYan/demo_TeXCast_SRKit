@@ -19,6 +19,11 @@ fs.mkdirSync(out, {recursive: true});
 const fails = [], notes = [];
 const ok = (c, what) => { (c ? notes : fails).push((c ? 'ok   ' : 'FAIL ') + what); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// a screenshot for the record only: a slow machine may time out on it, which is noted and not a failure
+async function snap(page, name) {
+  try { await page.screenshot({path: path.join(out, name), timeout: 45000}); }
+  catch (e) { notes.push('info screenshot ' + name + ' skipped: ' + String(e.message).split('\n')[0]); }
+}
 
 const browser = await chromium.launch({executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars']});
 const errors = [];
@@ -58,16 +63,21 @@ await desk.keyboard.press('ArrowRight');
 await shots(desk, '03-carry-3-to-4', [250, 600, 1000, 1600]);
 ok(await kept(desk), 'the spacetime scene is carried to the next slide (same element)');
 
-// the sky carried from the fly slide into the galaxy, then the turn-round
+// the sky carried from the fly slide onto the route: out to the Galactic centre, through it, round to Andromeda
 await open(desk, 'fly.5'); await wait(3500);
 ok(await mark(desk), 'fly has a live sky');
 await desk.keyboard.press('ArrowRight');
-await shots(desk, '04-carry-fly-to-galaxy', [300, 800, 1500]);
-ok(await kept(desk), 'the sky is carried from fly to galaxy (same element)');
+await shots(desk, '04-carry-fly-to-centre', [300, 800, 1500]);
+ok(await kept(desk), 'the sky is carried from fly to the centre slide (same element)');
 await desk.keyboard.press('ArrowRight'); await wait(5800);
-await desk.screenshot({path: path.join(out, '05-galaxy-turn-round.png')});
-await desk.keyboard.press('ArrowRight'); await wait(5800);
-await desk.screenshot({path: path.join(out, '06-galaxy-arrival.png')});
+await desk.screenshot({path: path.join(out, '05-centre-full-speed.png')});
+await desk.keyboard.press('ArrowRight'); await shots(desk, '06-centre-pass', [1500, 3000, 4500, 7000]);
+await desk.keyboard.press('ArrowRight'); await shots(desk, '06-centre-turned', [2000, 7000]);
+await desk.keyboard.press('ArrowRight'); await wait(2500);
+ok(await pos(desk) === 'andromeda.1', 'the centre slide leads to the Andromeda slide (' + await pos(desk) + ')');
+ok(await kept(desk), 'the sky is carried on to Andromeda (same element)');
+await desk.keyboard.press('ArrowRight'); await shots(desk, '06-andromeda-out', [2500, 6500]);
+await desk.keyboard.press('ArrowRight'); await shots(desk, '06-andromeda-arrive', [2500, 7000]);
 
 // a drag on the sky turns the view and does not turn the page
 await open(desk, 'fly.3'); await wait(1500);
@@ -102,7 +112,7 @@ ok(th2 === th.n, 'filmstrip thumbnails still loaded after scrolling: ' + th2);
 await desk.screenshot({path: path.join(out, '10-filmstrip-scrolled.png')});
 
 // the filmstrip glides in, and out again (the player remembers it between visits, so close it first)
-await open(desk, 'energy.1');
+await open(desk, 'horizon.1');
 const stripOn = () => desk.evaluate(() => document.body.classList.contains('tc-strip'));
 if (await stripOn()) { await desk.keyboard.press('s'); await wait(600); }
 await desk.keyboard.press('s');
@@ -217,6 +227,18 @@ ok(await shownLabels(desk) >= 4, 'SR Kit\'s diamond shows the corner names set b
 await desk.screenshot({path: path.join(out, '26-diamond-latex-labels.png')});
 await desk.keyboard.press('ArrowRight'); await shots(desk, '27-diamond-fly', [1500, 6500]);
 
+// the names set by LaTeX on points that scenes report: Andromeda on the opening sky, the places on the route map and the ladder
+await open(desk, 'cold-open.1'); await wait(1500);
+ok(await shownLabels(desk) >= 1, 'the opening sky names Andromeda (' + await shownLabels(desk) + ')');
+await open(desk, 'centre.3'); await wait(7000);
+ok(await shownLabels(desk) >= 2, 'the centre slide names the places on the map (' + await shownLabels(desk) + ')');
+await desk.screenshot({path: path.join(out, '30-centre-names.png')});
+await open(desk, 'ladder.2'); await wait(2500);
+ok(await shownLabels(desk) >= 4, 'the distance ladder names its places (' + await shownLabels(desk) + ')');
+await open(desk, 'answer.4'); await wait(3000);
+ok(await shownLabels(desk) >= 5, 'the answer ladder names its curves (' + await shownLabels(desk) + ')');
+await desk.screenshot({path: path.join(out, '31-answer-ladder.png')});
+
 // the sky at 0.999 c: the crowding and the CMB stay on the direction of travel when the view turns
 await open(desk, 'fly.5'); await wait(1500);
 await desk.screenshot({path: path.join(out, '28-sky-ahead.png')});
@@ -244,7 +266,7 @@ if (pw) {
     const e = b.querySelector('.end'), f = b.querySelector('iframe');
     return (e && getComputedStyle(e).display !== 'none' ? 'end' : '') + (f && getComputedStyle(f).visibility === 'hidden' ? 'hid' : ''); }).join('|'));
   ok(await covered() === '|', 'nothing covers the live views (' + await covered() + ')');
-  await pw.screenshot({path: path.join(out, '30-presenter-penrose-1.png')});
+  await snap(pw, '30-presenter-penrose-1.png');
   ok(await fpos(F.cur) === 'penrose.1' && await fpos(F.nxt) === 'penrose.2', 'they show the current and next steps (' + await fpos(F.cur) + ', ' + await fpos(F.nxt) + ')');
   await desk.keyboard.press('ArrowRight');
   for (const t of [800, 2000, 4500]) { await wait(t === 800 ? 800 : t === 2000 ? 1200 : 2500); await pw.screenshot({path: path.join(out, '31-presenter-squeeze-' + t + 'ms.png')}); }
@@ -259,7 +281,7 @@ if (pw) {
     const u = await F.cur.evaluate(() => JSON.stringify(TeXCast.deck.user(TeXCast.deck.pos.slide)));
     const d = await desk.evaluate(() => JSON.stringify(TeXCast.deck.user(TeXCast.deck.pos.slide)));
     ok(u === d && u !== '{}', 'a slider in the slides window moves the presenter\'s view too (' + u + ')');
-    await pw.screenshot({path: path.join(out, '32-presenter-slider.png')});
+    await snap(pw, '32-presenter-slider.png');
   }
   // a slide built on a live component: the next view shows it running, not an empty box
   await desk.keyboard.press('ArrowRight'); await wait(400); await desk.keyboard.press('ArrowRight'); await wait(6000);
@@ -267,11 +289,11 @@ if (pw) {
   const nxtLive = F.nxt ? await F.nxt.evaluate(() => { const c = document.querySelector('.slide.on .component'); return !!(c && c.childElementCount); }).catch(() => false) : false;
   ok(await covered() === '|', 'nothing covers the live views on the chart slide (' + await covered() + ')');
   ok(await fpos(F.nxt) === 'diamond.2' && nxtLive, 'the next view runs the live chart (' + await fpos(F.nxt) + ', ' + nxtLive + ')');
-  await pw.screenshot({path: path.join(out, '33-presenter-diamond.png')});
+  await snap(pw, '33-presenter-diamond.png');
   await desk.keyboard.press('ArrowRight'); await wait(4000);
-  await pw.screenshot({path: path.join(out, '34-presenter-diamond-2.png')});
+  await snap(pw, '34-presenter-diamond-2.png');
   await desk.goto(html + '#fly.3'); await wait(4000);
-  await pw.screenshot({path: path.join(out, '35-presenter-sky.png')});
+  await snap(pw, '35-presenter-sky.png');
   await pw.close();
 }
 
