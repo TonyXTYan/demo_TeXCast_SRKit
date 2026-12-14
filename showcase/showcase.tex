@@ -119,7 +119,8 @@
   \Scene[types={beta=speed},at={2}{beta=0.5,ring=1,duration=3},at={3}{beta=0.9,fov=100,duration=3},
     at={4}{beta=0.99,fov=56,duration=3},at={5}{beta=0.999,fov=22,duration=3}]{sc-sky}%
     {beta=0,lon=0,lat=0,fov=120,spin=0,ring=0,labels=0.8,gain=0,ax=0.5,ay=0.5,t=0}
-  \Control[in=column,align=south west,width=40,label={\color{tcMuted}\footnotesize Speed},label above,
+  % on a glass of its own, so the track reads over the stars
+  \Control[in=column,align=south west,width=40,label={\color{tcMuted}\footnotesize Speed},label above,backdrop=tcPanel,
     min=0,max=0.999,digits=3,unit=c,color=tcMatterInk,text=Speed]{}{beta}
   \Control[panel,min=20,max=180,by=1,digits=0,unit=degrees,text=Field of view]{}{fov}
   \Glass[40]{%
