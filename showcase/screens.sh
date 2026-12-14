@@ -27,7 +27,7 @@ while read -r n name steps; do
   k=1
   while [ "$k" -le "$steps" ]; do
     png=$(printf '%s/%02d-%s-%d.png' "$out" "$n" "$name" "$k")
-    "$chrome" --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader \
+    timeout 60 "$chrome" --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader \
       --hide-scrollbars --force-device-scale-factor=1 --window-size=1600,900 --virtual-time-budget=4000 \
       --screenshot="$png" "file://$html?static#$name.$k" >/dev/null 2>&1 || echo "screens: $name.$k failed"
     echo "  $(basename "$png")"

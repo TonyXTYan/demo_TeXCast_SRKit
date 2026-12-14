@@ -237,6 +237,10 @@ if (pw) {
   const fpos = f => f ? f.evaluate(() => { const p = TeXCast.deck.pos, el = TeXCast.deck.slides[p.slide]; return (el.dataset.name || el.id) + '.' + p.step; }).catch(e => 'error ' + e.message) : 'none';
   let F = frames();
   ok(!!F.cur && !!F.nxt, 'the presenter window has a live current and next view');
+  const covered = () => pw.evaluate(() => [...document.querySelectorAll('#tc-pv .frame')].map(b => {
+    const e = b.querySelector('.end'), f = b.querySelector('iframe');
+    return (e && getComputedStyle(e).display !== 'none' ? 'end' : '') + (f && getComputedStyle(f).visibility === 'hidden' ? 'hid' : ''); }).join('|'));
+  ok(await covered() === '|', 'nothing covers the live views (' + await covered() + ')');
   await pw.screenshot({path: path.join(out, '30-presenter-penrose-1.png')});
   ok(await fpos(F.cur) === 'penrose.1' && await fpos(F.nxt) === 'penrose.2', 'they show the current and next steps (' + await fpos(F.cur) + ', ' + await fpos(F.nxt) + ')');
   await desk.keyboard.press('ArrowRight');
@@ -258,6 +262,7 @@ if (pw) {
   await desk.keyboard.press('ArrowRight'); await wait(400); await desk.keyboard.press('ArrowRight'); await wait(6000);
   F = frames();
   const nxtLive = F.nxt ? await F.nxt.evaluate(() => { const c = document.querySelector('.slide.on .component'); return !!(c && c.childElementCount); }).catch(() => false) : false;
+  ok(await covered() === '|', 'nothing covers the live views on the chart slide (' + await covered() + ')');
   ok(await fpos(F.nxt) === 'diamond.2' && nxtLive, 'the next view runs the live chart (' + await fpos(F.nxt) + ', ' + nxtLive + ')');
   await pw.screenshot({path: path.join(out, '33-presenter-diamond.png')});
   await desk.keyboard.press('ArrowRight'); await wait(4000);
