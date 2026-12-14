@@ -38,12 +38,14 @@ for (const b of [0.5, 0.9, 0.99, 0.999]) {
 }
 const far = K.trip.flipBurn(100000, g);
 console.log('Across the Galaxy, 100000 ly at 1 g: ship', far.tau.toFixed(2), 'yr, galaxy', far.t.toFixed(0), 'yr, peak gamma', far.gammaPeak.toFixed(0));
-// the sky's rapidities in showcase.tex: the fly slide's keys, and the galaxy slide keeping pace with the map
+// the sky in showcase.tex: the fly slide's keys are speeds that move evenly in rapidity (TeXCast's
+// speed type), and the galaxy slide starts from the last of them and keeps pace with the map
 const tex = fs.readFileSync(path.join(__dirname, 'showcase.tex'), 'utf8');
+if (!tex.includes('types={beta=speed}')) { console.log('MISSING in showcase.tex: types={beta=speed} on the fly slide'); bad++; }
 for (const b of [0.5, 0.9, 0.99, 0.999]) {
-  const e = Math.atanh(b).toFixed(4);
-  if (!tex.includes('eta=' + e)) { console.log('MISSING in showcase.tex: eta=' + e, 'for', b, 'c'); bad++; }
+  if (!tex.includes('beta=' + b + ',')) { console.log('MISSING in showcase.tex: beta=' + b, '(rapidity', Math.atanh(b).toFixed(4) + ')'); bad++; }
 }
+if (!tex.includes('eta=' + Math.atanh(0.999).toFixed(4))) { console.log('MISSING in showcase.tex: the galaxy sky starts at eta=' + Math.atanh(0.999).toFixed(4)); bad++; }
 const etaPeak = far.phiPeak, tau0 = Math.atanh(0.999) / (2 * etaPeak);
 console.log('  sky: peak rapidity', etaPeak.toFixed(4), '(acosh of gamma', far.gammaPeak.toFixed(0) + '); map starts at tau', tau0.toFixed(4));
 near(etaPeak, Math.acosh(far.gammaPeak), 1e-6, 'peak rapidity');
