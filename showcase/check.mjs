@@ -201,6 +201,9 @@ const shownLabels = page => page.evaluate(() => [...document.querySelectorAll('.
   .filter(i => getComputedStyle(i).display !== 'none' && +getComputedStyle(i).opacity > 0.5).length);
 await open(desk, 'penrose.1'); await desk.evaluate(() => TeXCast.deck.resetControls());
 await desk.keyboard.press('ArrowRight'); await wait(4500); await desk.keyboard.press('ArrowRight'); await wait(2500);
+// a slow machine may still be on its way to the step: wait for it (up to 20 s more)
+for (let i = 0; i < 40 && await desk.evaluate(() => { const st = document.querySelector('.slide.on')._tc || {}; return Math.abs((st.p || 0) - (st.target || 0)) > 1e-6; }); i++) await wait(500);
+await wait(300);
 const why = await desk.evaluate(() => { const el = document.querySelector('.slide.on'), st = el._tc || {};
   const x = st.live && st.live['penrose-scene'];
   return JSON.stringify({p: st.p, target: st.target, user: st.user, back: Object.keys(st.back || {}), glide: Object.keys(st.glide || {}), v: x && x.v, live: Object.keys(st.live || {}), anchors: x && x.inst && x.inst.anchors ? x.inst.anchors() : null,

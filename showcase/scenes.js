@@ -771,42 +771,60 @@
         for (let i = 0; i <= n; i++) { const th = th0 + (Math.PI / 2 - th0) * i / n, q = th <= -Math.PI / 2 + 1e-12 ? -Infinity : th >= Math.PI / 2 - 1e-12 ? Infinity : kq * Math.tan(th);
           const e = Wn(...uv(q)); pts.push(e); } return clipPts(pts, BOX); };
       const toPath = pts => c => trace(c, pts);
-      // the grid: lines of constant t and constant x, every year; they crowd towards the edges and meet at i0 and i+-
-      const gk = num(P.grid, 1), N = Math.round(num(P.n, 40));
-      for (let i = -N; i <= N; i++) {
-        const k = gk * (i ? 0.38 : 0.6) * (1 - 0.6 * Math.abs(i) / N), lw = i ? 0.1 : 0.16;
-        line(ctx, path(q => [i - q, i + q]), COL.grid, lw, k);   // t = i
-        line(ctx, path(q => [q - i, q + i]), COL.grid, lw, k);   // x = i
-      }
-      const bk = smooth(w * 1.4 - 0.2);   // the boundary, once there is one
-      if (isFinite(B) && bk > 0) line(ctx, [X(0, -B), X(B, 0), X(0, B), X(-B, 0), X(0, -B)], COL.ink, 0.16, 0.45 * bk);
-      // beyond the horizon: events with u = t - x > 1/a send light that never reaches the ship
-      const hz = num(P.horizon, 1);
-      if (hz > 0) {
-        const fu = f(1 / a), fI = isFinite(B) ? B : 1e3, Q = (p, q) => X((q - p) / 2, (q + p) / 2);
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = rgba(COL.now, 0.07 * hz);
-        ctx.beginPath(); ctx.moveTo(...Q(fu, -fI)); ctx.lineTo(...Q(fu, fI)); ctx.lineTo(...Q(fI, fI)); ctx.lineTo(...Q(fI, -fI)); ctx.closePath(); ctx.fill(); ctx.restore();
-        glow(ctx, toPath(path(q => [1 / a, q])), COL.now, 0.2, hz);
-      }
-      // light through the launch event
-      const lk = num(P.light, 1);
-      glow(ctx, toPath(path(q => [0, q])), COL.light, 0.18, 0.9 * lk);
-      glow(ctx, toPath(path(q => [q, 0])), COL.light, 0.18, 0.9 * lk);
-      // home flashes every three months: the first three catch the ship; every later one runs on to scri+
-      const fk = num(P.flashes, 1);
-      if (fk > 0) for (let te = 0.25; te <= 2.51; te += 0.25) {
-        const late = a * te >= 1, tc = late ? Infinity : te * (2 - a * te) / (2 * (1 - a * te));   // where a flash catches the ship
-        line(ctx, path(q => [te, q], 120, te), late ? COL.now : COL.light, 0.1, (late ? 0.4 : 0.55) * fk);
-        if (!late) { const end = path(q => [te, Math.min(q, 2 * tc - te)], 120, te); line(ctx, end, COL.light, 0.12, 0.7 * fk); }
-      }
-      // inertial travellers: every one of them came from i- and ends at i+
-      const fan = num(P.fan, 0);
-      // (a fan through the launch event, symmetric, so the eye sees them all leave i- and gather at i+)
-      if (fan > 0) for (const v of [-0.9, -0.6, -0.3, 0.3, 0.6, 0.9])
-        glow(ctx, toPath(path(q => [q * (1 - v), q * (1 + v)])), COL.inv, 0.1, 0.6 * fan);
-      // home, for ever; the ship from launch, holding 1 g for ever: it ends on scri+, at u = 1/a
-      glow(ctx, toPath(path(q => [q, q])), COL.home, 0.28, 1);
-      glow(ctx, toPath(path(q => (q === Infinity ? [1 / a, Infinity] : [shipU(q), 2 * q - shipU(q)]), 360, 0)), COL.matter, 0.28, 1);
+      // everything that stands still while the values do: drawn once into a picture of its own, and copied each frame,
+      // so only the moving sparks are drawn again (the whole diagram, redrawn every frame, is slow on a slow machine)
+      const still = ctx => {
+        // the grid: lines of constant t and constant x, every year; they crowd towards the edges and meet at i0 and i+-
+        const gk = num(P.grid, 1), N = Math.round(num(P.n, 40));
+        for (let i = -N; i <= N; i++) {
+          const k = gk * (i ? 0.38 : 0.6) * (1 - 0.6 * Math.abs(i) / N), lw = i ? 0.1 : 0.16;
+          line(ctx, path(q => [i - q, i + q]), COL.grid, lw, k);   // t = i
+          line(ctx, path(q => [q - i, q + i]), COL.grid, lw, k);   // x = i
+        }
+        const bk = smooth(w * 1.4 - 0.2);   // the boundary, once there is one
+        if (isFinite(B) && bk > 0) line(ctx, [X(0, -B), X(B, 0), X(0, B), X(-B, 0), X(0, -B)], COL.ink, 0.16, 0.45 * bk);
+        // beyond the horizon: events with u = t - x > 1/a send light that never reaches the ship
+        const hz = num(P.horizon, 1);
+        if (hz > 0) {
+          const fu = f(1 / a), fI = isFinite(B) ? B : 1e3, Q = (p, q) => X((q - p) / 2, (q + p) / 2);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = rgba(COL.now, 0.07 * hz);
+          ctx.beginPath(); ctx.moveTo(...Q(fu, -fI)); ctx.lineTo(...Q(fu, fI)); ctx.lineTo(...Q(fI, fI)); ctx.lineTo(...Q(fI, -fI)); ctx.closePath(); ctx.fill(); ctx.restore();
+          glow(ctx, toPath(path(q => [1 / a, q])), COL.now, 0.2, hz);
+        }
+        // light through the launch event
+        const lk = num(P.light, 1);
+        glow(ctx, toPath(path(q => [0, q])), COL.light, 0.18, 0.9 * lk);
+        glow(ctx, toPath(path(q => [q, 0])), COL.light, 0.18, 0.9 * lk);
+        // home flashes every three months: the first three catch the ship; every later one runs on to scri+
+        const fk = num(P.flashes, 1);
+        if (fk > 0) for (let te = 0.25; te <= 2.51; te += 0.25) {
+          const late = a * te >= 1, tc = late ? Infinity : te * (2 - a * te) / (2 * (1 - a * te));   // where a flash catches the ship
+          line(ctx, path(q => [te, q], 120, te), late ? COL.now : COL.light, 0.1, (late ? 0.4 : 0.55) * fk);
+          if (!late) { const end = path(q => [te, Math.min(q, 2 * tc - te)], 120, te); line(ctx, end, COL.light, 0.12, 0.7 * fk); }
+        }
+        // inertial travellers: every one of them came from i- and ends at i+
+        const fan = num(P.fan, 0);
+        // (a fan through the launch event, symmetric, so the eye sees them all leave i- and gather at i+)
+        if (fan > 0) for (const v of [-0.9, -0.6, -0.3, 0.3, 0.6, 0.9])
+          glow(ctx, toPath(path(q => [q * (1 - v), q * (1 + v)])), COL.inv, 0.1, 0.6 * fan);
+        // home, for ever; the ship from launch, holding 1 g for ever: it ends on scri+, at u = 1/a
+        glow(ctx, toPath(path(q => [q, q])), COL.home, 0.28, 1);
+        glow(ctx, toPath(path(q => (q === Infinity ? [1 / a, Infinity] : [shipU(q), 2 * q - shipU(q)]), 360, 0)), COL.matter, 0.28, 1);
+      };
+      const cv = env.live && ctx.canvas;
+      if (cv && cv.width > 2 && typeof document !== 'undefined') {
+        const lay = env.st.still || (env.st.still = {cv: document.createElement('canvas'), key: null});
+        const key = cv.width + 'x' + cv.height + JSON.stringify(P);
+        if (lay.key !== key) {
+          lay.key = key; lay.cv.width = cv.width; lay.cv.height = cv.height;
+          const c2 = lay.cv.getContext('2d');
+          c2.setTransform(env.s, 0, 0, -env.s, 0, cv.height);
+          background(c2, env);   // the picture includes the background, so copying it over changes nothing
+          c2.save(); clipRect(c2, x0, y0, x1, y1); still(c2); c2.restore();
+        }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(lay.cv, 0, 0); ctx.restore();
+      } else still(ctx);
       if (env.live) {   // the ship flies on for ever, reaching the edge of the diagram every few seconds
         const ph = (tl * 0.1) % 1, t = L * Math.tan(ph * Math.PI / 2 * 0.995), e = Wn(shipU(t), 2 * t - shipU(t));
         if (e) spark(ctx, ...e, 0.7, COL.matter, 1 - smooth((ph - 0.85) / 0.15));
