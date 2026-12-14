@@ -34,6 +34,10 @@
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   const num = (v, d) => (v == null || v === '' || isNaN(+v) ? d : +v);
+  // a drawing context that draws nothing, for working out a scene's points without painting it
+  const NOCTX = (() => { const f = function () {}; const p = new Proxy(f, {
+    get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : typeof k === 'symbol' ? undefined : p), apply: () => p, set: () => true});
+    return p; })();
 
   // ------------------------------------------------------------------ the scene runner
   // draw(ctx, P, time, env): ctx is in mm, y up. env: {W, H (mm), s (px per mm), live, dt, tl (s since mount,
@@ -55,7 +59,7 @@
         let P = Object.assign({}, params), raf = 0, dead = false, last = 0;
         const born = performance.now(), st = {};
         let modeBorn = born, old = null, oldCv = null;   // old: {P, t0} of the mode fading out
-        let shown = {};   // the points the last frame reported
+        let shown = {}, shownKey = '', dry = {}, dryKey = null;   // the points the last frame reported, and for which values
         const user = {yaw: 0, pitch: 0, vy: 0, vp: 0, held: false, q: null, q0: null};
         function frame(now) {
           if (dead) return;
@@ -79,7 +83,7 @@
           const pins = {};   // points for LaTeX labels (\Label): env.pin(name, x, y, opacity), in mm, y up
           const env = {W: box.width, H: box.height, s, live, dt, tl, st, user, pin: (n, x, y, a) => { pins[n] = [x, y, a == null ? 1 : a]; }};
           paint(ctx, W, H, s, P, time, env);
-          shown = pins;
+          shown = pins; shownKey = JSON.stringify(P);
           if (old) {   // the mode before, fading out over this one
             const u = (now - old.t0) / 1000 / MODE_FADE;
             if (u >= 1 || !live) old = null;
@@ -113,7 +117,18 @@
             if (!live) frame(0);
           },
           destroy() { dead = true; cancelAnimationFrame(raf); cv.remove(); },
-          anchors() { return shown; },
+          // the points for the values set now: the last frame's when it drew them, or else worked out without painting,
+          // so a label is where it belongs even while frames come slowly
+          anchors() {
+            const k = JSON.stringify(P);
+            if (k === shownKey) return shown;
+            if (k !== dryKey) {
+              dryKey = k; const pins = {}; dry = pins;
+              try { draw(NOCTX, P, num(P.t, 0), {W: box.width, H: box.height, s: 1, live: false, dt: 0, tl: num(P.t, 0), st: {}, user,
+                pin: (n, x, y, a) => { pins[n] = [x, y, a == null ? 1 : a]; }}); } catch (e) {}
+            }
+            return dry;
+          },
         };
         if (opts.look && live) {
           let lastT = 0;
