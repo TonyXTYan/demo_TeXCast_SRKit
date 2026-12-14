@@ -187,7 +187,7 @@
   % the scene carries on from the horizon (same picture, then squeezed): arctan on light's own coordinates
   \Scene[at={2}{warp=1,duration=4},at={3}{fan=1,labels=1,duration=1.4}]{sc-spacetime}%
     {mode=penrose,ox=54,oy=42.6,u=6,L=5,x0=9,x1=100,y0=10,y1=75.2,warp=0,fan=0,labels=0,t=3}
-  \Control[in=column,align=south west,width=44,from=2,label={\color{tcMuted}\footnotesize Squeeze},label above,
+  \Control[in=figure,align=north west,width=36,from=2,label={\color{tcMuted}\footnotesize Squeeze},label above,
     min=0,max=1,by=0.01,digits=2,color=tcInvInk,text=Squeeze]{}{warp}
   \Glass{%
     The ship holds 1\,g for ever; \cH{home} flashes every three months, and the ride runs off the page.\par\medskip
@@ -201,12 +201,12 @@
 % ------------------------------------------------------------------ 12
 \begin{tcslide}[steps=3,layout=split,name=diamond,credit={SR Kit Navigator, ``The whole ride in a Penrose diagram''; \StarCredit}]{The whole ride in one diamond}
   \Component[in=figure,align=center,width=90,height=64,script/.expanded=\NavScripts,types={scale=switch},
-    params={preset=11,scale=lin,tau=0.5},at={2}{scale=penrose},at={3}{tau=1,duration=6}]{srkit-spacetime}
+    params={preset=11,across=axis,scale=lin,tau=0.5},at={2}{scale=penrose},at={3}{tau=1,duration=6}]{srkit-spacetime}
   \Glass{%
     To the \cM{Galactic centre} at 1\,g, halfway, in your light-cone chart: 26\,000 light-years make a thin sliver.\par\medskip
-    \Anim[from=2]{The same arctangent squeeze: home, the centre and every star, from the beginning of time to its end, fit one diamond around you.}\par\medskip
-    \Anim[from=3]{Fly on to arrival: \cM{19.8 years} on board, while \cH{26\,002 years} pass in the Galaxy. At the turn-round, $\gamma\approx13\,400$.}}
-  \Note{SR Kit's own spacetime chart, preset 11 of the Navigator (light-cone chart, Penrose scale, linear within 10 c^2/a of you). Flip and burn to 26,000 ly at 1 g: 19.757 years on board, 26,001.9 in the Galaxy, peak gamma 13,421.}
+    \Anim[from=2]{The same arctangent squeeze: home, the centre and every star, from the infinite past to the infinite future, fit one diamond around you.}\par\medskip
+    \Anim[from=3]{Fly on to arrival: \cM{19.8 years} on board, while \cH{26\,002 years} pass in the Galaxy. At the flip, $\gamma\approx13\,400$.}}
+  \Note{SR Kit's own spacetime chart, preset 11 of the Navigator (light-cone chart, Penrose scale, linear within 10 c^2/a of you), shown along the axis so both sides of you show. Flip and burn to 26,000 ly at 1 g: 19.757 years on board, 26,001.9 in the Galaxy, peak gamma 13,421.}
 \end{tcslide}
 
 % ------------------------------------------------------------------ 13

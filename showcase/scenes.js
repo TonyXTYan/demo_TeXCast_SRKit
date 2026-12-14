@@ -777,8 +777,8 @@
       const lb = num(P.labels, 1) * smooth((w - 0.75) / 0.25);
       if (lb > 0 && isFinite(B)) {
         const d = 2.4, R2 = B * U, m = R2 / 2 + 1.8;
-        halo(ctx, 'i⁺', ox, oy + R2 + d, 3.4, COL.ink, lb, 'center', '600');
-        halo(ctx, 'i⁻', ox, oy - R2 - d, 3.4, COL.ink, lb, 'center', '600');
+        halo(ctx, 'i⁺', ox + d, oy + R2 - 1.2, 3.4, COL.ink, lb, 'left', '600');   // beside the corners, which touch the frame
+        halo(ctx, 'i⁻', ox + d, oy - R2 + 1.2, 3.4, COL.ink, lb, 'left', '600');
         halo(ctx, 'i⁰', ox + R2 + d, oy, 3.4, COL.ink, lb, 'left', '600');
         halo(ctx, 'i⁰', ox - R2 - d, oy, 3.4, COL.ink, lb, 'right', '600');
         for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]])
