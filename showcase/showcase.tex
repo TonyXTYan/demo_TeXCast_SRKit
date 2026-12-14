@@ -210,9 +210,9 @@
 % The route: 1 g the whole way. Out to the Galactic centre, through it at the slowest point of the quickest turn,
 % then round to Andromeda; see ROUTE in scenes.js and showcase/numbers.js. The sky goes on from the fly slide
 % (0.999 c is rapidity 3.8002, ship time 3.8002 / g = 3.6813 years) and keeps pace with the map.
-\begin{tcslide}[steps=4,layout=split,name=centre,credit={1\,g throughout; stars as seen from the Sun, with exact aberration, Doppler shift and beaming; \StarCredit}]{Through the centre of the Galaxy}
+\begin{tcslide}[steps=4,layout=split,name=centre,credit={1\,g throughout; stars as seen from the Sun; \StarCredit}]{Through the centre of the Galaxy}
   \Scene[id=route-sky-c,at={2}{tau=9.8787,duration=5},at={3}{tau=19.6145,duration=6},at={4}{tau=29.3504,duration=6}]{sc-sky}%
-    {route=1,tau=3.6813,fov=150,spin=0,gain=-1.2,labels=0,ring=0,marks=0,ax=0.8,ay=0.31,t=0}
+    {route=1,tau=3.6813,fov=150,spin=0,gain=-1.2,labels=0,ring=0,marks=0,ax=0.82,ay=0.17,t=0}
   \Component[in=figure,align=center,width=64,height=64,id=route-map-c,script/.expanded=\Scenes,
     params={tau=3.6813,wide=0,clocks=1,panel=1},at={2}{tau=9.8787,duration=5},at={3}{tau=19.6145,duration=6},at={4}{tau=29.3504,duration=6}]{sc-route}
   \Label[anchor=north,dy=-1.6]{route-map-c}{sun}{\scriptsize\cH{Sun}}%
@@ -231,13 +231,14 @@
 \end{tcslide}
 
 % ------------------------------------------------------------------ 11
-\begin{tcslide}[steps=3,layout=split,name=andromeda,credit={1\,g throughout; Andromeda 2.5 million ly, 2.51 million from the centre; \StarCredit}]{On to Andromeda}
+\begin{tcslide}[steps=3,layout=split,name=andromeda,credit={1\,g throughout; Andromeda 2.51 million ly from the centre; \StarCredit}]{On to Andromeda}
   \Scene[id=route-sky-a,at={2}{tau=33.7783,duration=5},at={3}{tau=48.0849,gain=-7,duration=6}]{sc-sky}%
-    {route=1,tau=29.3504,fov=150,spin=0,gain=-1.2,labels=0,ring=0,marks=0,ax=0.8,ay=0.31,t=0}
+    {route=1,tau=29.3504,fov=150,spin=0,gain=-1.2,labels=0,ring=0,marks=0,ax=0.82,ay=0.17,t=0}
   \Component[in=figure,align=center,width=64,height=64,id=route-map-a,script/.expanded=\Scenes,
     params={tau=29.3504,wide=0,clocks=1,panel=1},at={2}{tau=33.7783,wide=1,duration=5},at={3}{tau=48.0849,duration=6}]{sc-route}
+  \Label[anchor=north,dy=-1.6]{route-map-a}{sun}{\scriptsize\cH{Sun}}%
   \Label[anchor=north west,dx=1,dy=-1.4]{route-map-a}{gc}{\scriptsize Galactic centre}%
-  \Label[anchor=north,dy=-1.6]{route-map-a}{mw}{\scriptsize Milky Way}%
+  \Label[anchor=west,dx=1.8]{route-map-a}{mw}{\scriptsize Milky Way}%
   \Label[anchor=west,dx=1.8]{route-map-a}{m31}{\scriptsize Andromeda}%
   \Glass{%
     Now the long leg: \cM{2.51 million light-years} from the centre to Andromeda.\par\medskip
@@ -320,7 +321,7 @@
   \Label[anchor=south,dy=0.6]{ladder-a}{yaxis}{\footnotesize\color{tcMuted}years}%
   \Label[anchor=west,dx=1.6]{ladder-a}{light}{\footnotesize\cL{light, by home's clocks}}%
   \Label[anchor=north west,dx=1,dy=-1,from=2]{ladder-a}{ship}{\footnotesize\cM{you, at 1\,g}}%
-  \Label[anchor=east,dx=-1.4,from=3]{ladder-a}{tenx}{\footnotesize\cI{$\times10$: 4.46 years}}%
+  \Label[anchor=east,dx=-1.6,from=3]{ladder-a}{tenx}{\footnotesize\cI{$\times10$: 4.46 years}}%
   \Label[anchor=east,dx=-1.6,from=4]{ladder-a}{route}{\footnotesize\cN{via the centre: 48.1}}
   \Glass{%
     \cL{Light}, by home's clocks: 4.2, 26\,000 and 2.5 million years.\par\medskip

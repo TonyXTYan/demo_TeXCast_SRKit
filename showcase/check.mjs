@@ -19,6 +19,11 @@ fs.mkdirSync(out, {recursive: true});
 const fails = [], notes = [];
 const ok = (c, what) => { (c ? notes : fails).push((c ? 'ok   ' : 'FAIL ') + what); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// a screenshot for the record only: a slow machine may time out on it, which is noted and not a failure
+async function snap(page, name) {
+  try { await page.screenshot({path: path.join(out, name), timeout: 45000}); }
+  catch (e) { notes.push('info screenshot ' + name + ' skipped: ' + String(e.message).split('\n')[0]); }
+}
 
 const browser = await chromium.launch({executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars']});
 const errors = [];
@@ -261,7 +266,7 @@ if (pw) {
     const e = b.querySelector('.end'), f = b.querySelector('iframe');
     return (e && getComputedStyle(e).display !== 'none' ? 'end' : '') + (f && getComputedStyle(f).visibility === 'hidden' ? 'hid' : ''); }).join('|'));
   ok(await covered() === '|', 'nothing covers the live views (' + await covered() + ')');
-  await pw.screenshot({path: path.join(out, '30-presenter-penrose-1.png')});
+  await snap(pw, '30-presenter-penrose-1.png');
   ok(await fpos(F.cur) === 'penrose.1' && await fpos(F.nxt) === 'penrose.2', 'they show the current and next steps (' + await fpos(F.cur) + ', ' + await fpos(F.nxt) + ')');
   await desk.keyboard.press('ArrowRight');
   for (const t of [800, 2000, 4500]) { await wait(t === 800 ? 800 : t === 2000 ? 1200 : 2500); await pw.screenshot({path: path.join(out, '31-presenter-squeeze-' + t + 'ms.png')}); }
@@ -276,7 +281,7 @@ if (pw) {
     const u = await F.cur.evaluate(() => JSON.stringify(TeXCast.deck.user(TeXCast.deck.pos.slide)));
     const d = await desk.evaluate(() => JSON.stringify(TeXCast.deck.user(TeXCast.deck.pos.slide)));
     ok(u === d && u !== '{}', 'a slider in the slides window moves the presenter\'s view too (' + u + ')');
-    await pw.screenshot({path: path.join(out, '32-presenter-slider.png')});
+    await snap(pw, '32-presenter-slider.png');
   }
   // a slide built on a live component: the next view shows it running, not an empty box
   await desk.keyboard.press('ArrowRight'); await wait(400); await desk.keyboard.press('ArrowRight'); await wait(6000);
@@ -284,11 +289,11 @@ if (pw) {
   const nxtLive = F.nxt ? await F.nxt.evaluate(() => { const c = document.querySelector('.slide.on .component'); return !!(c && c.childElementCount); }).catch(() => false) : false;
   ok(await covered() === '|', 'nothing covers the live views on the chart slide (' + await covered() + ')');
   ok(await fpos(F.nxt) === 'diamond.2' && nxtLive, 'the next view runs the live chart (' + await fpos(F.nxt) + ', ' + nxtLive + ')');
-  await pw.screenshot({path: path.join(out, '33-presenter-diamond.png')});
+  await snap(pw, '33-presenter-diamond.png');
   await desk.keyboard.press('ArrowRight'); await wait(4000);
-  await pw.screenshot({path: path.join(out, '34-presenter-diamond-2.png')});
+  await snap(pw, '34-presenter-diamond-2.png');
   await desk.goto(html + '#fly.3'); await wait(4000);
-  await pw.screenshot({path: path.join(out, '35-presenter-sky.png')});
+  await snap(pw, '35-presenter-sky.png');
   await pw.close();
 }
 

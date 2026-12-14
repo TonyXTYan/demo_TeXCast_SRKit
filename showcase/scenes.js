@@ -656,7 +656,7 @@
     for (const [n, d] of places) env.pin(n, X(d), by0, mk);
     env.pin('light', X(Math.min(ymax, 30)), Y(Math.min(ymax, 30)), lk);
     env.pin('ship', X(3e4), Y(tauShip(3e4)), sk >= 1 ? 1 : 0);
-    env.pin('tenx', X(1e6), (Y(tauShip(1e5)) + Y(tauShip(1e6))) / 2, tk);
+    env.pin('tenx', X(1e5), (Y(tauShip(1e5)) + Y(tauShip(1e6))) / 2 + 2, tk);
     env.pin('route', X(2.5e6), Y(ROUTE.T.arrive), rk);
   });
 
