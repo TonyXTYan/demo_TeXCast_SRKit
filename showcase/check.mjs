@@ -199,7 +199,14 @@ if (await sq.count() === 1) {
 // labels set by LaTeX on the diamond's corners (\Label): layer images that follow the scene's points
 const shownLabels = page => page.evaluate(() => [...document.querySelectorAll('.slide.on img.layer[data-layer^="tc-label"]')]
   .filter(i => getComputedStyle(i).display !== 'none' && +getComputedStyle(i).opacity > 0.5).length);
-await open(desk, 'penrose.3'); await wait(1500);
+await open(desk, 'penrose.1'); await desk.evaluate(() => TeXCast.deck.resetControls());
+await desk.keyboard.press('ArrowRight'); await wait(4500); await desk.keyboard.press('ArrowRight'); await wait(2500);
+const why = await desk.evaluate(() => { const el = document.querySelector('.slide.on'), st = el._tc || {};
+  const x = st.live && st.live['penrose-scene'];
+  return JSON.stringify({live: Object.keys(st.live || {}), anchors: x && x.inst && x.inst.anchors ? x.inst.anchors() : null,
+    labels: (st.list || []).filter(t => t.kind === 'label').length, imgs: el.querySelectorAll('img.layer[data-layer^="tc-label"]').length,
+    op: [...el.querySelectorAll('img.layer[data-layer^="tc-label"]')].map(i => i.style.opacity + '/' + getComputedStyle(i).display).slice(0, 3)}); });
+notes.push('info ' + why);
 ok(await shownLabels(desk) >= 6, 'the Penrose diamond shows its corner and edge names (' + await shownLabels(desk) + ')');
 await desk.screenshot({path: path.join(out, '25-penrose-latex-labels.png')});
 await open(desk, 'diamond.2'); await wait(3500);
