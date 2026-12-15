@@ -553,10 +553,11 @@
     const panel = num(P.panel, 1);
     if (panel > 0) { ctx.fillStyle = rgba(COL.bg, 0.82 * panel); ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(0, 0, W, H, 1.4); else ctx.rect(0, 0, W, H); ctx.fill(); }
-    ctx.save(); clipRect(ctx, 0, 0, W, H);
+    const RB = 15.5;   // the bottom of the panel holds the readouts, four lines; the map sits above them
+    ctx.save(); clipRect(ctx, 0, RB, W, H);
     const S0 = 62000, S1 = 2.9e6, S = S0 * Math.pow(S1 / S0, wide), C0 = [17000, 4000], C1 = [-590000, 1.1e6];
     const q = (S - S0) / (S1 - S0), C = [C0[0] + (C1[0] - C0[0]) * q, C0[1] + (C1[1] - C0[1]) * q];
-    const k = Math.min(W, H) / S, cx = W / 2, cy = H * 0.46;
+    const k = Math.min(W, H - RB) / S, cx = W / 2, cy = RB + (H - RB) * 0.48;
     const X = p => [cx + (p[0] - C[0]) * k, cy + (p[1] - C[1]) * k];
     const box = [-5, -5, W + 5, H + 5];
     // the Milky Way: its disk (radius 50,000 ly) seen square-on to the route's plane, which is tilted 24.8 degrees to it
@@ -581,7 +582,7 @@
     glow(ctx, c => trace(c, clipPts(done, box)), COL.matter, 0.28, 0.85);
     // places
     const sun = X([0, 0]), gc = X(ROUTE.GC), m31 = X(ROUTE.M), sh = X([rs.x, rs.y]);
-    const vis = p => p[0] > 1 && p[0] < W - 1 && p[1] > 1 && p[1] < H - 1;
+    const vis = p => p[0] > 1 && p[0] < W - 1 && p[1] > RB + 1 && p[1] < H - 1;
     spark(ctx, sun[0], sun[1], 0.35, COL.home, 1 - 0.6 * wide);
     spark(ctx, sh[0], sh[1], 0.5, COL.matter, 1);
     const sep = Math.hypot(sun[0] - gc[0], sun[1] - gc[1]), split = smooth((sep - 3) / 6);
@@ -598,11 +599,13 @@
     // the clocks
     const ck = num(P.clocks, 1);
     if (ck > 0) {
-      const x = 3, y = 11.2, sz = 2.5;
+      const x = 3, y = 12.6, sz = 2.4, dy = 3.3;
+      line(ctx, [[2, RB - 0.4], [W - 2, RB - 0.4]], COL.dim, 0.1, 0.35 * ck);
       text(ctx, 'On board  ' + rs.tau.toFixed(1) + ' years', x, y, sz, COL.matter, ck);
-      text(ctx, 'In the Galaxy  ' + thou(rs.t) + ' years', x, y - 3.6, sz, COL.home, ck);
+      text(ctx, 'In the Galaxy  ' + thou(rs.t) + ' years', x, y - dy, sz, COL.home, ck);
       const sp = rs.eta < 1e-9 ? 'at rest' : rs.eta < 3.8 ? 'speed ' + Math.tanh(rs.eta).toFixed(3) + ' c' : 'slower than light by ' + shortOfC(rs.eta);
-      text(ctx, sp + (rs.eta > 0.05 ? '   γ ' + (Math.cosh(rs.eta) < 100 ? Math.cosh(rs.eta).toFixed(2) : thou(Math.cosh(rs.eta))) : ''), x, y - 7.2, sz, COL.ink, 0.85 * ck);
+      text(ctx, sp, x, y - 2 * dy, sz, COL.ink, 0.85 * ck);
+      if (rs.eta > 0.05) text(ctx, 'γ ' + (Math.cosh(rs.eta) < 100 ? Math.cosh(rs.eta).toFixed(2) : thou(Math.cosh(rs.eta))), x, y - 3 * dy, sz, COL.ink, 0.85 * ck);
     }
   });
 

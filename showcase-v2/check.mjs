@@ -102,8 +102,11 @@ await open(desk, 'twins.1');
 await desk.keyboard.press('g'); await wait(700);
 ok(await desk.evaluate(() => document.getElementById('tc-grid').classList.contains('show')), 'G opens the overview');
 await desk.screenshot({path: path.join(out, '10-grid.png')});
-await desk.keyboard.press('ArrowRight'); await desk.keyboard.press('Enter'); await wait(700);
-ok(await desk.evaluate(() => !document.getElementById('tc-grid').classList.contains('show')), 'Enter closes the overview');
+await desk.keyboard.press('ArrowRight'); const tEnter = Date.now(); await desk.keyboard.press('Enter');
+// the overview zooms back into the slide (360 ms); on a slow headless machine with live scenes running that can run late
+const closed = await desk.waitForFunction(() => !document.getElementById('tc-grid').classList.contains('show'), null, {timeout: 4000}).then(() => true, () => false);
+ok(closed, 'Enter closes the overview (' + (Date.now() - tEnter) + ' ms)');
+ok(await pos(desk) !== 'twins.1', 'the overview went to the picked slide (' + await pos(desk) + ')');
 await open(desk, 'rapidity.1');
 const stripOn = () => desk.evaluate(() => document.body.classList.contains('tc-strip'));
 if (!await stripOn()) await desk.keyboard.press('s');

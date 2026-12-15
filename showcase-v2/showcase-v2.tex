@@ -112,7 +112,7 @@
 \begin{tcslide}[steps=4,layout=full,name=road,credit={1\,g, flip and burn; distances along the road shrink by $\gamma$, across it they don't}]{How far is it, for you?}
   \Scene[id=road,at={2}{eta=1.4722,duration=2},at={3}{eta=2.6467,duration=2},at={4}{eta=14.7636,half=1,duration=5}]{sc-road}%
     {eta=0,half=0,e0=24,a0=136,y1=67,y2=52,t=0}
-  \Label[anchor=south,dy=2.2]{road}{sun1}{\footnotesize\cH{Sun}}%
+  \Label[anchor=north,dy=-2]{road}{sun1}{\footnotesize\cH{Sun}}%
   \Label[anchor=south,dy=0.4]{road}{m311}{\footnotesize Andromeda}%
   \Label[anchor=south west]{road}{r1}{\footnotesize\color{tcMuted}as the Galaxy measures it}%
   \Label[anchor=south west]{road}{r2}{\footnotesize\cM{as you measure it}}
@@ -176,7 +176,7 @@
   \Scene[id=route-sky,at={2}{tau=9.8787,duration=5},at={3}{tau=19.6145,duration=6},at={4}{tau=29.3504,duration=6},
     at={5}{tau=33.7783,duration=5},at={6}{tau=48.0849,gain=-7,duration=6}]{sc-sky}%
     {route=1,tau=3.6813,fov=150,spin=0,gain=-1.2,labels=0,ring=0,marks=0,ax=0.33,ay=0.55,t=0}
-  \Component[in=body,align=north east,width=46,height=46,id=route-map,script/.expanded=\Scenes,
+  \Component[in=body,align=north east,width=60,height=48,id=route-map,script/.expanded=\Scenes,
     params={tau=3.6813,wide=0,clocks=1,panel=1},at={2}{tau=9.8787,duration=5},at={3}{tau=19.6145,duration=6},
     at={4}{tau=29.3504,duration=6},at={5}{tau=33.7783,wide=1,duration=5},at={6}{tau=48.0849,duration=6}]{sc-route}
   \Label[anchor=north,dy=-1.6]{route-map}{sun}{\scriptsize\cH{Sun}}%
