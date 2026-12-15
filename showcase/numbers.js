@@ -11,7 +11,7 @@ sb.window = sb; sb.self = sb; sb.globalThis = sb;
 const comps = {};
 sb.TeXCast = {component: (n, c) => { comps[n] = c; }};
 vm.createContext(sb);
-vm.runInContext(fs.readFileSync(path.join(root, 'vendor/SRKit/navigator/srkit-views.js'), 'utf8'), sb);
+vm.runInContext(fs.readFileSync(path.join(root, 'vendor/Navigator/srkit-views.js'), 'utf8'), sb);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'scenes.js'), 'utf8'), sb);
 const K = sb.SRKit, g = K.units.G_PER_YEAR;
 let bad = 0;

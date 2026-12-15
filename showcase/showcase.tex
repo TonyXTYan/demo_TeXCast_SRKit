@@ -17,8 +17,8 @@
 \newcommand\cN[1]{\textcolor{tcNowInk}{#1}}     % now
 \newcommand\cI[1]{\textcolor{tcInvInk}{#1}}     % invariants
 % scripts: SR Kit (engine and star table) first, then the scenes
-\newcommand\Scenes{../vendor/SRKit/navigator/srkit-views.js,scenes.js}
-\newcommand\NavScripts{../vendor/SRKit/navigator/srkit-views.js,../web/srkit-texcast.js}
+\newcommand\Scenes{../vendor/Navigator/srkit-views.js,scenes.js}
+\newcommand\NavScripts{../vendor/Navigator/srkit-views.js,../web/srkit-texcast.js}
 % a live scene behind the whole slide: \Scene[<more keys>]{<component>}{<params>}
 \NewDocumentCommand\Scene{O{}mm}{%
   \Component[in=page,align=south west,width=160,height=90,behind,script/.expanded=\Scenes,
