@@ -38,8 +38,9 @@ scenes against SR Kit). See [`showcase/README.md`](showcase/README.md).
 | 8 | [Spacetime charts and histories](lessons/08-charts/lesson.tex) | the Navigator's 2+1D light cones, frozen-home histories, "which now?" and the Penrose diagram |
 
 Lessons 5 to 8 show panels of SR Kit's Relativistic Navigator (the sky, the maps, the
-spacetime charts and the histories), drawn by SR Kit itself: SR Kit ships them as components,
-[`srkit-views.js`](https://github.com/TonyXTYan/SRKit/blob/main/navigator/README.md#views), and
+spacetime charts and the histories), drawn by SR Kit itself: the Navigator ships them as components,
+[`srkit-views.js`](https://github.com/TonyXTYan/demo_SRKit_Navigator/blob/claude/dev/README.md#views) (the Navigator
+moved from SR Kit's `navigator/` to its own repository on 15 December 2026; the pinned `vendor/SRKit` still has it), and
 [`web/srkit-texcast.js`](web/srkit-texcast.js) registers each as a TeXCast component
 (`srkit-sky`, `srkit-map`, ...). `\NavView` in [`lessons/navigator.tex`](lessons/navigator.tex)
 places one, opened on one of the Navigator's "Things to try" presets; TeXCast tweens its ship
