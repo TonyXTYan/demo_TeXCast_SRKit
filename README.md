@@ -123,6 +123,15 @@ git -C vendor/TeXCast pull origin main
 ./build.sh && git add vendor && git commit -m "Update SR Kit and TeXCast"
 ```
 
+## Related repositories
+
+| Repository | Relation | Live |
+|---|---|---|
+| [`TonyXTYan/SRKit`](https://github.com/TonyXTYan/SRKit) | The engine and `srkit-edu`; the submodule `vendor/SRKit` | https://tonyxtyan.github.io/SRKit/ |
+| [`TonyXTYan/TeXCast`](https://github.com/TonyXTYan/TeXCast) | LaTeX to slides, handouts and the HTML player; the submodule `vendor/TeXCast` | none |
+| [`TonyXTYan/demo_SRKit_Navigator`](https://github.com/TonyXTYan/demo_SRKit_Navigator) | The Relativistic Navigator, which lessons 5 to 8 and the talk embed; it left SRKit for its own repository on 15 Dec 2026 | https://tonyxtyan.github.io/demo_SRKit_Navigator/ |
+| `TonyXTYan/demo_SRKit_first_person` (private) | A sibling demo on SRKit: slow light in first person | https://tonyxtyan.github.io/demo_SRKit_first_person/ |
+
 ## Licence
 
 - **Lesson and showcase text, slides, handouts and figures** (everything under `lessons/`, the

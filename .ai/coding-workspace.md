@@ -1,0 +1,1 @@
+../../ai-common/coding-workspace.md
