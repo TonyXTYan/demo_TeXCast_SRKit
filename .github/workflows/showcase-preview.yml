@@ -2,7 +2,7 @@ name: Showcase preview
 # Builds the showcase alone on a showcase/** branch and takes a screenshot of every step of its HTML
 # player with Chrome (on a showcase/v2* branch, the showcase's version 2 in showcase-v2/ instead), so the live scenes can be looked at before the branch is merged. The PDFs, the
 # screenshots and the logs also go to the branch preview/<branch> (one commit, replaced each time),
-# so they can be fetched with git; delete that branch once the showcase is merged.
+# and the HTML player, so they can be fetched with git; delete that branch once the showcase is merged.
 on:
   push:
     branches: ['showcase/**']
@@ -58,6 +58,8 @@ jobs:
           d=$(mktemp -d)
           b=$DECK/build
           cp $b/*.pdf $b/*.jsonl "$d"/ 2>/dev/null || true
+          # the HTML player too (one file, scripts and pictures inside), so a branch's talk can be opened before it is merged
+          cp $b/*.html "$d"/ 2>/dev/null || true
           cp $b/screens/*.png "$d"/ 2>/dev/null || true
           mkdir -p "$d/check" && cp $b/check/* "$d/check"/ 2>/dev/null || true
           for f in $b/aux/*/out.txt; do [ -f "$f" ] && cp "$f" "$d/$(basename "$(dirname "$f")").out.txt"; done

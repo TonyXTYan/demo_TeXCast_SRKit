@@ -538,7 +538,7 @@
   function shortOfC(eta) {
     const ms = 299792458 * 2 / (Math.exp(2 * eta) + 1);
     const f = (v, u) => (v >= 100 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' ' + u;
-    return ms >= 1e4 ? f(ms / 1000, 'km/s') : ms >= 1 ? f(ms, 'm/s') : ms >= 1e-3 ? f(ms * 1000, 'mm/s') : f(ms * 1e6, 'µm/s');
+    return ms >= 1e4 ? f(ms / 1000, 'km/s') : ms >= 1 ? f(ms, 'm/s') : ms >= 1e-5 ? f(ms * 1000, 'mm/s') : f(ms * 1e6, 'µm/s');
   }
   const thou = v => Math.round(v).toLocaleString('en-US');
 
@@ -734,7 +734,7 @@
     // the inset: the lower row's road ahead, magnified, once it is too short to see
     const ik = smooth((6 - (m2 - S)) / 3);
     if (ik > 0.002) {
-      const bx0 = 34, bx1 = 126, iy0 = 24.5, iy1 = 36.5, Z = 70 / Math.max(1e-9, m2 - S), xs = bx0 + 8;
+      const bx0 = 34, bx1 = 126, iy0 = 28, iy1 = 40, Z = 70 / Math.max(1e-9, m2 - S), xs = bx0 + 8;
       ctx.save();
       ctx.fillStyle = rgba(COL.bg, 0.85 * ik); ctx.strokeStyle = rgba(COL.dim, 0.5 * ik); ctx.lineWidth = 0.18;
       ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx0, iy0, bx1 - bx0, iy1 - iy0, 1.2); else ctx.rect(bx0, iy0, bx1 - bx0, iy1 - iy0);

@@ -25,7 +25,7 @@
   \Component[in=page,align=south west,width=160,height=90,behind,script/.expanded=\Scenes,
     types={mode=discrete},params={#3},#1]{#2}}
 % the caption along the bottom, like a subtitle: one or two sentences a step (\Only{k}{...} inside)
-\newcommand\Caption[1]{\Put[in=caption,align=south west,width=142,
+\newcommand\Caption[1]{\Put[in=caption,align=south west,width=138,
   node={fill=tcCanvas,fill opacity=.6,text opacity=1,rounded corners=1.2mm,inner sep=1.8mm}]{\tcCaptionFont #1}}
 % a caption's last step: shown from step n on, so it also stays in the handout (which keeps a slide's final state)
 \newcommand\Last[2]{\Anim[preset=only,from=#1]{#2}}
@@ -74,7 +74,7 @@
 % ------------------------------------------------------------------ 2
 \begin{tcslide}[steps=3,layout=full,name=yes,credit={Distances: Proxima Centauri 4.246 ly (SIMBAD); Galactic centre about 26\,000 ly; Andromeda about 2.5 million ly}]{Yes: in 29 years}
   \Scene[id=ladder-q,at={2}{lightup=1,duration=1.2},at={3}{goal=1,duration=1.2}]{sc-ladder}%
-    {marks=1,light=1,ship=0,tenx=0,route=0,goal=0,lightup=0,bx0=22,bx1=140,by0=31,by1=72,ymax=50,t=0}
+    {marks=1,light=1,ship=0,tenx=0,route=0,goal=0,lightup=0,bx0=22,bx1=140,by0=34,by1=72,ymax=50,t=0}
   \LadderNames{ladder-q}%
   \Label[anchor=west,dx=1.6]{ladder-q}{light}{\footnotesize\cL{light}}%
   \Label[anchor=east,dx=-0.6,from=2]{ladder-q}{lightup}{\footnotesize\cL{light: 2.5 million years}}%
@@ -92,7 +92,7 @@
 % ------------------------------------------------------------------ 3
 \Part{Time}
 \begin{tcslide}[steps=3,layout=full,name=clock,credit={Two clocks; the light's speed is slowed for the eye}]{How can a clock run slow?}
-  \Scene[id=clock,at={2}{moving=1,duration=1.2},at={3}{tri=1,duration=1}]{sc-clock}{beta=0.6,speed=30,moving=0,tri=0,dx=20,dy=14,t=2.6}
+  \Scene[id=clock,at={2}{moving=1,duration=1.2},at={3}{tri=1,duration=1}]{sc-clock}{beta=0.6,speed=30,moving=0,tri=0,dx=20,dy=16,t=2.6}
   \Control[in=body,align=north east,width=40,from=2,label={\color{tcMuted}\footnotesize Speed},label above,
     min=0,max=0.8,by=0.01,color=tcMatterInk,text=Speed of the moving clock]{clock}{beta}
   \Control[panel,min=10,max=60,by=1,digits=0,unit={mm/s},text=Light's speed on screen]{clock}{speed}
@@ -111,7 +111,7 @@
 \Part{Distance}
 \begin{tcslide}[steps=4,layout=full,name=road,credit={1\,g, flip and burn; distances along the road shrink by $\gamma$, across it they don't}]{How far is it, for you?}
   \Scene[id=road,at={2}{eta=1.4722,duration=2},at={3}{eta=2.6467,duration=2},at={4}{eta=14.7636,half=1,duration=5}]{sc-road}%
-    {eta=0,half=0,e0=24,a0=136,y1=66,y2=50,t=0}
+    {eta=0,half=0,e0=24,a0=136,y1=67,y2=52,t=0}
   \Label[anchor=south,dy=2.2]{road}{sun1}{\footnotesize\cH{Sun}}%
   \Label[anchor=south,dy=0.4]{road}{m311}{\footnotesize Andromeda}%
   \Label[anchor=south west]{road}{r1}{\footnotesize\color{tcMuted}as the Galaxy measures it}%
@@ -132,7 +132,7 @@
 \Part{Speed}
 \begin{tcslide}[steps=3,layout=full,name=rapidity,credit={Each boost adds $0.5\,c$ in the latest frame}]{How do you get that fast?}
   \Scene[at={2}{n=3,duration=2.4},at={3}{n=7,duration=3.5}]{sc-spacetime}%
-    {mode=compose,ox=30,oy=24,u=22,x0=9,x1=151,y0=23,y1=75.2,n=1,t=1}
+    {mode=compose,ox=30,oy=28,u=22,x0=9,x1=151,y0=26,y1=75.2,n=1,t=1}
   \Caption{%
     \Only{1}{Start at rest and add \cM{$0.5\,c$}. Drawn in spacetime, your worldline turns through an angle, on the violet curve.}%
     \Only{2}{Add $0.5\,c$ again in your new frame, and again: $0.8\,c$, $0.929\,c$. The speeds stall below $c$, but the angles simply add.}%
@@ -202,9 +202,9 @@
 % ------------------------------------------------------------------ 8
 \Part{Price}
 \begin{tcslide}[steps=5,layout=full,name=twins,credit={Proxima Centauri, 4.246 ly (SIMBAD); 1\,g, flip and burn; SR Kit trip.flipBurn}]{Who really aged?}
-  \Scene[id=twins,at={2}{prog=1,pulses=1,duration=9,ease=linear},at={3}{nows=1,nowTo=0.25,duration=3},
+  \Scene[id=twins,at={2}{prog=1,pulses=1,duration=9,ease=linear},at={3}{nows=1,nowTo=0.25,pulses=0,duration=3},
     at={4}{nowTo=0.75,duration=6},at={5}{nowTo=1,ticks=1,duration=2}]{sc-spacetime}%
-    {mode=twins,ox=30,oy=24,u=4.2,x0=9,x1=151,y0=23,y1=75.2,prog=0,pulses=0,ticks=0,clocks=1,cx=84,cy=50,dx=25,nows=0,nowTo=0,t=1}
+    {mode=twins,ox=30,oy=28,u=4,x0=9,x1=151,y0=26,y1=75.2,prog=0,pulses=0,ticks=0,clocks=1,cx=84,cy=52,dx=25,nows=0,nowTo=0,t=1}
   \Label[anchor=north,dy=-1]{twins}{home}{\footnotesize\cH{home}}%
   \Label[anchor=west,dx=1.4]{twins}{proxima}{\footnotesize\cM{Proxima}}%
   \Label[anchor=north]{twins}{clock0}{\footnotesize\cH{home}}%
@@ -228,7 +228,7 @@
 \Part{Edge}
 \begin{tcslide}[steps=2,layout=full,name=horizon,credit={1\,g; $c/g=0.969$ years}]{What if you never stop?}
   \Scene[at={2}{horizon=1,duration=1.4}]{sc-spacetime}%
-    {mode=rindler,ox=60,oy=24,u=10,x0=9,x1=151,y0=23,y1=75.2,prog=1,horizon=0,t=4}
+    {mode=rindler,ox=60,oy=28,u=10,x0=9,x1=151,y0=26,y1=75.2,prog=1,horizon=0,t=4}
   \Caption{%
     \Only{1}{Push away from \cH{home} at 1\,g for ever. Home sends a \cL{flash} every three months, and the first ones catch you.}%
     \Last{2}{Flashes sent after \cN{0.97 years} never reach you, though you never reach light speed: a \cN{horizon}, $c^2/g$ behind you.
@@ -241,7 +241,7 @@
 \begin{tcslide}[steps=3,layout=full,name=penrose,credit={Conformal compactification; 1\,g; units: years and light-years}]{What does for ever look like?}
   % the scene carries on from the horizon (same picture, then squeezed): arctan on light's own coordinates
   \Scene[id=penrose-scene,at={2}{warp=1,duration=4},at={3}{fan=1,labels=1,duration=1.4}]{sc-spacetime}%
-    {mode=penrose,ox=80,oy=49.5,u=5,L=5,x0=9,x1=151,y0=23,y1=75.2,warp=0,fan=0,labels=0,t=3}
+    {mode=penrose,ox=80,oy=51,u=4.7,L=5,x0=9,x1=151,y0=26,y1=75.2,warp=0,fan=0,labels=0,t=3}
   \PenroseNames{penrose-scene}{3}
   \Control[in=body,align=north east,width=36,from=2,label={\color{tcMuted}\footnotesize Squeeze},label above,
     min=0,max=1,by=0.01,digits=2,color=tcInvInk,text=Squeeze]{}{warp}
@@ -259,7 +259,7 @@
 \Part{Answer}
 \begin{tcslide}[steps=4,layout=full,name=answer,credit={1\,g, flip and burn: $\tau=\frac{2c}{g}\,\mathrm{arccosh}\bigl(1+\frac{g\,d}{2c^2}\bigr)$; SR Kit trip.flipBurn}]{So, how far could you go?}
   \Scene[id=ladder-a,at={2}{ship=1,goal=0,duration=4},at={3}{tenx=1,duration=1.2},at={4}{route=1,duration=1.2}]{sc-ladder}%
-    {marks=1,light=1,ship=0,tenx=0,route=0,goal=1,lightup=1,bx0=22,bx1=140,by0=31,by1=72,ymax=50,t=0}
+    {marks=1,light=1,ship=0,tenx=0,route=0,goal=1,lightup=1,bx0=22,bx1=140,by0=34,by1=72,ymax=50,t=0}
   \LadderNames{ladder-a}%
   \Label[anchor=west,dx=1.6]{ladder-a}{light}{\footnotesize\cL{light}}%
   \Label[anchor=east,dx=-0.6]{ladder-a}{lightup}{\footnotesize\cL{light: 2.5 million years}}%
