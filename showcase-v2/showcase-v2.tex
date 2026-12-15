@@ -1,0 +1,297 @@
+% The showcase, version 2: how far could you go in one lifetime? Special relativity in live scenes, told the way
+% a 3Blue1Brown or Veritasium video tells a story: one question, guessed wrong, then one picture at a time,
+% each answering the last one's question and ending on the next (see STORYBOARD.md).
+% Part of demo_TeXCast_SRKit. Text CC BY 4.0, code MIT (see LICENSE). Star data: SIMBAD (CDS, Strasbourg), ODbL.
+% Build from the repository root with ./build.sh showcase-v2  (or see README.md here).
+% Version 1 (../showcase/) is unchanged. The scenes are TeXCast components drawn by scenes.js (here) on top of
+% SR Kit; every number in the text comes from SR Kit (numbers.js checks them).
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short,style=video]{texcast}
+\tcDefineRole{Light}{FFB547}
+\tcDefineRole{Matter}{5AD2FF}
+\tcDefineRole{Home}{6EE68C}
+\tcDefineRole{Now}{FF5AC8}
+\tcDefineRole{Inv}{B48CFF}
+% colours that carry a meaning, in text and in maths
+\newcommand\cL[1]{\textcolor{tcLightInk}{#1}}   % light
+\newcommand\cM[1]{\textcolor{tcMatterInk}{#1}}  % you, and anything moving
+\newcommand\cH[1]{\textcolor{tcHomeInk}{#1}}    % home
+\newcommand\cN[1]{\textcolor{tcNowInk}{#1}}     % now
+\newcommand\cI[1]{\textcolor{tcInvInk}{#1}}     % invariants
+% scripts: SR Kit (engine and star table) first, then the scenes
+\newcommand\Scenes{../vendor/SRKit/navigator/srkit-views.js,scenes.js}
+% a live scene behind the whole slide: \Scene[<more keys>]{<component>}{<params>}
+\NewDocumentCommand\Scene{O{}mm}{%
+  \Component[in=page,align=south west,width=160,height=90,behind,script/.expanded=\Scenes,
+    types={mode=discrete},params={#3},#1]{#2}}
+% the caption along the bottom, like a subtitle: one or two sentences a step (\Only{k}{...} inside)
+\newcommand\Caption[1]{\Put[in=caption,align=south west,width=142,
+  node={fill=tcCanvas,fill opacity=.6,text opacity=1,rounded corners=1.2mm,inner sep=1.8mm}]{\tcCaptionFont #1}}
+% a caption's last step: shown from step n on, so it also stays in the handout (which keeps a slide's final state)
+\newcommand\Last[2]{\Anim[preset=only,from=#1]{#2}}
+% the question a slide ends on, which the next slide's title answers
+\newcommand\Next[1]{\\{\color{tcAccent}#1}}
+% the names of a Penrose diagram's corners and edges, set by LaTeX on the points the scene reports:
+% \PenroseNames{<component id>}{<steps, as from=>}
+\newcommand\PenroseNames[2]{%
+  \Label[anchor=west,dx=1.6,from=#2]{#1}{iplus}{\small$i^+$}%
+  \Label[anchor=west,dx=1.6,from=#2]{#1}{iminus}{\small$i^-$}%
+  \Label[anchor=west,dx=1.6,from=#2]{#1}{izero}{\small$i^0$}%
+  \Label[anchor=east,dx=-1.6,from=#2]{#1}{izeroleft}{\small$i^0$}%
+  \Label[anchor=south west,dx=1.2,dy=1.2,from=#2]{#1}{scriplus}{\small$\mathcal{I}^+$}%
+  \Label[anchor=south east,dx=-1.2,dy=1.2,from=#2]{#1}{scripleft}{\small$\mathcal{I}^+$}%
+  \Label[anchor=north west,dx=1.2,dy=-1.2,from=#2]{#1}{scriminus}{\small$\mathcal{I}^-$}%
+  \Label[anchor=north east,dx=-1.2,dy=-1.2,from=#2]{#1}{scrimleft}{\small$\mathcal{I}^-$}}
+% the ladder's names (distance across on a log scale, years up)
+\newcommand\LadderNames[1]{%
+  \Label[anchor=south,dy=1.4]{#1}{proxima}{\footnotesize Proxima}%
+  \Label[anchor=south,dy=1.4]{#1}{gc}{\footnotesize Galactic centre}%
+  \Label[anchor=south east,dx=-0.8,dy=1.4]{#1}{m31}{\footnotesize Andromeda}%
+  \Label[anchor=north]{#1}{xaxis}{\footnotesize\color{tcMuted}distance, light-years}%
+  \Label[anchor=south,dy=0.6]{#1}{yaxis}{\footnotesize\color{tcMuted}years}}
+\newcommand\StarCredit{Stars: SIMBAD, ODbL; names: IAU WGSN}
+\tcDeckParts{Question,Time,Distance,Speed,Trip,Price,Edge,Answer}
+\begin{document}
+
+% ------------------------------------------------------------------ 1
+\Part{Question}
+\begin{tcslide}[steps=2,layout=plain,name=open]{Could you reach Andromeda in your lifetime?}
+  % facing Andromeda (M31, galactic l = 121.17, b = -21.57), drawn off-centre, upper right
+  \Scene[id=open-sky,types={quiet=discrete}]{sc-sky}{beta=0,lon=121.17,lat=-21.57,fov=100,ax=0.68,ay=0.62,spin=0,labels=1,marks=1,quiet=0 0 100 50,t=0}
+  \Label[anchor=east,dx=-4.4]{open-sky}{m31}{\small\color{tcMuted}Andromeda}
+  \Put[in=body,align=west,width=100,id=title]{%
+    {\color{tcMuted}\fontsize{8}{10}\selectfont\addfontfeatures{LetterSpace=12}SPECIAL RELATIVITY, LIVE}\par\smallskip
+    {\fontsize{25}{28}\selectfont Could you reach Andromeda in your lifetime?}}
+  \Caption{%
+    \Only{1}{That smudge is \cM{Andromeda}: a whole galaxy, \cM{2.5 million light-years} away,
+      the farthest thing you can see with your own eyes.}%
+    \Last{2}{(a) No: nothing outruns light.\quad (b) Only by going faster than light.\quad
+      (c) Yes, within the laws of physics.\Next{Pick one before we go on.}}}
+  \Note{Open on the sky and let it sit. These are real stars, the sky as it looks towards Andromeda. The faint smudge in the ring is a whole galaxy, 2.5 million light-years away, the farthest thing most people can see with the naked eye. Its light left it 2.5 million years ago.}
+  \Note[from=2]{The question for the whole talk: could you get there in one human lifetime? Three answers: no, because nothing outruns light; only by going faster than light, which physics forbids; or yes, within the laws of physics. Ask for a show of hands, and make people commit. Most will say no.}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 2
+\begin{tcslide}[steps=3,layout=full,name=yes,credit={Distances: Proxima Centauri 4.246 ly (SIMBAD); Galactic centre about 26\,000 ly; Andromeda about 2.5 million ly}]{Yes: in 29 years}
+  \Scene[id=ladder-q,at={2}{lightup=1,duration=1.2},at={3}{goal=1,duration=1.2}]{sc-ladder}%
+    {marks=1,light=1,ship=0,tenx=0,route=0,goal=0,lightup=0,bx0=22,bx1=140,by0=31,by1=72,ymax=50,t=0}
+  \LadderNames{ladder-q}%
+  \Label[anchor=west,dx=1.6]{ladder-q}{light}{\footnotesize\cL{light}}%
+  \Label[anchor=east,dx=-0.6,from=2]{ladder-q}{lightup}{\footnotesize\cL{light: 2.5 million years}}%
+  \Label[anchor=east,dx=-1.8,dy=1.2,from=3]{ladder-q}{goal}{\footnotesize\cM{you: 28.6 years}}
+  \Caption{%
+    \Only{1}{For light, the years a trip takes are just its distance in light-years. In a lifetime, light gets a few dozen light-years.}%
+    \Only{2}{To Andromeda, \cL{light} needs \cL{2.5 million years}, and nothing outruns light.}%
+    \Last{3}{Yet at a steady 1\,g, the pull you feel on Earth, you can be there in \cM{28.6 years} by your own clock.
+      The answer is (c).\Next{How can your clock read 29 years, when light needs 2.5 million?}}}
+  \Note{One picture to keep: distance across, on a log scale, years up. Three destinations: Proxima Centauri at 4.2 light-years, the centre of our Galaxy at about 26,000, Andromeda at 2.5 million. The amber line is light, whose travel time in years is just the distance in light-years. In a lifetime light covers a few dozen light-years.}
+  \Note[from=2]{To Andromeda light needs 2.5 million years, far off the top of this plot. Nothing outruns light. So the answer must be no.}
+  \Note[from=3]{And yet: a ship that pushes at a steady 1 g, the same pull you feel standing on Earth, turning round halfway to brake, arrives in 28.6 years by its own clock. No faster-than-light tricks. The answer is (c). Leave the clash on screen: light needs 2.5 million years, you need 28.6. The rest of the talk is how both can be true.}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 3
+\Part{Time}
+\begin{tcslide}[steps=3,layout=full,name=clock,credit={Two clocks; the light's speed is slowed for the eye}]{How can a clock run slow?}
+  \Scene[id=clock,at={2}{moving=1,duration=1.2},at={3}{tri=1,duration=1}]{sc-clock}{beta=0.6,speed=30,moving=0,tri=0,dx=20,dy=14,t=2.6}
+  \Control[in=body,align=north east,width=40,from=2,label={\color{tcMuted}\footnotesize Speed},label above,
+    min=0,max=0.8,by=0.01,color=tcMatterInk,text=Speed of the moving clock]{clock}{beta}
+  \Control[panel,min=10,max=60,by=1,digits=0,unit={mm/s},text=Light's speed on screen]{clock}{speed}
+  \Caption{%
+    \Only{1}{A clock made of light: one tick each time the light goes up and back between two mirrors.}%
+    \Only{2}{The same clock passing at \cM{$0.6\,c$}: its light runs a longer, slanted path at the same speed,
+      so it ticks \cM{4} times to our \cH{5}.}%
+    \Last{3}{Pythagoras on that triangle gives $\Delta t=\gamma\,\Delta\tau$, with $\gamma=1/\sqrt{1-v^2/c^2}$.
+      Every clock on board slows alike: your heart, your cells, you.\Next{But to you, your clock is normal. So how does the trip fit?}}}
+  \Note{The simplest clock there is: light bouncing between two mirrors. One tick is two L over c, and nothing about it depends on what the clock is made of.}
+  \Note[from=2]{Now the same clock flies past at 0.6 c. From where we stand its light runs along a slant, so each tick takes longer while light still moves at c. It ticks 4 times to our 5: gamma is exactly 1.25. Drag the speed slider to show how the gap grows, and how slowly it starts.}
+  \Note[from=3]{The triangle is Pythagoras: half of c times delta t, squared, equals L squared plus half of v times delta t, squared. Solve it and out comes gamma. And every clock aboard must slow the same way, heartbeats included, or the crew could tell they were moving. So the traveller ages less. But on board nothing feels slow: your own clock is normal to you. So how do you cover 2.5 million light-years in 29 of your years?}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 4
+\Part{Distance}
+\begin{tcslide}[steps=4,layout=full,name=road,credit={1\,g, flip and burn; distances along the road shrink by $\gamma$, across it they don't}]{How far is it, for you?}
+  \Scene[id=road,at={2}{eta=1.4722,duration=2},at={3}{eta=2.6467,duration=2},at={4}{eta=14.7636,half=1,duration=5}]{sc-road}%
+    {eta=0,half=0,e0=24,a0=136,y1=66,y2=50,t=0}
+  \Label[anchor=south,dy=2.2]{road}{sun1}{\footnotesize\cH{Sun}}%
+  \Label[anchor=south,dy=0.4]{road}{m311}{\footnotesize Andromeda}%
+  \Label[anchor=south west]{road}{r1}{\footnotesize\color{tcMuted}as the Galaxy measures it}%
+  \Label[anchor=south west]{road}{r2}{\footnotesize\cM{as you measure it}}
+  \Caption{%
+    \Only{1}{The road to Andromeda, as the Galaxy measures it: \cM{2.5 million light-years}.}%
+    \Only{2}{At \cM{$0.9\,c$}, $\gamma=2.29$, you measure every length along the road shorter by $\gamma$: 1.09 million light-years.}%
+    \Only{3}{At \cM{$0.99\,c$}, $\gamma=7.09$: 353\,000 light-years. Across the road, nothing changes.}%
+    \Last{4}{Halfway, at $\gamma\approx1.3$ million, the 1.25 million light-years still ahead are \cM{0.97 light-years} to you.
+      \Next{But $\gamma$ of a million is 0.09\,mm/s short of light. Can a rocket get that close?}}}
+  \Note{Here is the trip from the traveller's side. The top row is the road as the Galaxy measures it: the Milky Way on the left, Andromeda on the right, 2.5 million light-years apart.}
+  \Note[from=2]{At 0.9 c, gamma is 2.29. Every length along your direction of motion is shorter by gamma, the road and the galaxies too: 1.09 million light-years. Nothing is squashed across the road. This is the same effect as the slow clock, seen from the other side: the Galaxy says your clock is slow, you say the road is short.}
+  \Note[from=3]{At 0.99 c, gamma 7.09: 353,000 light-years.}
+  \Note[from=4]{Now the real trip: at 1 g you flip halfway to brake. At the flip your gamma is about 1.29 million, and the 1.25 million light-years left are 0.97 light-years long to you; the inset magnifies them. That 0.97 is c squared over g, and it is the same halfway to anywhere far away at 1 g. Keep the number: it comes back twice. But gamma of a million means going 0.09 millimetres per second slower than light. Can a rocket get that close?}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 5
+\Part{Speed}
+\begin{tcslide}[steps=3,layout=full,name=rapidity,credit={Each boost adds $0.5\,c$ in the latest frame}]{How do you get that fast?}
+  \Scene[at={2}{n=3,duration=2.4},at={3}{n=7,duration=3.5}]{sc-spacetime}%
+    {mode=compose,ox=30,oy=24,u=22,x0=9,x1=151,y0=23,y1=75.2,n=1,t=1}
+  \Caption{%
+    \Only{1}{Start at rest and add \cM{$0.5\,c$}. Drawn in spacetime, your worldline turns through an angle, on the violet curve.}%
+    \Only{2}{Add $0.5\,c$ again in your new frame, and again: $0.8\,c$, $0.929\,c$. The speeds stall below $c$, but the angles simply add.}%
+    \Last{3}{That angle is your \cM{rapidity}, $v=c\tanh\phi$; light is infinitely far. At 1\,g you add \cM{1.03} a year, for ever: $\gamma$ doubles every 8 months.
+      \Next{So what would you see out of the window?}}}
+  \Note{How do you get within 0.09 millimetres per second of light? Not by adding speed. Start at rest and add 0.5 c. On a spacetime diagram your worldline tilts; the violet curve is where one year of your own time ends up, and the tilt is measured along it.}
+  \Note[from=2]{Now add 0.5 c again, each time in your latest frame, as a rocket does. Speeds don't add: they go 0.5, 0.8, 0.929. But the angles do add: each boost sweeps the same area under the curve.}
+  \Note[from=3]{Seven boosts of 0.5 c give 0.99909 c. That angle is the rapidity: v equals c times tanh phi, and light is at infinite rapidity, so you can always boost again and never arrive. At a steady 1 g your rapidity grows by g over c, 1.03 per year of your own time, without limit. Gamma grows like e to the rapidity, so it doubles every 0.67 years, about 8 months. Twenty-nine years of that reaches gamma of a million. What would the trip look like?}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 6
+\begin{tcslide}[steps=5,layout=full,name=fly,transition=zoom,credit={\StarCredit; optics: SR Kit}]{What would you see?}
+  % beta is a speed: TeXCast moves it evenly in rapidity, eta = atanh(beta), so the speed-up is even
+  % in the ship's own terms (0.5 c, 0.9 c, 0.99 c, 0.999 c are rapidities 0.5493, 1.4722, 2.6467, 3.8002)
+  \Scene[types={beta=speed},at={2}{beta=0.5,ring=1,duration=3},at={3}{beta=0.9,fov=100,duration=3},
+    at={4}{beta=0.99,fov=56,duration=3},at={5}{beta=0.999,fov=22,duration=3}]{sc-sky}%
+    {beta=0,lon=0,lat=0,fov=120,spin=0,ring=0,labels=0.8,gain=0,ax=0.5,ay=0.56,t=0}
+  \Control[in=body,align=north east,width=40,label={\color{tcMuted}\footnotesize Speed},label above,backdrop=tcPanel,
+    min=0,max=0.999,digits=3,unit=c,color=tcMatterInk,text=Speed]{}{beta}
+  \Control[panel,min=20,max=180,by=1,digits=0,unit=degrees,text=Field of view]{}{fov}
+  \Caption{%
+    \Only{1}{At rest, facing the centre of the Galaxy, in Sagittarius. Every star is computed one by one.}%
+    \Only{2}{\cM{$0.5\,c$}: the stars that were beside you are now seen \cI{$60^\circ$} ahead (the ring).}%
+    \Only{3}{\cM{$0.9\,c$}: half the sky crowds within \cI{$25.8^\circ$} of dead ahead, its light up to \cL{4.36} times bluer.}%
+    \Only{4}{\cM{$0.99\,c$}: the ring is at \cI{$8.1^\circ$}. Behind you, starlight reddens into the infrared and fades.}%
+    \Last{5}{\cM{$0.999\,c$}: the whole front half of the sky within \cI{$2.6^\circ$}, \cL{44.7} times bluer: ultraviolet, dimming again.
+      \Next{Let's go.}}}
+  \Note{Back to the sky, facing the centre of the Galaxy in Sagittarius, at rest. Everything you see is computed star by star from real data: aberration, Doppler shift and brightness.}
+  \Note[from=2]{0.5 c, gamma 1.15. The ring marks the stars that were beside us: they now appear 60 degrees ahead. Drag the sky round to look behind and see it thin out.}
+  \Note[from=3]{0.9 c, gamma 2.29. Half the sky is within 25.8 degrees of dead ahead and up to 4.36 times bluer. The crowding sits on the direction of travel, not the middle of the screen: drag the view and it moves with where we are going.}
+  \Note[from=4]{0.99 c, gamma 7.09. The ring is at 8.1 degrees. Behind us, starlight is shifted into the infrared and fades.}
+  \Note[from=5]{0.999 c, gamma 22.4. The whole front half of the sky is inside 2.6 degrees and 44.7 times bluer, so far into the ultraviolet that it dims again. Use the speed slider to go back and forth. This is only rapidity 3.8: on the real trip we go four times further in rapidity. Let's go.}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 7
+% The route: 1 g the whole way. Out to the Galactic centre, through it at the slowest point of the quickest turn,
+% then round to Andromeda; see ROUTE in scenes.js and numbers.js. The sky goes on from the fly slide
+% (0.999 c is rapidity 3.8002, ship time 3.8002 / g = 3.6813 years) and keeps pace with the map.
+\Part{Trip}
+\begin{tcslide}[steps=6,layout=full,name=route,credit={1\,g throughout; stars as seen from the Sun; \StarCredit}]{Let's go: the long way round}
+  \Scene[id=route-sky,at={2}{tau=9.8787,duration=5},at={3}{tau=19.6145,duration=6},at={4}{tau=29.3504,duration=6},
+    at={5}{tau=33.7783,duration=5},at={6}{tau=48.0849,gain=-7,duration=6}]{sc-sky}%
+    {route=1,tau=3.6813,fov=150,spin=0,gain=-1.2,labels=0,ring=0,marks=0,ax=0.33,ay=0.55,t=0}
+  \Component[in=body,align=north east,width=46,height=46,id=route-map,script/.expanded=\Scenes,
+    params={tau=3.6813,wide=0,clocks=1,panel=1},at={2}{tau=9.8787,duration=5},at={3}{tau=19.6145,duration=6},
+    at={4}{tau=29.3504,duration=6},at={5}{tau=33.7783,wide=1,duration=5},at={6}{tau=48.0849,duration=6}]{sc-route}
+  \Label[anchor=north,dy=-1.6]{route-map}{sun}{\scriptsize\cH{Sun}}%
+  \Label[anchor=north west,dx=1,dy=-1.4]{route-map}{gc}{\scriptsize Galactic centre}%
+  \Label[anchor=south west,dx=1.2,dy=1.2]{route-map}{mw}{\scriptsize Milky Way}%
+  \Label[anchor=north east,dx=-1.2,dy=-1.2]{route-map}{m31}{\scriptsize Andromeda}
+  \Caption{%
+    \Only{1}{Leave the \cH{Sun} at a steady 1\,g, and go by way of the \cM{centre of the Galaxy}, 26\,000 light-years away.}%
+    \Only{2}{\cM{9.9 years} on board, 13\,000 light-years out, 0.83\,m/s short of light. To swing round to Andromeda at this speed would take 27\,000 years.}%
+    \Only{3}{So brake and push sideways at once. You cross the centre at \cM{$0.51\,c$}, \cM{19.6 years} on board; in the Galaxy, \cH{26\,002 years}.}%
+    \Only{4}{\cM{29.4 years} on board: back up to speed, turned \cI{$119^\circ$}, aimed at Andromeda.}%
+    \Only{5}{Halfway there, \cM{33.8 years} on board: 0.09\,mm/s short of light. The microwave background ahead is a \cL{7 million kelvin} point.}%
+    \Last{6}{Arrive after \cM{48.1 years} on board. In the Galaxy, \cH{2\,538\,622 years} have passed.
+      \Next{But from your seat the Galaxy moved, not you. So why are you the young one?}}}
+  \Note{The sky picks up where the last slide left off, 0.999 c, heading for the centre of the Galaxy at a steady 1 g. Why not see the centre on the way? The map is the route in its own plane: the Sun, the Galactic centre, and Andromeda off the top left. Its clocks are the ship's and the Galaxy's.}
+  \Note[from=2]{Peak speed for this leg: 9.9 years on board, 13,000 light-years out, gamma about 13,400, which is 0.83 metres per second short of light. The microwave background dead ahead is a 73,000 kelvin point. Andromeda is 119 degrees round the sky from where we point, and at this gamma a sideways push of 1 g would take 27,000 years of ship time to swing us round. Momentum this large barely bends.}
+  \Note[from=3]{The quickest way to change direction at 1 g is to brake and push sideways at once. Our speed falls to 0.51 c at the slowest point, exactly as we pass through the centre, 19.6 years on board and 26,002 years after we left. Watch the sky: the bright spot of beamed starlight is always on the direction of travel, and it swings from Sagittarius round towards Andromeda.}
+  \Note[from=4]{29.4 years on board, gamma back up to 13,400, now aimed at Andromeda. The whole turn took 19.5 years of ship time; stopping at the centre and starting again would have taken only 0.3 years more.}
+  \Note[from=5]{The flip for this leg, 33.8 years on board: gamma about 1.3 million, 0.09 millimetres per second short of light, the background ahead blue-shifted to 7 million kelvin, X-rays. The 1.25 million light-years still to go are about one light-year to us, as on the road slide.}
+  \Note[from=6]{Arrival: 48.1 years on board, 2,538,622 years in the Galaxy. The stars fade on arrival because the real sky there is a different one. Now the puzzle: by relativity, from your seat it was the Galaxy that moved. So why did you age 48 years and the Galaxy 2.5 million?}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 8
+\Part{Price}
+\begin{tcslide}[steps=5,layout=full,name=twins,credit={Proxima Centauri, 4.246 ly (SIMBAD); 1\,g, flip and burn; SR Kit trip.flipBurn}]{Who really aged?}
+  \Scene[id=twins,at={2}{prog=1,pulses=1,duration=9,ease=linear},at={3}{nows=1,nowTo=0.25,duration=3},
+    at={4}{nowTo=0.75,duration=6},at={5}{nowTo=1,ticks=1,duration=2}]{sc-spacetime}%
+    {mode=twins,ox=30,oy=24,u=4.2,x0=9,x1=151,y0=23,y1=75.2,prog=0,pulses=0,ticks=0,clocks=1,cx=84,cy=50,dx=25,nows=0,nowTo=0,t=1}
+  \Label[anchor=north,dy=-1]{twins}{home}{\footnotesize\cH{home}}%
+  \Label[anchor=west,dx=1.4]{twins}{proxima}{\footnotesize\cM{Proxima}}%
+  \Label[anchor=north]{twins}{clock0}{\footnotesize\cH{home}}%
+  \Label[anchor=north]{twins}{clock1}{\footnotesize\cM{you}}%
+  \Label[anchor=north,from=3]{twins}{clock2}{\footnotesize\cN{home, in your now}}
+  \Caption{%
+    \Only{1}{A shorter trip with the same physics: to \cM{Proxima Centauri}, 4.2 light-years away, and back, at 1\,g.}%
+    \Only{2}{Home ages \cH{11.7 years}, you \cM{7.1}. But from your seat home was the one moving: shouldn't its clock be the slow one?}%
+    \Only{3}{Draw your \cN{now}, the events you count as happening at the same moment. Pushing away for 1.8 years, you find home's clock at just \cN{0.9}.}%
+    \Only{4}{Then you turn round. As you brake and head back, your now swings, and home's clock in it races from 0.9 to \cN{10.8 years}.}%
+    \Last{5}{Only you turned. Your age is the length of your worldline, $\tau=\int\!\sqrt{1-v^2/c^2}\,dt$, and the straight one is longest.
+      \Next{What if you never stop pushing away?}}}
+  \Note{The same physics on a trip short enough to draw: Proxima Centauri, 4.246 light-years, there and back at 1 g, flipping halfway each way. Time goes up, distance across. Green is home, cyan is you.}
+  \Note[from=2]{Home ages 11.7 years, you 7.1; peak speed 0.95 c, gamma 3.19. The amber lines are a flash sent every birthday. But here is the paradox: from your seat, home moved away and came back. Shouldn't home's clock be the slow one?}
+  \Note[from=3]{The magenta lines are your "now": at each moment, the events your rest frame calls simultaneous. Where a now line meets home's line is what home's clock reads, for you, at that moment. For your first 1.8 years, speeding away, home's clock in your now reaches only 0.9 years. So yes: while you coast or push away, home's clock is slow for you too. Both are right.}
+  \Note[from=4]{The asymmetry is the turn. While you brake at Proxima and accelerate home, your now line swings round, and home's clock in your now races from 0.9 to 10.8 years in 3.5 years of yours. Home never turned; you did, and you felt it.}
+  \Note[from=5]{At the reunion: 11.7 for home, 7.1 for you, no disagreement left. The deep version: your age is the length of your worldline in spacetime, and in this geometry, with its minus sign, the straight line between two events is the longest, not the shortest. Home took the straight path. And if you never stop pushing away?}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 9
+\Part{Edge}
+\begin{tcslide}[steps=2,layout=full,name=horizon,credit={1\,g; $c/g=0.969$ years}]{What if you never stop?}
+  \Scene[at={2}{horizon=1,duration=1.4}]{sc-spacetime}%
+    {mode=rindler,ox=60,oy=24,u=10,x0=9,x1=151,y0=23,y1=75.2,prog=1,horizon=0,t=4}
+  \Caption{%
+    \Only{1}{Push away from \cH{home} at 1\,g for ever. Home sends a \cL{flash} every three months, and the first ones catch you.}%
+    \Last{2}{Flashes sent after \cN{0.97 years} never reach you, though you never reach light speed: a \cN{horizon}, $c^2/g$ behind you.
+      \Next{Where does that line go? What does for ever look like?}}}
+  \Note{Leave home and hold 1 g for ever. Home sends a flash every three months. The first few catch up with you.}
+  \Note[from=2]{Flashes sent after 0.97 years never reach you, even though you never pass light speed. A horizon trails c squared over g, about 0.97 light-years, behind you: the same 0.97 as on the road slide, and the reading at which home's clock froze in your now on the last one. What happens at home after that, you will never see. Where does that line end?}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 10
+\begin{tcslide}[steps=3,layout=full,name=penrose,credit={Conformal compactification; 1\,g; units: years and light-years}]{What does for ever look like?}
+  % the scene carries on from the horizon (same picture, then squeezed): arctan on light's own coordinates
+  \Scene[id=penrose-scene,at={2}{warp=1,duration=4},at={3}{fan=1,labels=1,duration=1.4}]{sc-spacetime}%
+    {mode=penrose,ox=80,oy=49.5,u=5,L=5,x0=9,x1=151,y0=23,y1=75.2,warp=0,fan=0,labels=0,t=3}
+  \PenroseNames{penrose-scene}{3}
+  \Control[in=body,align=north east,width=36,from=2,label={\color{tcMuted}\footnotesize Squeeze},label above,
+    min=0,max=1,by=0.01,digits=2,color=tcInvInk,text=Squeeze]{}{warp}
+  \Caption{%
+    \Only{1}{The same ride, running off the page.}%
+    \Only{2}{Squeeze light's own coordinates, $t-x$ and $t+x$, by an arctangent: light stays at $45^\circ$, and all of spacetime fits a diamond.}%
+    \Last{3}{Coasting travellers end at the top corner, $i^+$. You end on the edge, $\mathcal{I}^+$, and the light ray that ends with you is your \cN{horizon}.
+      \Next{So, after all that: how far could you go?}}}
+  \Note{The same picture as the last slide: the ship holding 1 g, home's flashes, the horizon. It runs off the page, because for ever is a long way.}
+  \Note[from=2]{Take light's own coordinates, t minus x and t plus x, and squeeze each with an arctangent. Light stays at 45 degrees, and the whole infinite plane folds into a diamond. Drag the Squeeze slider to show plain spacetime turning into the diamond.}
+  \Note[from=3]{Now the edges are infinity. Every coasting traveller comes from i minus and ends at i plus. Light starts on scri minus and ends on scri plus. The ship that holds 1 g for ever ends on scri plus, at t minus x of 0.97 years, and the light ray that ends with it is its horizon. Everything above that line is out of reach for ever.}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 11
+\Part{Answer}
+\begin{tcslide}[steps=4,layout=full,name=answer,credit={1\,g, flip and burn: $\tau=\frac{2c}{g}\,\mathrm{arccosh}\bigl(1+\frac{g\,d}{2c^2}\bigr)$; SR Kit trip.flipBurn}]{So, how far could you go?}
+  \Scene[id=ladder-a,at={2}{ship=1,goal=0,duration=4},at={3}{tenx=1,duration=1.2},at={4}{route=1,duration=1.2}]{sc-ladder}%
+    {marks=1,light=1,ship=0,tenx=0,route=0,goal=1,lightup=1,bx0=22,bx1=140,by0=31,by1=72,ymax=50,t=0}
+  \LadderNames{ladder-a}%
+  \Label[anchor=west,dx=1.6]{ladder-a}{light}{\footnotesize\cL{light}}%
+  \Label[anchor=east,dx=-0.6]{ladder-a}{lightup}{\footnotesize\cL{light: 2.5 million years}}%
+  \Label[anchor=north west,dx=1,dy=-1,from=2]{ladder-a}{ship}{\footnotesize\cM{you, at 1\,g}}%
+  \Label[anchor=east,dx=-1.6,from=3]{ladder-a}{tenx}{\footnotesize\cI{$\times10$: 4.46 years}}%
+  \Label[anchor=east,dx=-1.6,from=4]{ladder-a}{route}{\footnotesize\cN{the long way: 48.1}}
+  \Caption{%
+    \Only{1}{Back to the dot: Andromeda in 28.6 years of yours.}%
+    \Only{2}{Here is the whole curve, at 1\,g, by your own clock: \cM{3.5 years} to Proxima, \cM{19.8} to the centre, \cM{28.6} to Andromeda.}%
+    \Only{3}{Every \cI{4.46 years} on board takes you \cI{ten times further}: your rapidity grows evenly, and distance grows like $e^{\phi}$.}%
+    \Last{4}{So: as far as you like. Our long way round took \cN{48.1}. There and back: 57 years for you, \cH{5 million} for home.}}
+  \Note{Back to the picture we started with, and the dot that looked impossible: Andromeda in 28.6 years of your own time.}
+  \Note[from=2]{The cyan curve is you, timed by your own clock, at 1 g, flipping halfway to brake: 3.5 years to Proxima, 19.8 to the centre of the Galaxy, 28.6 straight to Andromeda.}
+  \Note[from=3]{At large distances the curve is a straight line on a log axis: distance grows exponentially with your own time, because rapidity grows evenly at 1 g and distance goes like e to the rapidity. Every 4.46 years on board, 2 c over g times ln 10, takes you ten times further.}
+  \Note[from=4]{Our long way round, through the centre, took 48.1 years. There and back straight to Andromeda would take 57.2 years on board, and you would come home 5 million years after you left. Special relativity puts no limit on how far you can go in a lifetime; fuel does, since even a perfect photon rocket would have to start enormously heavier than it arrives, and on scales of billions of light-years the expansion of the universe does too. What it never lets you do is come back to the same now.}
+\end{tcslide}
+
+% ------------------------------------------------------------------ 12
+\begin{tcslide}[layout=plain,name=close,transition=zoom]{As far as you like}
+  \Scene[types={quiet=discrete}]{sc-sky}{beta=0,lon=121.17,lat=-21.57,fov=100,ax=0.68,ay=0.62,spin=0,labels=0.6,marks=0,gain=-0.4,quiet=0 0 120 75,t=0}
+  \Put[in=body,align=west,width=104,node={fill=tcPanel,fill opacity=.82,text opacity=1,rounded corners=1.4mm,inner sep=3mm}]{%
+    {\fontsize{17}{21}\selectfont As far as you like.\\Just not back to the same now.}\par\bigskip
+    \cL{TeXCast}: one LaTeX source, as slides, handouts and this player.\par
+    \cM{SR Kit}: the relativity, in Rust and WebAssembly, and its Relativistic Navigator.\par\medskip
+    {\color{tcMuted}\tcCreditFont
+    Star data: SIMBAD, CDS, Strasbourg (Wenger et al.\ 2000), under the ODbL.
+    Star names: IAU Catalog of Star Names (WGSN), CC BY.\par
+    Text and figures CC BY 4.0, code MIT. \textcopyright\ 2026 TonyXTYan.\par}\medskip
+    \href{../index.html}{\cM{The course $\rightarrow$}}\qquad
+    \href{../navigator/relativistic-navigator.html}{\cM{Fly the Navigator $\rightarrow$}}\qquad
+    \href{../showcase/showcase.html}{\cM{The first version of this talk $\rightarrow$}}}
+  \Note{Back where we started. You can reach Andromeda, or anywhere, in a lifetime; special relativity sets no limit on how far. The price is the now you left behind: home goes on without you, and past your horizon you will never hear from it again. Everything here is one LaTeX source and SR Kit's physics; the course and the Navigator are linked for anyone who wants to fly it themselves.}
+\end{tcslide}
+
+\end{document}

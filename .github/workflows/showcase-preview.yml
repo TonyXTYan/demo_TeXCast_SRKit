@@ -1,6 +1,6 @@
 name: Showcase preview
 # Builds the showcase alone on a showcase/** branch and takes a screenshot of every step of its HTML
-# player with Chrome, so the live scenes can be looked at before the branch is merged. The PDFs, the
+# player with Chrome (on a showcase/v2* branch, the showcase's version 2 in showcase-v2/ instead), so the live scenes can be looked at before the branch is merged. The PDFs, the
 # screenshots and the logs also go to the branch preview/<branch> (one commit, replaced each time),
 # so they can be fetched with git; delete that branch once the showcase is merged.
 on:
@@ -12,6 +12,9 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
+    env:
+      # the deck's folder: showcase-v2 on a showcase/v2* branch, else showcase
+      DECK: ${{ startsWith(github.ref_name, 'showcase/v2') && 'showcase-v2' || 'showcase' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,38 +29,39 @@ jobs:
       - name: Which TeX Gyre Heros files TeX can see
         run: fc-list | grep -i 'heros' | head -3 || true
       - name: Build the showcase
-        run: ./build.sh showcase
+        run: ./build.sh "$DECK"
       - name: The showcase's numbers and scenes agree with SR Kit
-        run: node showcase/numbers.js
+        run: node "$DECK"/numbers.js
       - name: Screenshots of every step
         if: always()
-        run: sh showcase/screens.sh
+        run: sh "$DECK"/screens.sh
       - name: The player in Chrome (slide changes, overview, filmstrip, drag, Motion button)
         if: always()
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund playwright-core@1
-          CHROME=$(command -v google-chrome) node showcase/check.mjs
+          CHROME=$(command -v google-chrome) node "$DECK"/check.mjs
       - name: Upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: showcase-preview
           path: |
-            showcase/build/*.pdf
-            showcase/build/*.html
-            showcase/build/screens/*.png
-            showcase/build/check/*
-            showcase/build/aux/*/*.log
-            showcase/build/aux/*/out.txt
+            ${{ env.DECK }}/build/*.pdf
+            ${{ env.DECK }}/build/*.html
+            ${{ env.DECK }}/build/screens/*.png
+            ${{ env.DECK }}/build/check/*
+            ${{ env.DECK }}/build/aux/*/*.log
+            ${{ env.DECK }}/build/aux/*/out.txt
       - name: Push the preview to preview/<branch>
         if: always()
         run: |
           d=$(mktemp -d)
-          cp showcase/build/*.pdf showcase/build/*.jsonl "$d"/ 2>/dev/null || true
-          cp showcase/build/screens/*.png "$d"/ 2>/dev/null || true
-          mkdir -p "$d/check" && cp showcase/build/check/* "$d/check"/ 2>/dev/null || true
-          for f in showcase/build/aux/*/out.txt; do [ -f "$f" ] && cp "$f" "$d/$(basename "$(dirname "$f")").out.txt"; done
-          for f in showcase/build/aux/*/*.log; do [ -f "$f" ] && cp "$f" "$d"/; done
+          b=$DECK/build
+          cp $b/*.pdf $b/*.jsonl "$d"/ 2>/dev/null || true
+          cp $b/screens/*.png "$d"/ 2>/dev/null || true
+          mkdir -p "$d/check" && cp $b/check/* "$d/check"/ 2>/dev/null || true
+          for f in $b/aux/*/out.txt; do [ -f "$f" ] && cp "$f" "$d/$(basename "$(dirname "$f")").out.txt"; done
+          for f in $b/aux/*/*.log; do [ -f "$f" ] && cp "$f" "$d"/; done
           cd "$d" && git init -q -b preview && git add -A
           git -c user.name=preview -c user.email=preview@users.noreply.github.com commit -qm "Showcase preview of $GITHUB_SHA"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "preview:refs/heads/preview/${GITHUB_REF_NAME}"

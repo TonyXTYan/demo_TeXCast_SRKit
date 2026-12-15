@@ -4,10 +4,11 @@
 #                         (built with -S: anything that doesn't fit its place fails the build)
 #   ./build.sh 01-light   one lesson
 #   ./build.sh showcase   only the showcase talk (showcase/showcase.tex)
+#   ./build.sh showcase-v2  only the showcase talk's version 2 (showcase-v2/showcase-v2.tex)
 # Needs: Rust (cargo), rsvg-convert (librsvg), LuaLaTeX + latexmk, Python 3 with pypdf (for the
 # links in the HTML), pdftocairo, Node.js
 # and Chrome or Chromium (CHROME=...) for the PDF stills of the Navigator panels.
-# Output: lessons/<name>/build/ and showcase/build/  (figures in build/figures/). A full build also puts the
+# Output: lessons/<name>/build/, showcase/build/ and showcase-v2/build/  (figures in build/figures/). A full build also puts the
 # course site together in site/, laid out as it is published, so the links between lessons
 # work there (open site/index.html).
 set -eu
@@ -18,7 +19,7 @@ cd "$root"
 
 only=${1:-}
 status=0
-if [ "$only" != showcase ]; then
+if [ "$only" != showcase ] && [ "$only" != showcase-v2 ]; then
   echo "== figures (SR Kit, srkit-edu)"
   cargo run --release --quiet --manifest-path figures/Cargo.toml -- build/figures
   for svg in build/figures/*.svg; do
@@ -36,6 +37,11 @@ if [ -z "$only" ] || [ "$only" = showcase ]; then
   echo "== showcase (TeXCast)"
   sh vendor/TeXCast/tools/texcast -m all -H -P -N -S showcase/showcase.tex || status=1
 fi
+if [ -z "$only" ] || [ "$only" = showcase-v2 ]; then
+  # the showcase's version 2, built the same way; its scenes are drawn by showcase-v2/scenes.js
+  echo "== showcase-v2 (TeXCast)"
+  sh vendor/TeXCast/tools/texcast -m all -H -P -N -S showcase-v2/showcase-v2.tex || status=1
+fi
 if [ -z "${1:-}" ]; then
   echo "== site/"
   rm -rf site && mkdir -p site/lessons site/navigator
@@ -47,6 +53,8 @@ if [ -z "${1:-}" ]; then
   cp vendor/SRKit/navigator/relativistic-navigator.html web/play.html site/navigator/
   mkdir -p site/showcase
   cp showcase/build/*.pdf showcase/build/*.html site/showcase/
+  mkdir -p site/showcase-v2
+  cp showcase-v2/build/*.pdf showcase-v2/build/*.html site/showcase-v2/
   cp docs/index.html site/index.html
   touch site/.nojekyll
 fi

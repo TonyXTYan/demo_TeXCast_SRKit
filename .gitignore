@@ -3,4 +3,5 @@
 lessons/*/build/
 /site/
 showcase/build/
+showcase-v2/build/
 node_modules/
