@@ -2,15 +2,15 @@
 %
 % \NavView[<keys>]{<panel>}{<preset>}{<tau at step 1>}{<tau at step 2>}
 %   puts one panel of the Navigator in the figure area, as a TeXCast component drawn by SR Kit
-%   itself (vendor/SRKit/navigator/srkit-views.js, through web/srkit-texcast.js). The panel is
+%   itself (vendor/Navigator/srkit-views.js, through web/srkit-texcast.js). The panel is
 %   opened on one of the Navigator's "Things to try" presets (0 is the first, at the SR Kit
-%   version pinned in vendor/SRKit). tau is ship time as a fraction of the ride: TeXCast moves
+%   version pinned in vendor/Navigator). tau is ship time as a fraction of the ride: TeXCast moves
 %   it smoothly from the first value to the second when step 2 arrives, so the ship flies.
 %   Panels: sky, look, map, spacetime, spacetime3d, histories.
 %   <keys> go to \Component: a size (width=, height=), more key steps (at={3}{tau=..}), ...
 %   The HTML player draws the panel live; PDFs show one still per step (made with Chrome).
 % \NavLink{<preset>} links to the full Navigator on the course site, on that preset.
-\newcommand\NavScripts{../../vendor/SRKit/navigator/srkit-views.js,../../web/srkit-texcast.js}
+\newcommand\NavScripts{../../vendor/Navigator/srkit-views.js,../../web/srkit-texcast.js}
 \NewDocumentCommand\NavView{O{}mmmm}{%
   \Component[in=figure,align=center,width=90,height=60,script/.expanded=\NavScripts,
     params={preset=#3,tau=#4},at={2}{tau=#5,duration=4},#1]{srkit-#2}}

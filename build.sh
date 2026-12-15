@@ -14,7 +14,7 @@
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$root"
-[ -f vendor/SRKit/Cargo.toml ] && [ -f vendor/TeXCast/tools/texcast ] || {
+[ -f vendor/SRKit/Cargo.toml ] && [ -f vendor/Navigator/srkit-views.js ] && [ -f vendor/TeXCast/tools/texcast ] || {
   echo "Submodules missing: run  git submodule update --init" >&2; exit 1; }
 
 # the stills' browser, asked not to animate (see tools/chrome-stills.sh)
@@ -58,7 +58,7 @@ if [ -z "${1:-}" ]; then
     mkdir -p "site/lessons/$name"
     cp "$dir"build/*.pdf "$dir"build/*.html "site/lessons/$name/"
   done
-  cp vendor/SRKit/navigator/relativistic-navigator.html web/play.html site/navigator/
+  cp vendor/Navigator/relativistic-navigator.html web/play.html site/navigator/
   mkdir -p site/showcase
   cp showcase/build/*.pdf showcase/build/*.html site/showcase/
   mkdir -p site/showcase-v2

@@ -4,3 +4,6 @@
 [submodule "vendor/TeXCast"]
 	path = vendor/TeXCast
 	url = https://github.com/TonyXTYan/TeXCast.git
+[submodule "vendor/Navigator"]
+	path = vendor/Navigator
+	url = https://github.com/TonyXTYan/demo_SRKit_Navigator.git
