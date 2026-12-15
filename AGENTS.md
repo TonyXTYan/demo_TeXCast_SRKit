@@ -11,6 +11,12 @@ Notes for coding agents (Claude Code reads this through `CLAUDE.md`). `README.md
 - `./build.sh` must pass, with `-S`: no text or figure may overflow its slide. Figures must stay deterministic (CI compares them).
 - Every number the slides quote comes from SR Kit (`showcase/numbers.js` checks the talk's). Say when a claim is inferred rather than tested. SRKit's gravity module is "a gravity patch to SR, not GR" (Tony): never call it general relativity.
 
+## Writing and decision records
+
+- Write docs, comments and other text in British English.
+- Settled decisions go in `.ai/memory/results/<topic>.md`, opening with front matter `date: YYYY-MM-DD` and `status: settled`, then a one-line summary, then the decision. Record one only when Tony asks or accepts it; not mid-discussion work.
+- When a result is superseded, move it to `.ai/memory/deprecated/` and prepend `> DEPRECATED YYYY-MM-DD: superseded by results/<new-file>.md: <reason>`. Never delete deprecated files.
+
 ## AI workspace links
 
 `.ai/coding-workspace.md` and `.ai/user_profile.md` are symbolic links to Tony's local `ai-common` folder (`~/Documents/GitHub/ai-common/` on his Mac). They resolve only on that machine; elsewhere the two imports above load nothing.
