@@ -31,6 +31,8 @@ jobs:
         run: ./build.sh
       - name: sitemap.xml (found through the robots.txt at the domain root, in the TonyXTYan.github.io repo)
         run: python3 -I tools/sitemap.py site https://tonyxtyan.github.io/demo_TeXCast_SRKit/ --lastmod "$(git log -1 --format=%cs)"
+      - name: previews.json (this site is public and has no branch previews)
+        run: python3 -I tools/previews_manifest.py site --visibility public
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
