@@ -1,0 +1,17 @@
+ok   ArrowRight leaves the first slide
+ok   spacetime-shape has a live scene
+ok   the spacetime scene is carried to the next slide (same element)
+ok   fly has a live sky
+ok   the sky is carried from fly to galaxy (same element)
+ok   a drag on the sky leaves the slide where it was (fly.3)
+ok   a drag on the sky changes the picture
+ok   G opens the overview
+ok   Enter closes the overview
+ok   the overview went to the picked slide (fly.1)
+ok   filmstrip thumbnails loaded: 12 of 12
+ok   filmstrip thumbnails still loaded after scrolling: 12
+ok   the Motion button shows on a touch screen
+ok   a tap on Motion asks for permission
+ok   Motion turns on
+ok   the tap on Motion leaves the slide where it was (fly.3)
+ok   no errors logged
