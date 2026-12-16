@@ -1,6 +1,8 @@
 name: Pages
 on:
-  # Deploys run by hand only (Tony, 2026-12-16, to save Actions minutes): Actions tab, Run workflow, or gh workflow run.
+  # Deploys on every push to main again now that the repo is public (Tony, 2026-12-16); still runnable by hand.
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
