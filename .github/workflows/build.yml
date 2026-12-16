@@ -45,6 +45,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lessons
+          retention-days: 7
           path: |
             lessons/*/build/*.pdf
             lessons/*/build/*.html

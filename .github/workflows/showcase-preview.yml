@@ -45,6 +45,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: showcase-preview
+          retention-days: 7
           path: |
             ${{ env.DECK }}/build/*.pdf
             ${{ env.DECK }}/build/*.html

@@ -1,7 +1,6 @@
 name: Pages
 on:
-  push:
-    branches: [main]
+  # Deploys run by hand only (Tony, 2026-12-16, to save Actions minutes): Actions tab, Run workflow, or gh workflow run.
   workflow_dispatch:
 permissions:
   contents: read
