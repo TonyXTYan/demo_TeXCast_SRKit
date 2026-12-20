@@ -1,0 +1,38 @@
+\chapter{A clock on a circle}
+\margintoc
+A ship flies around the Sun on a powered circular path of radius 100 light-years. Its distance from the Sun stays constant in the Galaxy frame. Yet a radar experiment on board returns a distance of less than ten light-years. What does the radar measure?
+
+\section{Turning without speeding up}
+The ship maintains a constant speed $v$. Its velocity turns continuously, so its accelerometer registers a sideways push. In the Galaxy frame the acceleration magnitude is $v^2/R$. To get the acceleration felt on board, consider a short segment at the point where the velocity points along $x$.\sidenote{This is a powered orbit in flat spacetime. The Sun supplies a reference point and a radio relay. Its gravitational pull would be far too weak to maintain the path.}
+
+The perpendicular displacement survives a boost along $x$ unchanged. Over a short Galaxy interval $dt$ it is $\tfrac12(v^2/R)\,dt^2$ to leading order. The momentary rest frame uses $d\tau=dt/\gamma$. Equate the displacement to $\tfrac12 a\,d\tau^2$ to get
+\[
+ a=\frac{\gamma^2v^2}{R}=\frac{\gamma^2-1}{R},
+ \qquad \gamma=\sqrt{1+aR}.
+\]
+At one gravity, SR Kit gives $\gamma\simeq\OrbitGamma$ and $v\simeq\OrbitSpeed$. A lap takes $2\pi R/v\simeq\OrbitLap$ Galaxy years. Divide by $\gamma$ to get $\OrbitLapShip$ ship years.
+
+\section{A beacon on the horizon}
+A very distant beacon sends one pulse per second. For part of the lap the ship heads almost straight towards it, and half a lap later almost directly away. The extreme rate factors are about $\OrbitFast$ and $1/\OrbitFast$ for a source in the orbital plane.
+
+Over one lap the ship returns to the same location. The distance to a fixed beacon is therefore the same at the two endpoints. The received history spans exactly one Galaxy lap, compressed into one ship lap. The mean factor is $\gamma$, even though the instantaneous factor varies widely.
+
+\clearpage
+\section{A radar measurement}
+The pilot sends a pulse towards the centre at proper time $\tau_-$ and receives the rebroadcast at $\tau_+$. Assign the relay event a radar time and distance by splitting the round trip in half,
+\[
+ \tau_{\mathrm{rad}}=\frac{\tau_++\tau_-}{2},
+ \qquad d_{\mathrm{rad}}=\frac{\tau_+-\tau_-}{2}.
+\]
+The relay sends the return pulse in every direction without delay. In Galaxy coordinates the first leg takes $R$ years. The second also takes $R$ years, because wherever the ship has moved, it remains on the circle.
+
+\begin{figure}[h!]
+\centering\tcSlide{circle}
+\caption{A plan view. The blue arc follows the ship counterclockwise. The gold segments are successive light paths. Only the ray that meets the moving receiver is drawn on the return leg.}
+\end{figure}
+
+The ship accumulates $2R/\gamma$ years during the exchange. Its radar distance is $R/\gamma\simeq9.8$ ly. The experiment samples an extended stretch of the orbit. Applying a length contraction formula to a single instantaneous radius would miss the role of the moving receiver.\sidenote{Open the \href{https://tonyxtyan.github.io/demo_TeXCast_SRKit/navigator/play.html?preset=14}{radar preset} and compare the emission and reception events.}
+
+\textbf{7A.} At what radius does a one-gravity circular flight have $\gamma=2$? Find the radar distance to its centre.
+
+\textbf{7B.} Through what angle does the 100 ly ship turn between sending and receiving? Give the result in radians and degrees.

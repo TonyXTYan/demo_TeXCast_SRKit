@@ -1,0 +1,46 @@
+\chapter{A last message}
+\margintoc
+A ship starts from rest at home and accelerates away. Its engine keeps a bathroom scale reading the same weight as on Earth. A year after launch the crew at home send a correction to the flight plan. Will it arrive if the engine runs forever?
+
+\section{Adding small boosts}
+Constant \emph{proper acceleration} $a$ means the same push measured in each instantaneous rest frame. Ordinary speeds cannot simply add. Dividing the coordinate differences in the Lorentz transformation gives a particle's speed in a moving frame,
+\[
+ u'=\frac{u-v}{1-uv}.
+\]
+This fraction is the subtraction rule for the hyperbolic tangent. Write $v=\tanh\eta$ and call $\eta$ the \emph{rapidity}. A boost subtracts its rapidity. Near zero speed a tiny rapidity change equals the velocity change measured in the current rest frame, so $d\eta=a\,d\tau$.\sidenote{In these units one Earth gravity is $a\simeq1.0323$ per year. To convert an acceleration in metres per second squared to inverse seconds, divide by $c$.}
+
+Starting from rest gives $\eta=a\tau$. Since $\gamma=\cosh\eta$ and $\gamma v=\sinh\eta$, integrating $dt/d\tau=\gamma$ and $dx/d\tau=\gamma v$ gives
+\[
+ t=\frac{\sinh(a\tau)}{a},\qquad
+ x=\frac{\cosh(a\tau)-1}{a}.
+\]
+At launch the slope $dx/dt$ vanishes. At late times it approaches one. Eliminating $\tau$ gives $(x+1/a)^2-t^2=1/a^2$, a hyperbola with a lightlike future asymptote.
+
+\section{Reading a timestamp}
+\begin{marginfigure}\centering\tcSlide{limit}\caption{The home date received by the traveller approaches a fixed limit as the years pass on board.}\end{marginfigure}
+A right-moving pulse sent from home at time $u$ travels on $x=t-u$. At reception the ship can read the sender's date by subtracting its position from the time. The trajectory gives
+\[
+ u=t-x=\frac{1-e^{-a\tau}}{a}.
+\]
+The exponent shrinks with each passing ship year. The received date always stays below $1/a$.
+
+\clearpage
+\section{The horizon}
+At one gravity the limiting date is about $0.969$ years after launch. The year-one correction misses the ship. Even a pulse sent exactly at the limiting date never arrives at any finite ship time. This boundary of what can reach the traveller is an \emph{event horizon}.
+
+\begin{figure*}[h!]
+\centering\includegraphics[width=\linewidth]{art/l04-rindler.pdf}
+\caption{A sequence of signals pursuing the accelerating ship. The horizon is the ray $x=t-1/a$. A flash sent later stays behind this ray.}
+\end{figure*}
+
+For an earlier transmission invert the timestamp relation,
+\[
+ \tau=-\frac{\ln(1-au)}{a}.
+\]
+A pulse sent at half the limiting date arrives at $\ln(2)/a$, about $0.67$ ship years. One sent at nine tenths arrives at $\ln(10)/a$, about $2.23$ ship years. A modest delay at home can cost a long wait on board.\sidenote{Each time the remaining gap between the received date and the limiting date halves, another $\ln(2)/a$ years pass on board.}
+
+A horizon depends on the entire future of the voyage. If the engine cuts out and the ship coasts indefinitely, every forward pulse from home eventually catches it. After cutoff the gap closes at speed $1-v$ in home coordinates.
+
+\textbf{4A.} At two gravities, which of the home dates $0.4$ and $0.5$ years can reach a perpetually accelerating ship?
+
+\textbf{4B.} The engine cuts out at $(t,x)=(4,3)$ on a different flight. The ship coasts at $0.8$. When does a pulse sent from home at $t=2$ catch it?

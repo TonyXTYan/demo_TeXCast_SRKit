@@ -13,6 +13,14 @@ This is a demo: it shows how the two fit together, one lesson at a time.
 **Site:** https://tonyxtyan.github.io/demo_TeXCast_SRKit/ (the HTML player, slides and handouts,
 rebuilt from `main` on every push).
 
+## Textbook
+
+[Read Special Relativity](https://tonyxtyan.github.io/demo_TeXCast_SRKit/textbook/) or
+[download the PDF](https://tonyxtyan.github.io/demo_TeXCast_SRKit/textbook/relativity.pdf).
+The [kaobook source](textbook/) follows the eight lessons and adds interactive diagrams,
+worked solutions and a flight lab. The full site build copies the reviewed editions from
+`docs/textbook/`. See [the book build instructions](textbook/README.md) for updates.
+
 ## The showcase
 
 Next to the lessons, [`showcase/`](showcase/) holds one talk made to show off what the two

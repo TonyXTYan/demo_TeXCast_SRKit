@@ -1,0 +1,44 @@
+\chapter{Across the Galaxy}
+\margintoc
+A young pilot wants to cross 100,000 light-years and stop at the far side within 25 years of boarding. A friend offers to wait at home for confirmation. Only one of these plans fits a human lifetime.
+
+\section{Braking at the midpoint}
+Place the destination at rest a distance $D$ from home. Accelerate at one gravity for half the distance, reverse the thrust and brake at the same rate for the other half. At the midpoint the ship is moving fastest. Its velocity stays continuous when the thrust changes sign.\sidenote{We idealize the Galaxy as an inertial frame. Ignore gravity, expansion, fuel, collisions and engineering limits. The calculation tests what spacetime geometry permits.}
+
+Write $\eta_m$ for the rapidity at the midpoint. In the trajectory of Chapter 4, set $x=D/2$. This gives $\cosh\eta_m=1+aD/2$. Symmetry doubles the two half-trip times,
+\[
+ \tau=\frac{2}{a}\operatorname{arcosh}(1+aD/2),
+ \qquad T=\frac{2}{a}\sinh\eta_m .
+\]
+Use $\sinh^2\eta_m=\cosh^2\eta_m-1$ to remove the rapidity,
+\[
+ T=\sqrt{D^2+4D/a}.
+\]
+Here $T$ is elapsed Galaxy time and $\tau$ is elapsed ship time. A useful check is the short trip limit. When $aD$ is small, both times approach $2\sqrt{D/a}$, the familiar result from constant acceleration followed by equal braking.
+
+\begin{table}[h!]
+\centering\small\input{art/l05-trips}
+\caption{One-way trips at one gravity, arriving at rest. SR Kit uses 4.2465 ly for Proxima Centauri. The remaining distances are round numbers chosen for comparison.}
+\end{table}
+
+A return journey to Proxima repeats the calculation. Double the unrounded results to get about $7.08$ years aboard and $11.75$ at home. These readings can be compared directly at the reunion.
+
+\clearpage
+\section{The cost of another factor of ten}
+For large $z$, $\operatorname{arcosh}z=\ln(z+\sqrt{z^2-1})$ is close to $\ln(2z)$. For a long voyage this gives
+\[
+ \tau\simeq\frac{2}{a}\ln(aD),\qquad T\simeq D+\frac{2}{a}.
+\]
+The second approximation follows by expanding the square root for $4/(aD)\ll1$. Ten times the distance adds about $2\ln(10)/a=4.46$ ship years. The Galaxy pays almost the full extra light travel time.
+
+\begin{figure}[h!]
+\centering\tcSlide{trip}
+\caption{Equal horizontal steps multiply the distance by ten. The curve straightens when each such step adds the same amount of proper time. The vertical scale stays linear.}
+\end{figure}
+
+\section{Sending the news home}
+The pilot reaches the far side in $22.4$ ship years. At arrival the Galaxy clock there reads about $100{,}002$ years. A radio message sent home immediately travels another $100{,}000$ years. The friend would need to wait about $200{,}002$ years.\sidenote{Try the \href{https://tonyxtyan.github.io/demo_TeXCast_SRKit/navigator/play.html?preset=0}{Galaxy crossing} in the Navigator. Locate the highest speed and compare it with the moment the thrust reverses.}
+
+\textbf{5A.} Estimate how many extra ship years it takes to extend the trip from 100,000 ly to 2.5 million ly. Check against the table.
+
+\textbf{5B.} A ship travels 12 ly with $a=1$ in our units. Find the exact Galaxy duration and compare it with the long-trip approximation.

@@ -1,0 +1,41 @@
+\chapter{A clock made of light}
+\margintoc
+A ship leaves a station at six tenths of the speed of light. Ten years later the station crew mark its position on their chart. The ship is six light-years away. How much time has passed on board?
+
+\section{Two rules for the voyage}
+Imagine a laboratory coasting with its windows covered. A ball released from your hand floats beside you. No experiment inside can tell you an absolute speed. This is the first postulate of special relativity. The laws of physics take the same form in every \emph{inertial frame}, a system of coordinates in which a free body moves at constant velocity.
+
+The second postulate concerns an experiment you can actually perform. Send a pulse of light across the laboratory in vacuum. Every inertial observer measures the same speed $c$, even if the lamp is moving.\sidenote{One light-year (ly) is the distance light travels in one year (yr) in vacuum. In these units $c=1$. We use $v$ for signed velocity in units of $c$.}
+
+\begin{figure}[h!]
+\centering\tcSlide{ship}
+\caption{Read time upwards. The blue line traces the ship, the gold rays carry light from launch and the pink line marks events simultaneous with launch for the pilot. Each tick on the ship marks one year aboard.}
+\end{figure}
+
+A point on this chart records an \emph{event}, something that happens at a particular place and time. The sequence of events occupied by one object is its \emph{worldline}. At rest you move up the chart. At $v=0.6$ you move right by three squares for every five squares up. Light takes the diagonal because the scales match.
+
+\clearpage
+\section{Eight ticks in ten years}
+Build a clock from two mirrors, one above the other, with the light path perpendicular to the direction of flight. Count each one-way crossing of a light pulse as a tick. In the ship frame the mirrors are a distance $h$ apart. One tick takes $\Delta\tau=h$. The clock frame assigns this interval between reflections. Two ticks bring the pulse back to the same mirror, where a single watch measures the \emph{proper time} $2h$.
+
+\begin{marginfigure}
+\centering\tcSlide{tick}
+\caption{One upward crossing in the station frame. While the pulse travels the diagonal, the upper mirror moves to the right. The drawing uses $v=0.6$.}
+\end{marginfigure}
+Watch the same tick from the station. Call its duration $\Delta t$. The pulse must meet a moving mirror. It covers a horizontal distance $v\Delta t$ as well as the vertical distance $h$. Transverse lengths agree between these frames by symmetry. Pythagoras now gives
+\[
+  (\Delta t)^2=h^2+(v\Delta t)^2 .
+\]
+Substitute $h=\Delta\tau$ and take the positive root. The factor relating the two times is called the Lorentz factor,
+\[
+  \Delta t=\gamma\Delta\tau,\qquad
+  \gamma=\frac{1}{\sqrt{1-v^2}} .
+\]
+At $v=0.6$, the square root is $0.8$ and $\gamma=1.25$. The station assigns ten years to the voyage. Dividing by $1.25$ gives \textbf{eight years on board}. A mechanical watch must agree with the light clock. If their relative rates depended on absolute speed, the pilot could detect absolute motion.
+
+\section{Who reads the clock?}
+Suppose the pilot radios the reading at the six-light-year mark. The message needs another six years to reach the station.\sidenote{Each chapter has two problems. Try them on paper, then compare your reasoning with the worked solutions at the end.} The station assigns year 10 to transmission and year 16 to reception. Both are station times. Confusing these events would give a very different rule for moving clocks.
+
+\textbf{1A.} A second ship coasts at $0.8$ for 15 station years. How far does it go and how many years does its pilot record?
+
+\textbf{1B.} The second pilot sends a pulse home every ship year. Find the interval between arrivals at home by adding the extra travel time of each successive pulse.

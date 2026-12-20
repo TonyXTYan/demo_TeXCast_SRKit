@@ -1,0 +1,12 @@
+/build/
+*.latexml.log
+/art/*.pdf
+/art/cover.svg
+/art/tick*.svg
+/art/news*.svg
+/art/limit*.svg
+/art/circle*.svg
+/art/diamond*.svg
+/art/trip*.svg
+/figures/
+/toolchain/

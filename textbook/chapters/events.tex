@@ -1,0 +1,38 @@
+\chapter{Two distant flashes}
+\margintoc
+Two lamps stand three light-years either side of a station. The station clocks at the lamps both read year 2 when the lamps fire. A pilot moving right insists that the right lamp fired first. Could a signal from that lamp have triggered the left one?
+
+\section{A test for causality}
+Use the order $(t,x)$ for coordinates. For a pair of events define the squared spacetime interval
+\[
+ s^2=(\Delta t)^2-(\Delta x)^2 .
+\]
+The sign tells us whether a message can pass between the events.\sidenote{With ordinary units the first term is $c^2(\Delta t)^2$. In three spatial dimensions subtract the squared separation along all three axes.}
+For a clock coasting between them, substituting $\Delta x=v\Delta t$ gives $s^2=(\Delta\tau)^2$. A light signal gives zero. A negative result means even light cannot cover the distance in the available time.
+
+\begin{figure}[h!]
+\centering\tcSlide{cone}
+\caption{From the origin, A is timelike, B is lightlike and C is spacelike. The upper pair of gold rays bounds the causal future. The lower pair bounds the causal past.}
+\end{figure}
+
+At A, $(3,1)$, the interval from the origin is $9-1=8$. At B, $(2,-2)$, it is zero. At C, $(1,4)$, it is $-15$. For our two flashes it is $0-6^2=-36$. The lamps could share an earlier trigger, but neither flash can cause the other.
+
+\clearpage
+\section{Changing coordinates}
+Set the ship and station clocks to zero as they pass. In the ship frame the ship has $x'=0$, so a linear transformation must have $x'=K(x-vt)$. Light must satisfy $x'=\pm t'$ on both rays $x=\pm t$. These two conditions fix $t'=K(t-vx)$. The inverse has the same form with $-v$ by symmetry. Composing the two gives $K^2(1-v^2)=1$, hence
+\[
+ t'=\gamma(t-vx),\qquad x'=\gamma(x-vt).
+\]
+Expanding $t'^2-x'^2$ cancels both cross terms and leaves $t^2-x^2$. This is why every inertial observer gets the same causal classification.
+
+\begin{figure}[h!]
+\centering\tcSlide{flashes}
+\caption{The final view uses ship coordinates. The dashed green line joins events with the same station time. The horizontal pink line gives the ship's simultaneous events through the station midpoint.}
+\end{figure}
+
+\section{Which lamp fired first?}
+At $v=0.6$ the right flash has $t'_R=1.25(2-0.6\times3)=0.25$. The left flash has $t'_L=1.25(2+0.6\times3)=4.75$. The difference is 4.5 ship-frame years.\sidenote{An assigned time uses a network of synchronized clocks. A photograph records whichever light reaches the camera at one event.}
+
+\textbf{2A.} Repeat the calculation for a ship moving left at speed $0.6$. What changes about causality?
+
+\textbf{2B.} Find a velocity that makes C simultaneous with the origin. Why does the same procedure fail for A?

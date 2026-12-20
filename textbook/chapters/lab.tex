@@ -1,0 +1,21 @@
+\chapter*{Flight lab}
+\addcontentsline{toc}{chapter}{Flight lab}
+Can a traveller get a birthday greeting from home on every birthday of a one-gravity flight? The answer depends on when each greeting has to leave. Use this investigation to connect the last message of Chapter 4 with the finite journey of Chapter 5.
+
+\textbf{Predict.} The ship starts at rest and brakes halfway to Proxima Centauri, $4.2465$ ly away. Draw the worldline. Add a light ray leaving home at year 1. Decide whether it meets the ship during acceleration, during braking or after the stop.\sidenote{To explore the full trip, open \href{https://tonyxtyan.github.io/demo_TeXCast_SRKit/navigator/play.html?preset=7}{Proxima and back} in the SR Kit Navigator. Stop at Proxima before following the return leg.}
+
+\textbf{Calculate.} Write $T$ and $\tau_f$ for the one-way Galaxy and ship times. A pulse sent at home date $u$ arrives when the ship has $t-x=u$. On the braking half, count backwards from arrival by $s=\tau_f-\tau$. Symmetry with the accelerating half gives
+\[
+ t=T-\frac{\sinh(as)}{a},\qquad
+ x=D-\frac{\cosh(as)-1}{a}.
+\]
+Find the emission dates for the first three birthdays aboard. For each one, first decide which half contains the birthday.
+
+\textbf{Check.} The midpoint is at about $1.771$ ship years. The first birthday uses the accelerating formula $u=(1-e^{-a\tau})/a$. The next two use $u=T-D-(1-e^{-as})/a$. The dates to send the three greetings are about $0.62$, $0.85$ and $1.21$ home years. By arrival, the latest home date in view is $T-D\simeq1.63$. The year-one pulse therefore arrives during braking. The horizon of an endless burn has disappeared.
+
+\bigskip
+\textbf{Course and credits}
+
+Adapted from \href{https://github.com/TonyXTYan/demo_TeXCast_SRKit}{TonyXTYan's eight special relativity lessons} (2026). The ship, light cone, flashes, twins, horizon and artificial sky diagrams and the trip and orbit values come from \href{https://github.com/TonyXTYan/SRKit}{SR Kit}. This edition adds derivations, exercises, solutions and diagrams. Text and figures are available under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+The \href{https://tonyxtyan.github.io/demo_TeXCast_SRKit/}{companion course} includes slides, handouts and the Navigator. The book uses \href{https://github.com/fmarotta/kaobook}{kaobook} and \href{https://github.com/TonyXTYan/TeXCast}{TeXCast}.

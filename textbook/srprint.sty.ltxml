@@ -1,0 +1,1 @@
+package LaTeXML::Package::Pool; use LaTeXML::Package; 1;

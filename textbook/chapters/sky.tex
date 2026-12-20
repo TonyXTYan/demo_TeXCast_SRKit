@@ -1,0 +1,40 @@
+\chapter{The sky ahead}
+\margintoc
+A pilot faces a star that is straight ahead. Another star lies exactly to the right in the Galaxy frame. As the ship accelerates, the second star slides towards the first. How far must the pilot turn to see it?
+
+\section{Directions of incoming light}
+Measure a star's direction by the angle $\theta$ from the ship's forward axis in the Galaxy frame. Light travels \emph{from} the star, so its forward velocity component is $-\cos\theta$. Apply the velocity transformation of Chapter 4 and change sign again to recover the direction to the star,
+\[
+ \cos\theta'=\frac{\cos\theta+v}{1+v\cos\theta}.
+\]
+This change of apparent direction is called \emph{aberration}. For the star to the right, $\cos\theta=0$ and $\cos\theta'=v$. At $v=0.9$ the pilot turns just $25.8$ degrees.\sidenote{Directions exactly ahead and exactly behind remain fixed. Try substituting $+1$ and $-1$ for the cosine.}
+
+\begin{figure}[h!]
+\centering\tcSlide{sky}
+\caption{The entire sky mapped onto a disc. Forward is at the centre, sideways at the inner labelled ring and backward at the rim. SR Kit projects 400 artificial stars at speeds $0$, $0.5$, $0.9$ and $0.99$. The printed view shows the last speed.}
+\end{figure}
+
+At $0.99$ the entire forward hemisphere fits inside a cone of half-angle $8.1$ degrees. The stars have kept their places in the Galaxy. The moving detector assigns new directions to the arriving rays.
+
+\clearpage
+\section{Counting wave crests}
+Suppose a distant source at rest in the Galaxy emits a steady train of waves of frequency $f$. A stationary detector counts $f\Delta t$ crests in Galaxy time $\Delta t$. A detector moving towards the source covers extra ground along the direction to the star. During the same interval it meets an extra $fv\cos\theta\,\Delta t$ crests.\sidenote{This argument treats the light locally as a plane wave. For a nearby source the angle changes as the ship passes. Apply the formula instant by instant.}
+
+Divide the total count by the detector's proper time $\Delta t/\gamma$. The Doppler factor is
+\[
+ \mathcal D=\frac{f'}{f}=\gamma(1+v\cos\theta).
+\]
+For a source directly ahead, $\mathcal D=\sqrt{(1+v)/(1-v)}$. Directly behind, the factor is its reciprocal. At $v=0.6$ the pair is $2$ and $1/2$, just the two rates at which the travelling twin received news.
+
+\section{Where does the colour stay the same?}
+A detector at $v=0.6$ sees a star that was sideways in the Galaxy frame at $\theta'=53.1$ degrees. Its frequency factor is $\gamma=1.25$. A 500 nm line becomes 400 nm, since wavelength varies inversely with frequency.
+
+Set $\mathcal D=1$ to find the unchanged colour. The corresponding source direction satisfies
+\[
+ \cos\theta=\frac{1/\gamma-1}{v}=-\frac13 .
+\]
+This star is behind the transverse plane in the Galaxy frame. An approaching observer can therefore see a blueshift from some stars in the rear hemisphere of the original sky.\sidenote{The colours in the diagram encode the frequency shift. A real spectrum could shift entirely beyond the range of human vision.}
+
+\textbf{6A.} A line of rest wavelength 600 nm arrives from straight ahead at half its original wavelength. Find the ship's speed.
+
+\textbf{6B.} At $v=0.8$, a star appears exactly sideways on board. Find its Galaxy-frame direction cosine and its frequency factor. Why is this different from starting with a sideways star in the Galaxy?

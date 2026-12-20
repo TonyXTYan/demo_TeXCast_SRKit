@@ -1,0 +1,40 @@
+\chapter{Reading a spacetime chart}
+\margintoc
+At a ship event, four people ask what is happening at home. One consults the telescope, another the Galaxy clocks, a third the instantaneous ship frame and the fourth a radar log. Draw their answers on a single chart before deciding which date belongs in a message.
+
+\section{Four dates for home}
+Take the outbound leg of the twins' voyage at $(t,x)=(4,2.4)$. The pilot's clock reads $3.2$. The latest home timestamp in the telescope is $4-2.4=1.6$. The Galaxy assigns home time $4$ to the same horizontal slice. The instantaneously comoving frame assigns $4-0.6(2.4)=2.56$.\sidenote{In two spatial dimensions each light ray on the page expands into a family of directions. A past light cone intersects the worldline of each visible source at its emission event.}
+
+Radar time needs a future reception as well as a past emission. Let a pulse reflect from home at date $h$. On the outbound leg a left-moving ray reaches home at date $t+x=1.6t$, so the ship sent it at proper time $h/2$. If the echo catches the ship after the turn, the return leg has $x=0.6(10-t)$. Hence $h=t-x=1.6t-6$ at reception and the ship then reads $(h+6)/2$.
+
+Set the mean of these readings to $3.2$,
+\[
+ \frac12\left(\frac h2+\frac{h+6}{2}\right)=3.2 .
+\]
+This gives $h=3.4$. The ship sends at $1.7$ and receives at $4.7$ on its own clock, straddling the turn at $4$ as assumed. The radar date depends on the future manoeuvre even though the pilot is still coasting at the event in question.
+
+\section{What reaches you}
+A received history follows the past light cone, one reception after another. Its slope against proper time is the Doppler factor from Chapter 6. No choice of simultaneous events alters the dates encoded in the photons.\sidenote{In the \href{https://tonyxtyan.github.io/demo_TeXCast_SRKit/navigator/play.html?preset=9}{Navigator chart}, compare the time slices near the traveller and then farther away.}
+
+\clearpage
+\section{Putting infinity on paper}
+Stretching a distance axis logarithmically bends the light rays. To fit an entire infinite spacetime into a finite diamond while keeping light straight, start with coordinates that stay constant along the rays,
+\[
+ u=t-x,\qquad w=t+x .
+\]
+Choose a time scale $L$ and compress each variable separately,
+\[
+ U=\frac2\pi\arctan(u/L),\qquad W=\frac2\pi\arctan(w/L).
+\]
+Each lies between $-1$ and $1$. Plot $X=(W-U)/2$ horizontally and $T=(W+U)/2$ vertically. Right-moving light has constant $T-X$, left-moving light constant $T+X$. Both run at 45 degrees.
+
+\begin{figure}[h!]
+\centering\tcSlide{diamond}
+\caption{A Penrose diagram for one space dimension. A signal leaves home at $t=-L$, reflects at $(0,L)$ and comes back at $t=L$. Grid lines follow light. The four edges represent limiting light rays at infinity.}
+\end{figure}
+
+This chart preserves causal order. Read elapsed years by inverting the tangent mapping or using clock ticks. Equal lengths on paper can represent vastly different durations.
+
+\textbf{8A.} For the echo in the figure, compute $(T,X)$ for all three events. Verify that the two rays have slopes of opposite sign.
+
+\textbf{8B.} Suppose the pilot in the first example never turns. Recompute the radar date at ship time $3.2$. Which other date does it match?

@@ -55,6 +55,10 @@ if [ -z "${1:-}" ]; then
   cp showcase/build/*.pdf showcase/build/*.html site/showcase/
   mkdir -p site/showcase-v2
   cp showcase-v2/build/*.pdf showcase-v2/build/*.html site/showcase-v2/
+  # The book uses a newer TeXCast reader than the pinned slides submodule.
+  # Ship its tested standalone editions with every rebuild of the lessons.
+  mkdir -p site/textbook
+  cp docs/textbook/index.html docs/textbook/relativity.pdf site/textbook/
   cp docs/index.html site/index.html
   touch site/.nojekyll
 fi

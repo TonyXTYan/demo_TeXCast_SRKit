@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="550.00" height="466.00" viewBox="0 0 550.00 466.00" role="img" aria-label="Spacetime diagram" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif">
+<title>Spacetime diagram</title>
+<desc>Spacetime diagram: x (ly) across, t (yr) up.</desc>
+<rect class="surface" width="550.00" height="466.00" fill="#fcfcfb"/>
+<g class="grid" stroke="#e1e0d9" stroke-width="1.00">
+<line x1="56.00" y1="14.00" x2="56.00" y2="414.00"/>
+<line x1="136.00" y1="14.00" x2="136.00" y2="414.00"/>
+<line x1="216.00" y1="14.00" x2="216.00" y2="414.00"/>
+<line x1="296.00" y1="14.00" x2="296.00" y2="414.00"/>
+<line x1="376.00" y1="14.00" x2="376.00" y2="414.00"/>
+<line x1="456.00" y1="14.00" x2="456.00" y2="414.00"/>
+<line x1="536.00" y1="14.00" x2="536.00" y2="414.00"/>
+<line x1="56.00" y1="414.00" x2="536.00" y2="414.00"/>
+<line x1="56.00" y1="334.00" x2="536.00" y2="334.00"/>
+<line x1="56.00" y1="254.00" x2="536.00" y2="254.00"/>
+<line x1="56.00" y1="174.00" x2="536.00" y2="174.00"/>
+<line x1="56.00" y1="94.00" x2="536.00" y2="94.00"/>
+<line x1="56.00" y1="14.00" x2="536.00" y2="14.00"/>
+</g>
+<rect class="frame" x="56.00" y="14.00" width="480.00" height="400.00" fill="none" stroke="#898781" stroke-width="1.00"/>
+<g class="cone" fill="none" stroke="#c78300" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="6 4">
+<title>Light from the launch</title>
+<line x1="216.00" y1="414.00" x2="56.00" y2="254.00"/>
+<line x1="216.00" y1="414.00" x2="536.00" y2="94.00"/>
+</g>
+<g class="worldline" fill="none" stroke="#2a78d6" stroke-width="2.00" stroke-linejoin="round">
+<title>Ship</title>
+<polyline points="216.00,414.00 456.00,14.00"/>
+</g>
+<g class="axis x" stroke="#898781" stroke-width="1.00" fill="#52514e" font-size="11.00" text-anchor="middle">
+<line x1="56.00" y1="414.00" x2="56.00" y2="419.00"/>
+<text x="56.00" y="433.00" stroke="none">−4</text>
+<line x1="136.00" y1="414.00" x2="136.00" y2="419.00"/>
+<text x="136.00" y="433.00" stroke="none">−2</text>
+<line x1="216.00" y1="414.00" x2="216.00" y2="419.00"/>
+<text x="216.00" y="433.00" stroke="none">0</text>
+<line x1="296.00" y1="414.00" x2="296.00" y2="419.00"/>
+<text x="296.00" y="433.00" stroke="none">2</text>
+<line x1="376.00" y1="414.00" x2="376.00" y2="419.00"/>
+<text x="376.00" y="433.00" stroke="none">4</text>
+<line x1="456.00" y1="414.00" x2="456.00" y2="419.00"/>
+<text x="456.00" y="433.00" stroke="none">6</text>
+<line x1="536.00" y1="414.00" x2="536.00" y2="419.00"/>
+<text x="536.00" y="433.00" stroke="none">8</text>
+<text class="axis-title" x="296.00" y="452.00" font-size="12.00" stroke="none">x (ly)</text>
+</g>
+<g class="axis t" stroke="#898781" stroke-width="1.00" fill="#52514e" font-size="11.00" text-anchor="end">
+<line x1="51.00" y1="414.00" x2="56.00" y2="414.00"/>
+<text x="48.00" y="418.00" stroke="none">0</text>
+<line x1="51.00" y1="334.00" x2="56.00" y2="334.00"/>
+<text x="48.00" y="338.00" stroke="none">2</text>
+<line x1="51.00" y1="254.00" x2="56.00" y2="254.00"/>
+<text x="48.00" y="258.00" stroke="none">4</text>
+<line x1="51.00" y1="174.00" x2="56.00" y2="174.00"/>
+<text x="48.00" y="178.00" stroke="none">6</text>
+<line x1="51.00" y1="94.00" x2="56.00" y2="94.00"/>
+<text x="48.00" y="98.00" stroke="none">8</text>
+<line x1="51.00" y1="14.00" x2="56.00" y2="14.00"/>
+<text x="48.00" y="18.00" stroke="none">10</text>
+<text class="axis-title" x="24.00" y="214.00" transform="rotate(-90 24.00 214.00)" font-size="12.00" text-anchor="middle" stroke="none">t (yr)</text>
+</g>
+</svg>

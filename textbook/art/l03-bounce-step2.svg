@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286.00" height="426.00" viewBox="0 0 286.00 426.00" role="img" aria-label="Spacetime diagram" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif">
+<title>Spacetime diagram</title>
+<desc>Spacetime diagram: x (ly) across, t (yr) up. Shown: Turn.</desc>
+<rect class="surface" width="286.00" height="426.00" fill="#fcfcfb"/>
+<g class="grid" stroke="#e1e0d9" stroke-width="1.00">
+<line x1="110.00" y1="14.00" x2="110.00" y2="374.00"/>
+<line x1="182.00" y1="14.00" x2="182.00" y2="374.00"/>
+<line x1="254.00" y1="14.00" x2="254.00" y2="374.00"/>
+<line x1="56.00" y1="374.00" x2="272.00" y2="374.00"/>
+<line x1="56.00" y1="302.00" x2="272.00" y2="302.00"/>
+<line x1="56.00" y1="230.00" x2="272.00" y2="230.00"/>
+<line x1="56.00" y1="158.00" x2="272.00" y2="158.00"/>
+<line x1="56.00" y1="86.00" x2="272.00" y2="86.00"/>
+<line x1="56.00" y1="14.00" x2="272.00" y2="14.00"/>
+</g>
+<rect class="frame" x="56.00" y="14.00" width="216.00" height="360.00" fill="none" stroke="#898781" stroke-width="1.00"/>
+<g class="worldline" fill="none" stroke="#006d00" stroke-width="2.00" stroke-linejoin="round" stroke-dasharray="9 3 2 3">
+<title>Home</title>
+<polyline points="110.00,374.00 110.00,14.00"/>
+</g>
+<g class="worldline" fill="none" stroke="#6a28b0" stroke-width="2.00" stroke-linejoin="round" stroke-dasharray="6 4">
+<title>Star</title>
+<polyline points="218.00,374.00 218.00,14.00"/>
+</g>
+<g class="worldline" fill="none" stroke="#2a78d6" stroke-width="2.00" stroke-linejoin="round">
+<title>Ship, out</title>
+<polyline points="110.00,374.00 218.00,194.00"/>
+</g>
+<g class="ticks" fill="#006d00" stroke="#fcfcfb" stroke-width="1.50">
+<title>Home clock</title>
+<circle cx="110.00" cy="374.00" r="3.00"/>
+<circle cx="110.00" cy="338.00" r="3.00"/>
+<circle cx="110.00" cy="302.00" r="3.00"/>
+<circle cx="110.00" cy="266.00" r="3.00"/>
+<circle cx="110.00" cy="230.00" r="3.00"/>
+<circle cx="110.00" cy="194.00" r="3.00"/>
+<circle cx="110.00" cy="158.00" r="3.00"/>
+<circle cx="110.00" cy="122.00" r="3.00"/>
+<circle cx="110.00" cy="86.00" r="3.00"/>
+<circle cx="110.00" cy="50.00" r="3.00"/>
+<circle cx="110.00" cy="14.00" r="3.00"/>
+</g>
+<g class="ticks" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.50">
+<title>Ship clock</title>
+<circle cx="110.00" cy="374.00" r="3.00"/>
+<circle cx="137.00" cy="329.00" r="3.00"/>
+<circle cx="164.00" cy="284.00" r="3.00"/>
+<circle cx="191.00" cy="239.00" r="3.00"/>
+<circle cx="218.00" cy="194.00" r="3.00"/>
+</g>
+<g class="event" fill="#0b0b0b" stroke="#fcfcfb" stroke-width="1.50">
+<circle cx="218.00" cy="194.00" r="4.00"/>
+</g>
+<g class="labels" font-size="11.00">
+<text x="227.00" y="198.00" text-anchor="start" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">Turn</text>
+<text x="227.00" y="198.00" text-anchor="start" fill="#0b0b0b">Turn</text>
+<text x="102.00" y="342.00" text-anchor="end" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">1</text>
+<text x="102.00" y="342.00" text-anchor="end" fill="#52514e">1</text>
+<text x="102.00" y="306.00" text-anchor="end" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">2</text>
+<text x="102.00" y="306.00" text-anchor="end" fill="#52514e">2</text>
+<text x="102.00" y="270.00" text-anchor="end" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">3</text>
+<text x="102.00" y="270.00" text-anchor="end" fill="#52514e">3</text>
+<text x="102.00" y="234.00" text-anchor="end" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">4</text>
+<text x="102.00" y="234.00" text-anchor="end" fill="#52514e">4</text>
+<text x="102.00" y="198.00" text-anchor="end" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">5</text>
+<text x="102.00" y="198.00" text-anchor="end" fill="#52514e">5</text>
+<text x="102.00" y="162.00" text-anchor="end" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">6</text>
+<text x="102.00" y="162.00" text-anchor="end" fill="#52514e">6</text>
+<text x="102.00" y="126.00" text-anchor="end" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">7</text>
+<text x="102.00" y="126.00" text-anchor="end" fill="#52514e">7</text>
+<text x="102.00" y="90.00" text-anchor="end" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">8</text>
+<text x="102.00" y="90.00" text-anchor="end" fill="#52514e">8</text>
+<text x="102.00" y="54.00" text-anchor="end" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">9</text>
+<text x="102.00" y="54.00" text-anchor="end" fill="#52514e">9</text>
+<text x="145.00" y="333.00" text-anchor="start" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">1</text>
+<text x="145.00" y="333.00" text-anchor="start" fill="#52514e">1</text>
+<text x="172.00" y="288.00" text-anchor="start" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">2</text>
+<text x="172.00" y="288.00" text-anchor="start" fill="#52514e">2</text>
+<text x="199.00" y="243.00" text-anchor="start" fill="#fcfcfb" stroke="#fcfcfb" stroke-width="3.00" stroke-linejoin="round">3</text>
+<text x="199.00" y="243.00" text-anchor="start" fill="#52514e">3</text>
+</g>
+<g class="axis x" stroke="#898781" stroke-width="1.00" fill="#52514e" font-size="11.00" text-anchor="middle">
+<line x1="110.00" y1="374.00" x2="110.00" y2="379.00"/>
+<text x="110.00" y="393.00" stroke="none">0</text>
+<line x1="182.00" y1="374.00" x2="182.00" y2="379.00"/>
+<text x="182.00" y="393.00" stroke="none">2</text>
+<line x1="254.00" y1="374.00" x2="254.00" y2="379.00"/>
+<text x="254.00" y="393.00" stroke="none">4</text>
+<text class="axis-title" x="164.00" y="412.00" font-size="12.00" stroke="none">x (ly)</text>
+</g>
+<g class="axis t" stroke="#898781" stroke-width="1.00" fill="#52514e" font-size="11.00" text-anchor="end">
+<line x1="51.00" y1="374.00" x2="56.00" y2="374.00"/>
+<text x="48.00" y="378.00" stroke="none">0</text>
+<line x1="51.00" y1="302.00" x2="56.00" y2="302.00"/>
+<text x="48.00" y="306.00" stroke="none">2</text>
+<line x1="51.00" y1="230.00" x2="56.00" y2="230.00"/>
+<text x="48.00" y="234.00" stroke="none">4</text>
+<line x1="51.00" y1="158.00" x2="56.00" y2="158.00"/>
+<text x="48.00" y="162.00" stroke="none">6</text>
+<line x1="51.00" y1="86.00" x2="56.00" y2="86.00"/>
+<text x="48.00" y="90.00" stroke="none">8</text>
+<line x1="51.00" y1="14.00" x2="56.00" y2="14.00"/>
+<text x="48.00" y="18.00" stroke="none">10</text>
+<text class="axis-title" x="24.00" y="194.00" transform="rotate(-90 24.00 194.00)" font-size="12.00" text-anchor="middle" stroke="none">t (yr)</text>
+</g>
+</svg>

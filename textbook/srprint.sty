@@ -1,0 +1,24 @@
+\ProvidesPackage{srprint}
+\definecolor{sea}{HTML}{006960}
+\definecolor{night}{HTML}{132E3B}
+\renewcommand{\maketitle}{%
+\thispagestyle{empty}\begingroup\setlength{\parindent}{0pt}
+\noindent{\color{sea}\sffamily\bfseries SR KIT\hfill COURSE BOOK\par}
+\noindent{\color{sea}\rule{\dimexpr\linewidth-10.1pt\relax}{.8pt}\par}
+\vspace{14mm}
+{\color{night}\fontsize{48}{54}\selectfont\bfseries Special Relativity\par}
+\vspace{3mm}
+{\color{sea}\Large\itshape A first course in spacetime geometry\par}
+\vfill
+\noindent\includegraphics[width=\dimexpr\linewidth-10.1pt\relax]{art/cover.pdf}\par
+\vfill
+{\color{sea}\noindent\rule{\dimexpr\linewidth-10.1pt\relax}{.8pt}\par}
+{\sffamily\small\noindent Based on the lessons by TonyXTYan\hfill TeXCast\par}
+\endgroup\clearpage}
+\setcounter{tocdepth}{1}
+\addtokomafont{section}{\color{sea}}
+\hypersetup{pdftitle={Special Relativity},pdfauthor={Based on the course by TonyXTYan},colorlinks=true,linkcolor=sea,urlcolor=sea}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\sfdefault}{lmss}
+\unsettoc{toc}{totoc}
+\counterwithout*{sidenote}{chapter}
