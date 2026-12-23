@@ -64,15 +64,15 @@ centre instead would take 0.3 years longer.
   11.744 years at home, 7.084 on board.
 - **The horizon** of a ship holding 1 g from rest at home: light sent from home after c/g =
   0.969 years never reaches it.
-- **The diamond** (slide 11) maps the null coordinates u = t − x and v = t + x through
+- **The diamond** (slide 13) maps the null coordinates u = t − x and v = t + x through
   f(q) = s₀ arctan(q/s₀) and draws (f(v) − f(u))/2 across, (f(u) + f(v))/2 up, so light stays at 45°.
   The slider moves s₀ from infinity (no squeeze) down to 2L/π, where L = 5 years; at full squeeze
   every line of constant t or x ends on the diamond's edge. The ship's worldline ends on future
   null infinity at u = c/g, which is the horizon line; a flash sent from home at time t_e < c/g
   meets it at t = t_e(2 − g t_e)/(2(1 − g t_e)).
-- **The whole ride** (slide 12) is SR Kit's own preset, flip-and-burn at 1 g to the Galactic
+- **The whole ride** (slide 14) is SR Kit's own preset, flip-and-burn at 1 g to the Galactic
   centre, 26,000 ly: 19.757 years on board, 26,001.94 in the Galaxy, peak γ 13,421.
-- **The four charts** (slide 7) are SR Kit's: the Galaxy's frame, the momentarily comoving
+- **The four charts** (slide 8) are SR Kit's: the Galaxy's frame, the momentarily comoving
   inertial frame, radar time and distance on the ship's own clock, and the past light cone.
 - The light clock's light is slowed on screen; the ratio of the ticks (γ = 1.25) is exact.
 
@@ -80,4 +80,4 @@ centre instead would take 0.3 years longer.
 
 Text CC BY 4.0, code MIT, © 2026 TonyXTYan. The sky contains information from the SIMBAD
 database, operated at CDS, Strasbourg, France, made available under the ODbL; star names from
-the IAU Catalog of Star Names (CC BY). Slides 7, 9 and 12 show SR Kit's Relativistic Navigator panels (MIT).
+the IAU Catalog of Star Names (CC BY). Slides 8 and 14 show SR Kit's Relativistic Navigator panels (MIT).

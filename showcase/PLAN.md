@@ -1,5 +1,8 @@
 # Showcase: "Everything moves at the speed of light"
 
+**The first plan, kept for the record.** The talk has since been [reworked](OVERHAUL.md): it is now "How far could you go in one
+lifetime?", with 17 slides, listed in [`README.md`](README.md).
+
 One standalone talk on special relativity, built to show what SR Kit and TeXCast can do
 together. It sits beside the eight lessons and does not replace them.
 

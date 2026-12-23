@@ -95,6 +95,7 @@ part of it. The second hook still fits inside it as the final reveal ("and here 
 ## What TeXCast would need
 
 - Per-key durations within one step (gap 12), so a slow glide and a quick switch can share a step.
+  *(Possible already: write `at=` twice for the step, each with its own `duration`.)*
 - A carried hand-off between two different components (sky to diagram), not only between two of
   the same kind.
 - A persistent overlay across slides (the odometer), with its values tweened per step.
