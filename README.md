@@ -129,7 +129,7 @@ SR Kit, the Relativistic Navigator (TonyXTYan/demo_SRKit_Navigator, which left S
 
 ```sh
 git -C vendor/SRKit pull origin main
-git -C vendor/Navigator pull origin main
+git -C vendor/Navigator pull origin claude/dev
 git -C vendor/TeXCast pull origin main
 ./build.sh && git add vendor && git commit -m "Update SR Kit, the Navigator and TeXCast"
 ```

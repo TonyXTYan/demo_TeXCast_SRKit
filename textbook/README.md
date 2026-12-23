@@ -12,7 +12,7 @@ Use a recent full TeX Live installation with pdfLaTeX and latexmk, LaTeXML (test
 
     sh build.sh
 
-The main course build copies the reviewed HTML and PDF in [docs/textbook](../docs/textbook/) to the public site. It does not regenerate the book. To refresh that snapshot, use kaobook on TEXINPUTS and set TEXCAST_ROOT to a checkout of TeXCast's main branch (tried with bbadc3c) and TEXCAST_CONVERTER to latexml. TeXCast otherwise uses latexml-oxide when it is installed, and the book's srprint.sty.ltxml is written for LaTeXML. The original course submodule only builds the slides. After building and testing the book, run these commands from this directory.
+The main course build copies the reviewed HTML and PDF in [docs/textbook](../docs/textbook/) to the public site. It does not regenerate the book. To refresh that snapshot, use kaobook on TEXINPUTS and set TEXCAST_ROOT to a checkout of TeXCast's main branch (tried with bbadc3c) and TEXCAST_CONVERTER to latexml. TeXCast otherwise uses latexml-oxide when it is installed, and the book's srprint.sty.ltxml is written for LaTeXML. The copy in `vendor/TeXCast` builds the slides; it is newer than bbadc3c and has not been tried on the book. After building and testing the book, run these commands from this directory.
 
     cp build/relativity.html ../docs/textbook/index.html
     cp build/relativity.pdf ../docs/textbook/relativity.pdf
