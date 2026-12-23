@@ -19,6 +19,7 @@ cd "$root"
 
 # the stills' browser, asked not to animate (see tools/chrome-stills.sh)
 for c in "${CHROME:-}" google-chrome google-chrome-stable chromium chromium-browser chrome; do
+  case $c in */chrome-stills.sh) continue;; esac   # CHROME is this already, set by a build around this one
   if [ -n "$c" ] && command -v "$c" >/dev/null 2>&1; then
     export CHROME_FOR_STILLS="$c" CHROME="$root/tools/chrome-stills.sh"; break
   fi
