@@ -8,6 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30   # a full build takes 8 to 15
     steps:
       - uses: actions/checkout@v4
         with:
