@@ -102,7 +102,7 @@ Every lesson ends on a "Where next" slide ([`lessons/course.tex`](lessons/course
 links to the next lesson, the previous one and the contents. They are TeXCast deck links
 (`\DeckLink`): the slides PDF opens the other lesson's PDF, and the HTML player its HTML.
 
-CI runs the same build on every push, checks that the figures are deterministic, that the
+CI runs the same build on every push to `main` and every pull request, checks that the figures are deterministic, that the
 Navigator stills were drawn and that every lesson links to its neighbours
 ([`tools/check_links.py`](tools/check_links.py)), and keeps
 the PDFs and HTML as a build artifact. What TeXCast lacked while building these lessons is
@@ -152,5 +152,5 @@ The submodules keep their own licences: SR Kit is MIT, TeXCast is LPPL 1.3c.
   available under the ODbL; star names are from the IAU Catalog of Star Names (CC BY). Each
   slide that shows the Navigator credits this.
 - The PDF sky in lesson 6 uses 400 made-up, evenly spread stars, not star data.
-- The showcase's sky (slides 1, 7, 8 and 12) draws SR Kit's star table, with the same SIMBAD
-  (ODbL) and IAU credits, given on those slides and on the last one.
+- The showcase's sky (slides 1, 9, 10, 11 and 17) draws SR Kit's star table, with the same SIMBAD
+  (ODbL) and IAU credits, given on slides 8 to 11 and 14 and on the last one.
