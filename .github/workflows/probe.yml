@@ -5,11 +5,9 @@ jobs:
   probe:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy: {fail-fast: false, matrix: {how: [old, new, wrap], n: [1, 2, 3, 4]}}
+    strategy: {fail-fast: false, matrix: {how: [pics], n: [1, 2]}}
     steps:
       - uses: actions/checkout@v4
         with: {submodules: true}
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends librsvg2-bin
       - run: bash probe/probe.sh ${{ matrix.how }}
-      - uses: actions/upload-artifact@v4
-        with: {name: 'pics-${{ matrix.how }}-${{ matrix.n }}', path: /tmp/pics, retention-days: 1}
