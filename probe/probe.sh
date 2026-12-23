@@ -1,15 +1,9 @@
 #!/bin/bash
-# Temporary: where does the first Chrome start of a build wait? (removed before the pull request)
-cd lessons/05-galaxy; S=../../vendor/TeXCast/tools/html/stills.js
-google-chrome --version; ls -la "$(command -v google-chrome)"; tail -20 /opt/google/chrome/google-chrome
-case $1 in plain) ;; profile) printf '#!/bin/sh\nexec google-chrome --user-data-dir="$(mktemp -d)" --no-first-run --disable-background-networking --disable-component-update --disable-sync --disable-extensions "$@"\n' >/tmp/c; chmod +x /tmp/c; export CHROME=/tmp/c;; esac
-t0=$(date +%s); node $S ../../probe/deck.jsonl . /tmp/stills >/tmp/out 2>&1 & n=$!
-seen=
-while kill -0 $n 2>/dev/null; do sleep 2; t=$(( $(date +%s)-t0 ))
-  if [ $t -ge 45 ] && [ -z "$seen" ] || [ $t -ge 170 -a "$seen" = 1 ]; then seen=$((${seen:-0}+1)); echo "=== still going after $t s"
-    ls -la /tmp/stills; ps -eo pid,ppid,etimes,stat,wchan:30,args --forest | grep -v '\]$' | cut -c1-330 | tail -40
-    sudo ss -tnp | cut -c1-200
-    for p in $(pgrep -f 'chrome|node'); do echo "-- $p $(tr '\0' ' ' </proc/$p/cmdline | cut -c1-90)"; sudo ls -l /proc/$p/fd 2>/dev/null | grep -E 'pipe|socket' | awk '{print $9,$11}' | head -5 | tr '\n' ' '; echo; done
-  fi; [ $t -gt 240 ] && { echo "=== given up at $t s"; pkill -f chrome; sleep 2; kill $n; break; }
-done
-echo "=== $1: $(( $(date +%s)-t0 )) s"; cat /tmp/out; ls -la /tmp/stills
+node probe/pages.js; google-chrome --version; nproc
+B="--headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --force-device-scale-factor=1 --window-size=721,481 --enable-logging=stderr"
+case $1 in now) X="--virtual-time-budget=3000";; still) X="--virtual-time-budget=3000 --force-prefers-reduced-motion";; real) X="--timeout=3000";; esac
+bad=0; for i in 1 2 3 4 5; do for f in tc-component-1-2 tc-component-2-1; do t=$(date +%s%N); rm -f /tmp/o.png
+  timeout -k 2 20 google-chrome $B $X --screenshot=/tmp/o.png file:///tmp/$f.html >/tmp/log 2>&1; rc=$?
+  echo "RESULT $1 $f rc=$rc $(( ($(date +%s%N)-t)/1000000 )) ms, png $(md5sum /tmp/o.png 2>/dev/null | cut -c1-8), $(grep -c 'CONSOLE' /tmp/log) logs, last: $(grep CONSOLE /tmp/log | tail -1 | grep -o '"[^"]*"' | head -1)"
+  [ $rc = 0 ] || { bad=$((bad+1)); [ $bad = 1 ] && { grep CONSOLE /tmp/log | grep -o '"[^"]*"' | head -12; echo ...; grep CONSOLE /tmp/log | grep -o '"[^"]*"' | tail -5; }; pkill -9 -f chrome; }
+done; done; echo "TOTAL $1: $bad of 10 stalled"
