@@ -47,13 +47,14 @@ scenes against SR Kit). See [`showcase/README.md`](showcase/README.md).
 
 Lessons 5 to 8 show panels of SR Kit's Relativistic Navigator (the sky, the maps, the
 spacetime charts and the histories), drawn by SR Kit itself: SR Kit ships them as components,
-[`srkit-views.js`](https://github.com/TonyXTYan/SRKit/blob/main/navigator/README.md#views), and
+[`srkit-views.js`](https://github.com/TonyXTYan/demo_SRKit_Navigator/blob/main/README.md#views) (from the
+Navigator's own repository, pinned in `vendor/Navigator`), and
 [`web/srkit-texcast.js`](web/srkit-texcast.js) registers each as a TeXCast component
 (`srkit-sky`, `srkit-map`, ...). `\NavView` in [`lessons/navigator.tex`](lessons/navigator.tex)
 places one, opened on one of the Navigator's "Things to try" presets; TeXCast tweens its ship
 time, so the ship flies between steps in the HTML player, and the PDFs show a still of each
 step, drawn by the same code in a headless Chrome. The preset numbers follow the order of the
-Navigator's list in the pinned SR Kit, so check them when SR Kit moves. The full Navigator,
+Navigator's list in the pinned Navigator, so check them when `vendor/Navigator` moves. The full Navigator,
 with [`web/play.html`](web/play.html), which opens a preset by number (`play.html?preset=7`),
 is still published in the site's `navigator/` folder, and slides link to it.
 
@@ -123,12 +124,14 @@ listed in [`docs/TEXCAST_GAPS.md`](docs/TEXCAST_GAPS.md). A second workflow publ
 
 ## Versions
 
-SR Kit and TeXCast are pinned as git submodules in `vendor/`. To move to newer versions:
+SR Kit, the Relativistic Navigator (TonyXTYan/demo_SRKit_Navigator, which left SR Kit on 15 December
+2026) and TeXCast are pinned as git submodules in `vendor/`. To move to newer versions:
 
 ```sh
 git -C vendor/SRKit pull origin main
+git -C vendor/Navigator pull origin claude/dev
 git -C vendor/TeXCast pull origin main
-./build.sh && git add vendor && git commit -m "Update SR Kit and TeXCast"
+./build.sh && git add vendor && git commit -m "Update SR Kit, the Navigator and TeXCast"
 ```
 
 ## Licence
@@ -141,7 +144,8 @@ git -C vendor/TeXCast pull origin main
 
 Copyright (c) 2026 TonyXTYan.
 
-The submodules keep their own licences: SR Kit is MIT, TeXCast is LPPL 1.3c.
+The submodules keep their own licences: SR Kit and the Navigator are MIT (the Navigator's star table is ODbL),
+TeXCast is LPPL 1.3c.
 
 ## Credits
 

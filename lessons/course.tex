@@ -5,6 +5,9 @@
 % lesson's PDF, and the HTML player opens its HTML. Paths are relative and follow the
 % course site's layout (site/lessons/<dir>/lesson.*, contents at site/index.html), which
 % ./build.sh also assembles locally in site/.
+% The HTML player inverts slides on a device in dark mode, which would turn the Navigator's night skies into
+% black stars on white. So the slides stay as they are drawn.
+\tcSetDark{keep}
 \newcommand\CourseLesson[3]{% number, directory, title
   \expandafter\def\csname CourseDir#1\endcsname{#2}%
   \expandafter\def\csname CourseTitle#1\endcsname{#3}}

@@ -2,7 +2,7 @@
    Started as a copy of showcase/scenes.js (version 1, which stays as it is); v2 adds sc-road, the ladder's goal
    and lightup, the twins' "now" lines, and a plain background (no off-centre glow).
    Part of demo_TeXCast_SRKit. MIT licence (see LICENSE).
-   Load after vendor/SRKit/navigator/srkit-views.js, which brings SR Kit (window.SRKit) and the star table.
+   Load after vendor/Navigator/srkit-views.js, which brings SR Kit (window.SRKit) and the star table.
 
    Every scene draws on a canvas that covers its box, in millimetres of the slide (x right, y up from the
    bottom left), so drawings line up with text that showcase.tex places on the same 160 x 90 mm canvas.

@@ -2,7 +2,7 @@
 
 A running list, kept while building the lessons and the showcase, of what [TeXCast](https://github.com/TonyXTYan/TeXCast)
 didn't do, how this demo worked around it, and what TeXCast could add. Started against TeXCast v0.1.0; rows marked *built* are now on TeXCast's main (unreleased).
-The TeXCast pinned in `vendor/` is from 14 December 2026, so row 16 needs a newer one. Last checked against TeXCast on 23 December 2026.
+The TeXCast pinned in `vendor/` (b253f0e, 24 December 2026) has all of them. Last checked against that one.
 
 | # | Gap | Workaround here | Suggested TeXCast feature | Size |
 |---|-----|-----------------|---------------------------|------|
@@ -21,7 +21,7 @@ The TeXCast pinned in `vendor/` is from 14 December 2026, so row 16 needs a newe
 | 13 | (Showcase.) Labels inside a live scene (i⁺, ℐ⁺ on the Penrose diamond) can't be typeset by LaTeX, because the scene moves them every frame. | The scene drew Unicode labels on the canvas. | **Built** (TeXCast decision 39): `\Label` sets a label with LaTeX on a point the component reports with `anchors()`; the player follows the point every frame, and PDFs place it from points written beside the stills. Slide 13 names the diamond's corners this way. | Built |
 | 14 | (Showcase.) A component that animates its own change between two key values (the chart morph) has no in-between pages in the PDF: `-T N` pages only see the tweened keys, and a `switch` key has none. | None needed: the PDF shows the key steps. | A component could expose a `progress` parameter so `-T N` can draw its own in-betweens. Only if a handout ever needs it. | Medium |
 | 15 | (Showcase.) The presenter window showed still pictures of each step, so a slide built on a live figure showed an empty box there, and glides, morphs and slider moves didn't show. | None. | **Built** (TeXCast decision 40): the current and next views are the deck itself in frames, following the slides window live. | Built |
-| 16 | (Showcase v2.) A caption that changes every step, like a subtitle, is written as `\Only{1}{..}\Only{2}{..}`, and every `\Only` has an end, so the handout (a slide's final state) shows no caption at all. | `\Last{n}{..}` in `showcase-v2.tex`: the last step's caption is `\Anim[preset=only,from=n]`, so the handout keeps that one. | *Built* (TeXCast decision 49): `\Caption{..}` puts a caption on each step, and handouts show the last one, or all of them in order with `\tcSetCaptions{handout=all}`. The showcase still uses `\Last`, until the pinned TeXCast moves. | Built |
+| 16 | (Showcase v2.) A caption that changes every step, like a subtitle, is written as `\Only{1}{..}\Only{2}{..}`, and every `\Only` has an end, so the handout (a slide's final state) shows no caption at all. | None now: showcase v2 uses `\Caption`. It had a macro of its own for this, `\Last`. | *Built* (TeXCast decision 49): `\Caption{..}` puts a caption on each step, and handouts show the last one, or all of them in order with `\tcSetCaptions{handout=all}`. | Built |
 | 17 | (Showcase v2.) A full-bleed slide with a subtitle-like caption needs a region for it. | The style `texcast-style-video.tex` defines `caption` with `\tcDefineRegion`, as a style may. | None needed: styles can already add regions, and `\Caption` (row 16) uses one called `caption` by itself. | None |
 
 ## Where it stopped, and what came next

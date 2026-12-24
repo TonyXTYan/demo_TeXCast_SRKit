@@ -1,6 +1,6 @@
 /* scenes.js: the live scenes of the showcase talk, as TeXCast components.
    Part of demo_TeXCast_SRKit. MIT licence (see LICENSE).
-   Load after vendor/SRKit/navigator/srkit-views.js, which brings SR Kit (window.SRKit) and the star table.
+   Load after vendor/Navigator/srkit-views.js, which brings SR Kit (window.SRKit) and the star table.
 
    Every scene draws on a canvas that covers its box, in millimetres of the slide (x right, y up from the
    bottom left), so drawings line up with text that showcase.tex places on the same 160 x 90 mm canvas.
