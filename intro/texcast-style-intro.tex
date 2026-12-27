@@ -1,0 +1,11 @@
+% The SVG component owns all illustration and lettering, so the TeXCast slide has no furniture.
+% Works with either LuaLaTeX or pdfLaTeX (the SVG's visual type is independent of TeX fonts).
+\providecommand\tcStyleHead[3]{}
+\providecommand\tcStyleMeta[2]{}
+\input{texcast-style-default.tex}
+\definecolor{tcCanvas}{HTML}{08090B}
+\definecolor{tcInk}{HTML}{F3EDE2}
+\iftexcast@beamer
+\setbeamercolor{background canvas}{bg=tcCanvas}
+\setbeamercolor{normal text}{fg=tcInk}
+\fi
