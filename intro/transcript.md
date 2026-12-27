@@ -1,27 +1,15 @@
-# Transcript and visual description
+# The clock that went to Proxima
 
-- **0–5 s.** An outline of a stationary train carriage in cyan. An amber
-  photon bounces between two mirrors in its central window. Each return
-  increments its counter. The train glides away into the next view.
-- **5–10 s.** The viewpoint is the platform. Two identical ideal light clocks
-  are shown. The platform clock's path is vertical; the train's tilted path
-  is longer at the same light speed. At 0.6c the Lorentz factor is 1.25, so
-  five complete platform ticks correspond to four aboard. Hold this comparison.
-- **10–15 s.** The carriage outline becomes a spacecraft around the same
-  photon and mirrors. The tracks become a schematic route from Earth to
-  Proxima. This is a visual match-cut, not a physical transformation of
-  velocities. Both clocks are reset when the separate trip starts at rest.
-- **15–22 s.** A flat-spacetime, rest-to-rest journey of 4.2465 light-years
-  at constant magnitude 1g proper acceleration. The spacecraft accelerates,
-  turns at half distance and brakes, with reversed proper acceleration.
-  The path's positions, speed and two elapsed-time counters use the
-  validated SRKit motion; the film's time compression is illustrative.
-  The tiny onboard light clock is a repeated visual motif, not years of
-  individual physical bouncing cycles shown at real time.
-- **22–25 s.** The spacecraft arrives at rest. The endpoint-frame clock
-  shows 5.873 years and the ship's proper-time clock 3.542 years. The SRKit
-  wordmark appears: one journey, two elapsed times.
+Silent, continuous shot. For reduced motion, display the final still and offer Play.
 
-Silent film; every explanatory label is visible. A static poster covers the
-final state for reduced-motion viewing. The model is idealized and does not
-imply a realizable propulsion system or actual stellar relative motion.
+**0–4 seconds** An amber pulse bounces between two horizontal mirrors in a cyan railway carriage. The camera pulls back to reveal wheels, sleepers and a green clock on the platform.
+
+**4–11 seconds** Both light clocks have the same mirror spacing. Count one tick at each reflection. In the platform frame the moving pulse must cross the same gap while travelling sideways. Its amber zigzag marks earlier reflections. At 0.60 c, the platform counts five ticks while the train counts four. The Lorentz factor is 1.25.
+
+**11–17 seconds** The carriage slows to rest. Wheels retract, fins extend and the rail becomes a line from Earth to Proxima. The mirrors stay in the same window. Both voyage counters start at zero. The change of vehicle and scale connects two separate examples.
+
+**17–30 seconds** An ideal trip spans 4.2465 light-years. The ship accelerates at 1 g of proper acceleration, turns near the middle and brakes to rest. At halfway its speed reaches about 0.950 c. Green measures time in the shared rest frame of Earth and Proxima. Cyan measures time aboard.
+
+**30–34 seconds** The ship rests above the red star. The SRKit name appears alongside it. Earth has counted 5.873 years and the ship 3.542 years.
+
+The model assumes flat spacetime and stationary endpoints. The drawing turns gradually to show an ideal instantaneous acceleration reversal. The clock pulse during flight illustrates ship time at a compressed scale. This is a calculation of elapsed time, with no assumptions about an available propulsion system.

@@ -1,13 +1,13 @@
-% One uninterrupted 25-second figure, using the same script as the frame renderer.
+% One uninterrupted 34-second figure, using the same script as the frame renderer.
 % Demo_TeXCast_SRKit, MIT code and CC BY 4.0 text. No audio.
 \documentclass[aspectratio=169]{beamer}
 \usepackage[short,style=intro]{texcast}
 \tcSetDark{keep}
 \tcSetControls{prev,next,play,motion}
 \begin{document}
-\begin{tcslide}[steps=2,layout=plain,name=proxima]{}
+\begin{tcslide}[steps=2,transition=none,layout=plain,name=proxima]{}
   \Component[in=page,align=south west,width=160,height=90,behind,id=lightclock,
     script={physics.js,scene.js},params={time=0},
-    at={2}{time=25,duration=25,ease=linear}]{srkit-intro}
+    at={2}{time=34,duration=34,ease=linear}]{srkit-intro}
 \end{tcslide}
 \end{document}

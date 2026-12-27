@@ -18,118 +18,175 @@ function poly(points,stroke=C.ink,width=2,fill='none'){put(`<path d="M${points.m
 function circle(x,y,r,fill=C.ink,stroke='none',w=2){put(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`)}
 function rect(x,y,w,h,stroke=C.grid,fill='none',r=8,sw=2){put(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`)}
 function text(x,y,s,size=32,color=C.ink,anchor='start',family='Latin Modern Sans, DejaVu Sans, sans-serif',weight=400){put(`<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${color}">${esc(s)}</text>`)}
-function arrow(x1,y1,x2,y2,color=C.muted,width=3){line(x1,y1,x2,y2,color,width);const a=Math.atan2(y2-y1,x2-x1),r=12;poly([[x2-r*Math.cos(a-.45),y2-r*Math.sin(a-.45)],[x2,y2],[x2-r*Math.cos(a+.45),y2-r*Math.sin(a+.45)]],color,width)}
-function title(k,sub=''){text(640,76,k,42,C.ink,'middle','Latin Modern Roman, Georgia, serif');if(sub)text(640,112,sub,22,C.muted,'middle')}
-const caption=(s)=>text(640,665,s,25,C.ink,'middle');
-const rail=(x1,x2,y,a=1)=>group(()=>{line(x1,y,x2,y,C.grid,3);line(x1,y+14,x2,y+14,C.grid,2);for(let x=x1;x<=x2;x+=42)line(x,y-4,x-10,y+18,C.grid,1)},a);
-function photon(x,y,r=6){circle(x,y,r*2,'#6a4920');circle(x,y,r,C.light);circle(x,y,r*.42,'#fff2bc')}
-function clock(x,y,half,phase,scale=1,{label='',color=C.ship}={}){
-  const z=((phase%1)+1)%1, loc=z<.5?2*z:2*(1-z);
-  const yy=y+half*scale-2*half*scale*loc;
-  rect(x-40*scale,y-half*scale-10*scale,80*scale,2*half*scale+20*scale,color,'none',8*scale,1.5);
-  line(x-28*scale,y-half*scale,x+28*scale,y-half*scale,C.ink,4*scale);
-  line(x-28*scale,y+half*scale,x+28*scale,y+half*scale,C.ink,4*scale);
-  line(x,y-half*scale,x,y+half*scale,C.light,1.2*scale,'5 6');
-  photon(x,yy,5*scale);
-  if(label)text(x,y+half*scale+36*scale,label,22*scale,color,'middle');
-}
-const train=[[-320,-94],[-270,-120],[215,-120],[302,-88],[320,-48],[320,92],[-320,92],[-320,-94]];
-const craft=[[-250,-45],[-160,-78],[62,-72],[218,-27],[290,0],[218,27],[-250,45],[-250,-45]];
-function hull(cx,cy,u=0,scale=1){
-  const q=train.map((p,i)=>[mix(p[0],craft[i][0],u),mix(p[1],craft[i][1],u)]);
-  group(()=>{poly(q,C.ship,3,'#0c1c24');
-    group(()=>{rect(-258,-80,135,90,C.ship,'#0a111a',8,2);rect(-84,-80,168,90,C.ship,'#0a111a',8,2);rect(123,-80,135,90,C.ship,'#0a111a',8,2);
-      for(let x of [-220,-145,145,220])circle(x,105,25,C.bg,C.ship,3);
-      line(-300,66,300,66,C.ship,2);text(0,55,'',20,C.ship,'middle');
-    },1-u);
-    group(()=>{poly([[-190,-25],[-270,-70],[-225,-16],[-190,-16]],C.ship,2,'#0c1c24');poly([[-190,25],[-270,70],[-225,16],[-190,16]],C.ship,2,'#0c1c24');rect(112,-22,78,44,C.ship,'#193544',18,2)},u);
-  },1,`translate(${f(cx)} ${f(cy)}) scale(${f(scale)})`);
-}
-function oneClockFrame(cx,base,cycles,tint,moving){
-  const half=100, phase=((cycles%1)+1)%1, dx=moving?P.beta*P.gamma*half:0, q=phase<.5?2*phase:2*(1-phase);
-  // One complete round trip in the platform frame, x shift = v * gamma * vertical half-trip / c.
-  const x0=cx-dx, endX=x0+2*dx, yTop=base-half/2,yBottom=base+half/2;
-  line(x0-30,yBottom,x0+30,yBottom,C.grid,2,'4 5');line(endX-30,yBottom,endX+30,yBottom,C.grid,2,'4 5');
-  poly([[x0,yBottom],[x0+dx,yTop],[endX,yBottom]],C.light,2);
-  const xp=x0+phase*2*dx, yp=yBottom-q*half;
-  line(xp-32,yTop,xp+32,yTop,tint,4);line(xp-32,yBottom,xp+32,yBottom,tint,4);
-  photon(xp,yp);
-  if(moving){arrow(cx-50,yBottom+46,cx+50,yBottom+46,C.ship,2);text(cx,yBottom+77,'0.6c',21,C.ship,'middle')}
-}
-function stable(t){
-  title('A clock made of light','The same photon, returning to the same mirror.');
-  rail(120,1160,485);
-  const departure=ease((t-3.9)/1.0), cx=640+150*departure;
-  hull(cx,342,0,1);
-  clock(cx,313,73,t*.9,1,{color:C.light});
-  group(()=>arrow(480,513,800,513,C.ship,3),departure);
-  const ticks=Math.floor(t*.9);text(640,568,String(ticks).padStart(2,'0')+' return ticks',31,C.light,'middle','Latin Modern Mono, DejaVu Sans Mono, monospace');
-  caption('Every return to the lower mirror is one tick.');
-}
-function passing(t){
-  const u=clamp((t-5)/4.05), cycles=5*u, moving=cycles/P.gamma;
-  title('Look from the platform','A steady pass at 0.6c, with identical light clocks.');
-  line(640,170,640,574,C.grid,1);
-  text(350,205,'Platform clock',29,C.home,'middle');text(930,205,'Train clock',29,C.ship,'middle');
-  group(()=>{rect(755,237,350,270,C.ship,'#0b1721',22,1.5);line(785,481,1075,481,C.ship,1.5);circle(805,517,15,C.bg,C.ship,2);circle(1055,517,15,C.bg,C.ship,2)},.85);
-  rect(175,237,350,270,C.home,'#0d1914',22,1.5);
-  oneClockFrame(350,353,cycles,C.home,false);oneClockFrame(930,353,moving,C.ship,true);
-  const n0=Math.min(5,Math.floor(cycles+1e-6)), n1=Math.min(4,Math.floor(moving+1e-6));
-  text(350,562,n0+(n0===1?' tick':' ticks'),44,C.home,'middle','Latin Modern Mono, DejaVu Sans Mono, monospace');
-  text(930,562,n1+(n1===1?' tick':' ticks'),44,C.ship,'middle','Latin Modern Mono, DejaVu Sans Mono, monospace');
-  text(640,608,'γ = 1.25',24,C.inv,'middle','Latin Modern Roman, Georgia, serif');
-  caption(u>=1?'Five ticks here. Four ticks aboard.':'Both rays travel at c; the moving clock takes a longer path.');
-}
-function morph(t){
-  const u=ease((t-10.6)/3.1), reset=ease((t-13.65)/1.05);
-  title('Carry the same clock',reset>.5?'New journey: ship and destination initially at rest.':'From a train to a spaceship.');
-  rail(120,1160,485,1-u);
-  group(()=>{line(155,475,1125,475,C.grid,2,'7 8');circle(155,475,7,C.home);circle(1125,475,7,C.ship);text(155,513,'Earth',21,C.home,'middle');text(1125,513,'Proxima',21,C.ship,'middle')},u);
-  hull(640,340,u,1);
-  clock(640,330,mix(73,35,u),mix(4+(t-10)*.65,0,reset),mix(1,.82,u),{color:C.light});
-  group(()=>{text(640,570,'RESET BOTH JOURNEY CLOCKS',24,C.inv,'middle');text(640,610,'0.000 years aboard  ·  0.000 years endpoint time',25,C.ink,'middle')},reset);
-  group(()=>caption('A visual match-cut, not a change of inertial frame.'),1-reset);
-}
-function at(tau){const half=P.shipYears/2,s=Math.min(tau,P.shipYears-tau),phi=P.a*s,x=(Math.cosh(phi)-1)/P.a,t=Math.sinh(phi)/P.a;return tau<=half?{tau,x,t,phi}:{tau,x:P.distance-x,t:P.homeYears-t,phi}}
-function journey(t){
-  const share=clamp((t-15)/7), s=at(P.shipYears*share), cx=mix(156,1124,s.x/P.distance), mid=640, phase=share<.5?'1g acceleration':'1g braking';
-  title('To Proxima, at 1g','Flat spacetime  ·  ideal stationary endpoints  ·  4.2465 light-years');
-  text(258,205,'Endpoint-frame time',26,C.home,'middle');text(258,264,s.t.toFixed(3),61,C.home,'middle','Latin Modern Mono, DejaVu Sans Mono, monospace');text(258,296,'years',23,C.muted,'middle');
-  text(1022,205,'Ship proper time',26,C.ship,'middle');text(1022,264,s.tau.toFixed(3),61,C.ship,'middle','Latin Modern Mono, DejaVu Sans Mono, monospace');text(1022,296,'years',23,C.muted,'middle');
-  clock(640,217,42,s.tau/P.shipYears*7,.85,{color:C.light});
-  text(640,302,'onboard light clock',20,C.light,'middle');
-  line(156,475,1124,475,C.grid,3);line(156,475,cx,475,C.ship,3);line(mid,451,mid,498,C.muted,2,'4 4');
-  circle(156,475,8,C.home);circle(1124,475,8,C.ship);circle(cx,475,4,C.light);
-  text(156,520,'Earth',22,C.home,'middle');text(mid,520,'Turn at half distance',21,C.muted,'middle');text(1124,520,'Proxima',22,C.ship,'middle');
-  text(640,565,`${(s.x).toFixed(3)} / ${P.distance.toFixed(4)} ly   ·   ${Math.tanh(s.phi).toFixed(3)}c`,26,C.ink,'middle','Latin Modern Mono, DejaVu Sans Mono, monospace');
-  const rot=ease((share-.47)/.06)*180;
-  group(()=>hull(0,0,1,.22),1,`translate(${f(cx)} 426) rotate(${f(rot)})`);
-  if(share>.015&&share<.985){
-    const dir=share<.5?1:-1;
-    const ax=clamp(cx+dir*90,102,1178);
-    arrow(clamp(cx+dir*65,102,1178),426,ax,426,C.light,2.5);
+const {sin,cos,PI}=Math, {home:G,ship:B,light:A,ink:I}=C;
+const label=(x,y,s,size=36,c=I)=>text(x,y,s,size,c,'middle','Latin Modern Roman, serif');
+const path=(d,c,w=2,fill='none')=>put(`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${fill}" stroke-linejoin="round"/>`);
+const at=(x,y,s=1,r=0)=>`translate(${x} ${y}) scale(${s}) rotate(${r})`;
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+const tri=p=>Math.abs((p+100)%2-1)*120-60;
+function clock(p,c){
+  const y=tri(p),hit=Math.pow(Math.abs(y/60),12);
+  for(const h of [-60,60]){
+    rect(-33,h-4,66,8,c,'#10222c',4,2);
+    line(-27,h,27,h,I,1.6);
+    group(()=>line(-30,h,30,h,A,7),hit*(y*h>0?1:0));
   }
-  text(640,616,phase+(Math.abs(share-.5)<.025?'  ·  reverse thrust':''),28,C.light,'middle');
-  caption('Constant proper acceleration in magnitude; reverse it halfway.');
+  line(0,-55,0,55,'#805b2e',1.6,'3 5');
+  repeat(12,i=>group(()=>circle(0,tri(p-i*.017),7-i*.45,A),.65-i*.05));
+  circle(0,y,24,'url(#glow)'); circle(0,y,7,A); circle(0,y,4,'#fff9cd');
 }
-function arrive(t){
-  const u=ease((t-22)/.7), word=ease((t-22.7)/.8);
-  // Transition the last scientific panel into a sparse end card, with elapsed years retained.
-  group(()=>journey(22),1-u);
-  group(()=>{text(640,84,'Arrival at rest',32,C.muted,'middle');
-    text(370,180,'Endpoint-frame time',25,C.home,'middle');text(370,242,P.homeYears.toFixed(3)+' yr',60,C.home,'middle','Latin Modern Mono, DejaVu Sans Mono, monospace');
-    text(910,180,'Ship proper time',25,C.ship,'middle');text(910,242,P.shipYears.toFixed(3)+' yr',60,C.ship,'middle','Latin Modern Mono, DejaVu Sans Mono, monospace');
-    line(224,285,1056,285,C.grid,1.5);
-    group(()=>{hull(365,430,1,.55);clock(365,430,27,0,.7,{color:C.light});text(810,462,'SRKit',100,C.ink,'middle','Latin Modern Roman, Georgia, serif');text(810,518,'github.com/TonyXTYan/SRKit',28,C.muted,'middle','Latin Modern Mono, DejaVu Sans Mono, monospace')},word);
-    text(640,640,'One journey. Two elapsed times.',32,C.ink,'middle');
-  },u);
+function hull(m,travel,thrust){
+  const k=(a,b)=>mix(a,b,m);
+  group(()=>{
+    for(const h of [-1,1]){
+      group(()=>{
+        path('M-162 -32 L-231 -115 Q-167 -112 -58 -65Z',B,3,'#10394c');
+        line(-180,-88,-85,-55,B,2);
+      },m,`scale(1 ${h})`);
+    }
+    path('M-158 -33 L-208 -49 L-208 49 L-158 33Z',B,3,'#163043');
+    for(let i=-2;i<=2;i++)line(-201,i*18,-156,i*12,B,2);
+    group(()=>{
+      path('M-209 -35 Q-256 -31 -342 0 Q-256 31 -209 35',A,2,'#492917');
+      path('M-209 -22 L-306 0 L-209 22','#ffe8ad',2,A);
+    },thrust,`translate(-209 0) scale(${thrust} 1) translate(209 0)`);
+  },m);
+  for(const h of [-1,1]){
+    group(()=>{
+      const d=`M${k(-224,-164)} 0 L${k(-224,-164)} ${k(-70,-40)} Q${k(-224,-130)} ${k(-90,-88)} ${k(-200,-10)} -90 L${k(164,8)} -90 Q${k(219,147)} ${k(-90,-88)} ${k(234,249)} ${k(-19,0)} L${k(234,249)} 0`;
+      path(d,B,3,'url(#skin)');
+      path(`M${k(-218,-137)} ${k(-75,-55)} Q0 ${k(-75,-116)} ${k(192,211)} ${k(-75,-16)}`, '#83deff',1.6);
+    },1,`scale(1 ${h})`);
+  }
+  line(k(-221,-161),0,k(231,243),0,'#164055',5);
+  group(()=>{
+    for(const h of [-1,1]){
+      for(let j=0;j<2;j++)rect(h*(99+j*64)-24,-48,48,76,B,'#0b1a23',9,2);
+      line(h*62,-86,h*62,86,B,1.7);
+      for(const x of [h*150,h*106]){
+        group(()=>{
+          circle(0,0,21,C.bg,B,3);
+          circle(0,0,14,'none','#387493',2);
+          repeat(6,i=>line(0,0,14*cos(i*PI/3),14*sin(i*PI/3),B,1.5));
+          circle(0,0,5,B);
+        },1,at(x,110-62*m,1-m,travel/21*180/PI));
+      }
+      line(h*163,110-62*m,h*94,110-62*m,B,5);
+    }
+    line(-212,55,218,55,B,3);
+    line(-222,64,224,64,B,1);
+  },1-m);
+  group(()=>{
+    for(let i=-3;i<=4;i++){
+      const x=i*41,r=84*(1-(x/238)**2);
+      path(`M${x} ${-r} q${x*.15} ${r} 0 ${2*r}`,'#4387a1',1.6);
+    }
+    path('M95 -65 Q161 -54 202 -17 L121 -20Z',B,2,'#0b1a23');
+    for(const x of [-117,-86,104,135])circle(x,11,9,'#0c1a23',B,2);
+  },m);
+  rect(-49,-76,98,152,B,'#091117',14+32*m,3);
+}
+function flight(u){
+  const tau=P.shipYears*u,q=Math.min(u,1-u)*P.shipYears,phi=q*P.a;
+  const x=(Math.cosh(phi)-1)/P.a,t=Math.sinh(phi)/P.a;
+  return {tau,x:u<=.5?x:P.distance-x,t:u<=.5?t:P.homeYears-t,v:Math.tanh(phi)};
 }
 function svg(params,box={width:160,height:90}){
-  const t=clamp(Number(params.time)||0,0,25);shapes=[];
-  const blend=(edge,left,right)=>{const u=ease((t-edge+.18)/.36);group(()=>left(t),1-u);group(()=>right(t),u)};
-  if(t<4.82)stable(t);else if(t<5.18)blend(5,stable,passing);else if(t<9.82)passing(t);else if(t<10.18)blend(10,passing,morph);else if(t<14.82)morph(t);else if(t<15.18)blend(15,morph,journey);else if(t<22)journey(t);else arrive(t);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${box.width}mm" height="${box.height}mm" viewBox="0 0 ${W} ${H}" role="img" aria-label="SRKit: a light clock from train to spaceship, then two elapsed times at Proxima"><rect width="${W}" height="${H}" fill="${C.bg}"/>${shapes.join('')}</svg>`;
+  shapes=[];
+  const t=clamp(+params.time||0,0,34),e=(a,b)=>ease((t-a)/(b-a));
+  const pull=e(.8,4),stop=e(10.8,13.2),m=e(11.7,16.2),space=e(12,17);
+  const u=clamp((t-17)/13),F=flight(u),x=F.x/P.distance,end=e(29.65,31.72);
+  const b=clamp((t-10.8)/2.4);
+  const travel=60*(Math.min(t,10.8)-4+2.4*(b-b**3+.5*b**4));
+  const z=3.19-2.15*pull-.48*space+.13*end;
+  const X=640+pull*(102+.50*travel)-space*675-50*e(10.4,12.45)+800*x-630*end;
+  const Y=360+pull*49-78*space+8*end;
+  const p=(Math.min(t,17)-4)/1.5+u*10;
+  const frame=at(X,Y,z);
+  put(`<defs>
+    <linearGradient id="skin" x2="0%" y2="100%"><stop stop-color="#27607a"/><stop offset=".3" stop-color="#194259"/><stop offset="1" stop-color="#164055"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffd367"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sun"><stop stop-color="#ffce91"/><stop offset=".29" stop-color="#ff7455"/><stop offset=".32" stop-color="#c0402c" stop-opacity=".6"/><stop offset="1" stop-color="#e44827" stop-opacity="0"/></radialGradient>
+  </defs>`);
+  group(()=>repeat(112,i=>{
+    const dx=(i*817.125)%1750-150-(80+35*(i%4))*x-120*end;
+    circle(dx,((i*i*7.1+i*303)%720),.6+i%5*.28,i%4?'#778495':'#e7daba');
+  }),space*.65);
+  const track=Y+z*132;
+  group(()=>{
+    for(let i=-24;i<46;i++){
+      const a=i*52-travel;
+      line(a,134,a-15,148,'#577080',4);
+    }
+    line(-1700,144,1800,144,'#7294ab',2);
+    const station=-365-travel;
+    group(()=>{
+      group(()=>line(0,-116,0,-9,G,4),1-e(3.5,4)+e(11,11.6)); line(0,-157,0,-116,G,4); line(0,-9,0,130,G,4);
+      line(-37,130,37,130,G,5);
+      circle(0,-246,89,'#0c1b18',G,2.5);
+      repeat(60,i=>group(()=>line(0,-84,0,i%5?-80:-75,G,i%5?1:2),1,at(0,-246,1,i*6)));
+      group(()=>clock((t-4)/1.2,G),1,at(0,-246));
+    },1,at(station,0));
+  },1-e(11.5,15.7),frame);
+  const railY=mix(track,473,space);
+  const left=165-620*end,right=1110-606*end;
+  group(()=>line(mix(-20,left,space),railY,mix(1300,right,space),railY,'#7e9cad',2.8),1);
+  group(()=>{
+    circle(left,railY,49,'#0e2726',G,2.8);
+    repeat(5,i=>put(`<ellipse cx="${left}" cy="${railY}" rx="${9+9*i}" ry="49" fill="none" stroke="${G}" stroke-width="1.3"/>`));
+    for(let i=-2;i<=2;i++){
+      const w=Math.sqrt(49**2-(i*16)**2);
+      line(left-w,railY+i*16,left+w,railY+i*16,G,1.4);
+    }
+    circle(right,railY,112,'url(#sun)');
+    repeat(12,i=>group(()=>line(0,36,0,i%3?44:63,'#ff9570',2),1,at(right,railY,1,i*30)));
+    circle(right,railY,31,'none','#ffb58b',2);
+    label(left,railY+100,'Earth',40,G);
+    label(right,railY+100,'Proxima',40,'#ffa47c');
+    group(()=>{
+      label(640,railY+76,'4.2465 ly',44);
+      line(left+51,railY,left+51+(right-left-92)*x,railY,B,4);
+      circle(left+51+(right-left-92)*x,railY,6,B);
+    },1-e(28.7,29.8));
+  },e(13.8,16.9));
+  group(()=>{
+    hull(m,travel,e(17,17.6)*(1-e(22.5,23.1)+e(23.9,24.5))*(1-e(29.3,30)));
+    clock(p,A);
+  },1,at(X,Y,z,-180*e(22.5,24.5)));
+  // The ray's earlier reflection events stay fixed to the platform.
+  group(()=>{
+    const h=clamp((t-4)/6)*4;
+    const point=j=>[(j*90-travel),tri(j)];
+    const pts=repeat(Math.floor(h)+1,point);
+    poly([...pts,point(h)],A,2.6);
+    for(const [a,b] of pts)circle(a,b,4.2,A);
+  },.88*e(4,4.5)*(1-e(10,10.8)),frame);
+  const count=(cx,cy,name,color,n)=>{
+    label(cx,cy,name+'   '+n,39,color);
+    repeat(5,i=>circle(cx-54+i*27,cy+27,7,i<n?color:C.bg,color,2));
+  };
+  group(()=>{
+    count(X+z*(-365-travel),Y-z*66,'Platform',G,Math.floor(clamp((t-4)/6)*5+1e-6));
+    count(X,Y+z*217,'Train',B,Math.floor(clamp((t-4)/6)*4+1e-6));
+  },e(3.6,4.25)*(1-e(10.55,11.07)));
+  group(()=>{
+    label(X,125,`v = ${(P.beta*(1-stop)).toFixed(2)} c`,47,B);
+    group(()=>label(X,186,'γ = 1.25',45),e(7,8)*(1-e(10.4,10.8)));
+  },e(3.7,4.6)*(1-e(13.7,14.6)));
+  group(()=>{
+    for(const [cx,name,c,val] of [[305,'Earth',G,F.t],[975,'Ship',B,F.tau]]){
+      label(cx,77,name,40,c);
+      label(cx,149,val.toFixed(3)+' yr',69,c);
+    }
+    group(()=>{
+      label(640,84,'1 g',43);
+      label(640,144,F.v.toFixed(3)+' c',39,I);
+    },1-e(29.99,30.85));
+  },e(15,16.3));
+  repeat(5,i=>group(()=>label([708,820,942,1036,1093][i],437,'SRKit'[i],171),e(31.45+i*.15,32.35+i*.15)));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${box.width}mm" height="${box.height}mm" viewBox="0 0 ${W} ${H}" role="img" aria-label="A light clock travels from Earth to Proxima"><rect width="${W}" height="${H}" fill="${C.bg}"/>${shapes.join('')}</svg>`;
 }
+
 const component={svg,mount(el,params,box){const update=p=>{el.innerHTML=svg(p,box);const s=el.querySelector('svg');s.style.cssText='display:block;width:100%;height:100%'};update(params);return {update,destroy(){el.replaceChildren()}}}};
 globalThis.TeXCast.component('srkit-intro',component);
 })();

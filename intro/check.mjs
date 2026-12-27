@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Verify every trip/clock value quoted in the TeXCast component against the real SRKit JS/Wasm API.
+import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
@@ -17,13 +18,46 @@ function analytic(tau) {
   const s=Math.min(tau,fb.tau-tau),phi=a*s,x=(Math.cosh(phi)-1)/a,t=Math.sinh(phi)/a;
   return tau<=mid?{x,t,phi}:{x:d-x,t:fb.t-t,phi};
 }
+// Probe the function used by the animation itself, without a browser.
+const env={TeXCast:{component(){}},SRKitIntroPhysics:{shipYears:fb.tau,homeYears:fb.t,distance:d,a}};
+const src=readFileSync(new URL('scene.js',import.meta.url),'utf8');
+const probe=src.replace('function flight(u)','globalThis.sample=flight; function flight(u)')
+ .replace('const frame=at(X,Y,z);','globalThis.pose={X,Y,z,travel,p}; const frame=at(X,Y,z);')
+ .replace('const component={svg,','globalThis.draw=svg; const component={svg,');
+runInNewContext(probe,env);
+const pose=time=>{env.draw({time});return env.pose};
+const start=pose(4),finish=pose(10);
+close(finish.travel-start.travel,360);
+close(finish.p-start.p,4);
+let prior=pose(0),maxStep=0;
+for(let frame=1;frame<=1020;frame++){
+ const next=pose(frame/30);
+ const step=Math.hypot(next.X-prior.X,next.Y-prior.Y);
+ maxStep=Math.max(step,maxStep);
+ assert.ok(step<18 && Math.abs(next.z-prior.z)<.04);
+ assert.ok(next.X-33*next.z>0 && next.X+33*next.z<1280);
+ prior=next;
+}
+console.log('All 1020 camera intervals checked. Largest clock-centre step (pixels)',maxStep);
+close(fb.t,5.872593685); close(fb.tau,3.54209405); close(Math.tanh(peak),.949653947);
+let previous=-1;
 for(let i=0;i<=500;i++){
  const tau=fb.tau*i/500, f=analytic(tau), w=ship.atTau(tau);
+ const drawn=env.sample(i/500);
+ close(drawn.x,w.X[0]); close(drawn.t,w.t); close(drawn.tau,tau); close(drawn.v,w.V[0]);
+ assert.ok(drawn.x>previous); previous=drawn.x;
+ close(drawn.x+env.sample(1-i/500).x,d);
+ if(i===0||i===500)close(drawn.v,0);
+ if(i===250)close(drawn.x,d/2);
  close(f.x,w.X[0]);close(f.t,w.t);close(Math.tanh(f.phi),w.V[0]);
 }
 ship.free();
 const beta=.6,gamma=1/Math.sqrt(1-beta*beta);
 const n=SR.shoot.lightDirection([beta*gamma,0,0],[0,1,0]);
+// One mirror separation is 120 drawing units. On the platform the path is
+// vertical. On the train each reflection advances 60 * 1.5 units.
+close(120/1.2,Math.hypot(120,60*1.5)/1.5);
+close(60/(120/1.2),beta);
 close(n[0],beta);close(n[1],1/gamma);close(Math.hypot(...n),1);
 close((2/n[1])/2,1.25);close(5/gamma,4);
 assert.equal(fb.t.toFixed(3),'5.873');assert.equal(fb.tau.toFixed(3),'3.542');
