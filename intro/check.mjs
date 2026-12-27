@@ -21,8 +21,19 @@ function analytic(tau) {
 // Probe the function used by the animation itself, without a browser.
 const env={TeXCast:{component(){}},SRKitIntroPhysics:{shipYears:fb.tau,homeYears:fb.t,distance:d,a}};
 const src=readFileSync(new URL('scene.js',import.meta.url),'utf8');
+let rayCount=0;
+env.observe=(state,mu,right,up,D,seen)=>{
+ const actual=SR.optics.aberrate([Math.atanh(state.v),0,0],[mu,right,up]);
+ close(actual.D,D);
+ for(let k=0;k<3;k++)close(actual.n[k],seen[k]);
+ rayCount++;
+ return seen;
+};
 const probe=src.replace('function flight(u)','globalThis.sample=flight; function flight(u)')
  .replace('const frame=at(X,Y,z);','globalThis.pose={X,Y,z,travel,p}; const frame=at(X,Y,z);')
+ .replace('return [ray([','return [ray(globalThis.observe(state,mu,L*r*cos(az)/range,L*r*sin(az)/range,D,[')
+ .replace('range/D]),D];','range/D])),D];')
+ .replace('const gauge=mix(z,.68,inside);','const gauge=mix(z,.68,inside); Object.assign(globalThis.pose,{X:clockX,Y:clockY,z:gauge,yaw,pitch,roll,distance});')
  .replace('const component={svg,','globalThis.draw=svg; const component={svg,');
 runInNewContext(probe,env);
 const pose=time=>{env.draw({time});return env.pose};
@@ -36,8 +47,12 @@ for(let frame=1;frame<=1020;frame++){
  maxStep=Math.max(step,maxStep);
  assert.ok(step<18 && Math.abs(next.z-prior.z)<.04);
  assert.ok(next.X-33*next.z>0 && next.X+33*next.z<1280);
+ assert.ok(next.Y-86*next.z>0 && next.Y+86*next.z<720);
+ for(const key of ['yaw','pitch','roll'])assert.ok(Math.abs(next[key]-prior[key])<.03);
  prior=next;
 }
+assert.ok(rayCount>573300);
+console.log('SRKit.optics.aberrate directions and Doppler factors checked',rayCount);
 console.log('All 1020 camera intervals checked. Largest clock-centre step (pixels)',maxStep);
 close(fb.t,5.872593685); close(fb.tau,3.54209405); close(Math.tanh(peak),.949653947);
 let previous=-1;
