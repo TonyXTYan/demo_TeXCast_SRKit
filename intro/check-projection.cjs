@@ -27,7 +27,7 @@ for(let k=0;k<Milky.xyz.length;k+=4){
 assert.equal(field.length,72395);
 let poses=0,rays=0,worst=0,limbError=0,inverted=0,inverseError=0,joinPx=0,hullError=0;
 function verify(t,params={},stride=37){
-  const o=Optical.pose(t,params);
+  const o=Optical.staticPose(t,params);
   const axis=[cos(o.q),-sin(o.q),0],south=[0,0,-1];
   const down=turn(south,cross(south,axis),-o.tilt);
   const forward=turn(axis,cross(down,axis),-o.delta),right=cross(down,forward);
@@ -86,14 +86,14 @@ function verify(t,params={},stride=37){
   }
   poses++;return counts;
 }
-const first=Optical.pose(30.6),last=Optical.pose(34);
+const first=Optical.staticPose(30.6),last=Optical.staticPose(34);
 assert(first.probe&&first.blend===0&&abs(first.f-702)<1e-8&&first.r===Lens.maxKm);
 assert(last.r===100&&abs(last.q-112*deg)<1e-12&&abs(last.tilt-22*deg)<1e-12);
 assert(last.cy===338&&abs(last.f-702)<1e-10&&abs(last.delta-55*deg)<1e-12&&abs(last.cx-(last.ax-2*last.f*Math.tan(last.delta/2)))<1e-12);
 verify(30.6,{},1);
 let peakTurnDeg=0,peakGrowthPx=0,prev=first;
 for(let i=919;i<1020;i++){
-  const t=i/30,o=Optical.pose(t);
+  const t=i/30,o=Optical.staticPose(t);
   peakTurnDeg=max(peakTurnDeg,abs(o.q-prev.q)/deg);
   peakGrowthPx=max(peakGrowthPx,abs(o.radius-prev.radius));
   assert(o.r<=prev.r+1e-6&&o.q>=prev.q&&o.blend>=prev.blend);
@@ -140,17 +140,4 @@ const dummy={lens:last.f,cx:last.cx,cy:last.cy,wide:1};
 Milky.render({phi:0,x:Target[0]},dummy,last,1);
 assert.deepEqual(Milky.last,{primary:16638,secondary:36365,rear:6796});
 
-// The camera move must carry the existing hull, mirrors and bench through
-// the change from the flight's projection to the local observer geometry.
-// Compare the actual SVG paths on either side, at 0.001 px precision.
-function bench(time){
-  const s=scene.svg({time},undefined,false);
-  const paths=Array.from(s.matchAll(/<path [^>]+>/g),m=>m[0])
-    .filter(p=>p.includes('stroke="#5ad2ff"')||p.includes('stroke="#ffb547"'));
-  assert(paths.length>100);
-  return paths;
-}
-const left=bench(30.6-1e-5),right=bench(30.6+1e-5);
-assert.equal(left.length,right.length);
-for(let i=0;i<left.length;i++)assert.equal(left[i],right[i]);
-console.log('Continuous hull and clock paths at joint',left.length);
+// Actual production moving-camera and hull seam tests are in check-orbit-optics.cjs and check-camera.cjs.

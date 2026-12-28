@@ -4,11 +4,11 @@
   <div id="columns">
     <section id="cinema" aria-label="Interactive film">
       <div id="stage"></div>
-      <p id="description" hidden>Two ships compare light clocks. The Blue ship accelerates toward SGR 1806−20 and brakes to rest. A close model view shows starlight bending around the neutron star.</p>
+      <p id="description" hidden>Two ships compare light clocks. The Blue ship accelerates toward SGR 1806−20 and brakes to rest. After reaching 1 au, Blue turns, enters a bound orbit and passes the neutron star at 100 km.</p>
       <div id="transport">
         <button type="button" id="toggle">Play film</button>
         <button type="button" id="back" title="Previous frame" aria-label="Previous frame">‹</button>
-        <input aria-label="Film time" id="seek" type="range" min="0" max="34" value="0" step="any">
+        <input aria-label="Film time" id="seek" type="range" min="0" max="42" value="0" step="any">
         <button type="button" id="forward" title="Next frame" aria-label="Next frame">›</button>
         <button type="button" id="replay" title="Replay film from the start" aria-label="Replay film from the start" hidden>
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -23,7 +23,7 @@
         </button>
       </div>
       <nav id="markers" aria-label="Pause at a moment in the film">
-        <button data-time="10">Two clocks</button><button data-time="14.6">Camera turn</button><button data-time="20.57">Overtake</button><button data-time="23.5">Braking</button><button data-time="33.86">Gravity</button>
+        <button data-time="10">Two clocks</button><button data-time="14.6">Camera turn</button><button data-time="20.57">Overtake</button><button data-time="23.5">Braking</button><button data-time="30">Arrival</button><button data-time="42">Periapsis</button>
       </nav>
     </section>
     <aside id="study" aria-label="Physics sandbox">
@@ -34,20 +34,14 @@
         <div id="facts"></div>
         <p id="hint"></p>
       </div>
-      <div id="playingTools" hidden><p>Pause anywhere to explore the current frame. Both ships’ clocks keep running through the camera move.</p><p id="rate"></p></div>
+      <div id="playingTools" hidden><p>Pause anywhere to explore the current frame. The voyage clocks keep running through the camera move. After the local handoff, Blue and the matched far clock continue.</p><p id="rate"></p></div>
       <section id="arrival" aria-label="Clocks at arrival" hidden>
-        <p id="arrivalNote">Film complete. The clocks continue at one second per second aboard Blue. Pause to explore.</p>
+        <p id="arrivalNote">The orbit continues with changing playback rate and precessing apsides. Pause to explore.</p>
         <table aria-live="off" aria-label="Elapsed years and seconds within each clock’s current minute" aria-describedby="clockUnits">
           <tbody>
-            <tr><th scope="rowgroup">Earth frame</th><th scope="col">Years</th><th scope="col">Seconds</th></tr>
-            <tr class="home"><th scope="row">Earth</th><td id="homeYears"></td><td id="homeSec"></td></tr>
+            <tr><th scope="rowgroup">Matched time</th><th scope="col">Years</th><th scope="col">Seconds</th></tr>
+            <tr class="home"><th scope="row">Far clock</th><td id="homeYears"></td><td id="homeSec"></td></tr>
             <tr class="blue"><th scope="row">Blue ship</th><td id="blueYears"></td><td id="blueSec"></td></tr>
-            <tr class="violet"><th scope="row">Violet ship</th><td id="violetYears"></td><td id="violetSec"></td></tr>
-          </tbody>
-          <tbody>
-            <tr><th scope="rowgroup">Seen by Blue</th><th scope="col">Years</th><th scope="col">Seconds</th></tr>
-            <tr class="home"><th scope="row">Earth</th><td id="earthSeenYears"></td><td id="earthSeenSec"></td></tr>
-            <tr class="violet"><th scope="row">Violet ship</th><td id="sourceYears"></td><td id="sourceSec"></td></tr>
           </tbody>
         </table>
         <p id="clockUnits">Years since alignment, rounded. Seconds show each clock’s position within its current minute.</p>
@@ -61,22 +55,22 @@
   <div class="bar"><h2 id="notesTitle">How it works</h2><button type="button" id="closeGuide" autofocus>Close</button></div>
   <p>Play or tap the scene. Pause to keep the exact camera and clock readings on screen. Move a slider by touch or with the arrow keys. Reset edits returns to the paused instant. Resume continues the original take from there.</p>
   <p>Use the film slider or a bookmark to pause at another instant and clear edits. Select Enlarge film for a closer look. Choose Sandbox or press Escape to return. With the scene in focus, Space toggles playback, ← and → step one frame, and Home and End go to either end of the film.</p>
-  <p>This TeXCast scene works offline. Motion begins only on request. Bookmarks and single steps work with reduced motion. Changes stay in this window and leave the recorded film untouched.</p>
+  <p>This TeXCast scene works offline. Motion starts automatically unless reduced motion, a disabled motion parameter, or a time bookmark is supplied. Bookmarks and single steps work with reduced motion. Changes stay in this window and leave the recorded film untouched.</p>
   <h3>After the film</h3>
-  <p>After 34 seconds, the camera settles and the live clocks continue. The film slider stays at the end. Pause to freeze this instant, try the gravity controls or resume the clocks. Replay film starts over. Seeking to the end by hand pauses there. Choose Run clocks to continue. Hiding the tab pauses playback.</p>
-  <p>Each clock reads zero at the opening alignment. Earth frame lists clock readings at events simultaneous in that frame. Seen by Blue lists the readings when the light now reaching Blue left Earth and the Violet ship. Blue’s own clock advances one second per screen second after arrival. Violet keeps coasting, so its two readings can advance at different rates. The close camera does not enter this flat-spacetime timing calculation.</p>
+  <p>The film slider ends at the first 100 km periapsis (42 seconds). The live orbit then continues without resetting the clocks. Playback speeds up on the long approach and slows to milliseconds of ship proper time per screen second near the star. Pause to scrub the orbit stage; Resume restores the paused physical instant, while Replay begins again. Single-step after the first pass is supported.</p>
+  <p>Each clock reads zero at opening alignment. During the SR voyage, Earth frame compares inertial simultaneity and Seen by Blue tracks the light emission events. At the 1 au handoff, the far clock's value is matched to the voyage time, but then follows Schwarzschild asymptotic coordinate time. Blue follows its own continued proper time. The distant Earth and Violet retarded signals are not calculated across that local GR patch and are no longer shown.</p>
   <h3>Two clocks</h3>
   <p>One tick is a one-way light crossing between the mirrors, lasting 0.9333 seconds aboard either ship. Start counting at alignment. Both diagrams advance by equal intervals in their own frames. Each uses its own definition of which events are simultaneous. At 0.90 c, the Two clocks bookmark shows seven complete crossings on the local ship and three on the passing ship in each frame.</p>
   <p>Playback converts screen time to simulated time. Time dilation compares clock rates inside the simulation. As the camera turns, the comparison shifts from simultaneous readings to the signal reaching the Blue ship. The Violet ship’s signal shows its clock at emission. Different points of the hull and light pulse have different travel delays. When individual crossings are too fast to follow, the path lights up. The centre column gives Blue’s simulated time and light crossings per screen second. Each tick is one crossing. The abbreviations d, mo and yr mean a day, a twelfth of a Julian year and a Julian year.</p>
   <h3>From Earth to SGR 1806−20</h3>
   <p>The Blue ship starts from rest, accelerates to halfway and brakes to rest one astronomical unit (au) from the neutron star. We use a nominal distance of <a href="https://arxiv.org/abs/0802.0815" target="_blank" rel="noopener">8.7 kpc</a>. SRKit assumes flat spacetime and stationary endpoints. Distance and speed use Earth’s frame. The outer columns pair the simultaneous Earth-frame readings with the earlier readings seen by Blue. Blue’s own proper time is in the centre, above its signed proper acceleration. Changing the acceleration recalculates the entire idealised voyage.</p>
   <p>Choose Star angles at any point in the flight. Move the trip slider to follow OGLE-BLG-LPV-221456. Its range and its angle from the flight axis change as you pass, even for a stationary observer at the ship’s location. That angular change is parallax. The moving ship also sees relativistic aberration. Angles smaller than 0.01° use arcseconds (″).</p>
-  <h3>Gravity corrections</h3>
-  <p>The timed trip ends 1 au away. The camera then samples static viewpoints near the star. The foreground ship is a model in this close view. Neither the camera move nor the 100 km view models flight or hovering under 1 g thrust.</p>
-  <p>Radius measures distance from the star’s centre. Azimuth turns the view around the star. The final camera places the star 55° off axis. GRKit traces Schwarzschild rays outside an opaque sphere with assumed mass 1.4 solar masses and radius 12 km. The colour of the poles, angular framing and point brightness are illustrative.</p>
-  <p>Choose Direct to see primary images. Behind isolates secondary point images arriving from the front from sources more than 90° off the camera axis. The count includes all such Mira images within the frame before brightness and label masking. Trace a rear ray sets up a 100 km example with a 112° azimuth. The two angles measure source and image directions relative to the camera axis. The quoted clearance is the closest radial coordinate minus 12 km.</p>
+  <h3>Actual elliptical orbit</h3>
+  <p>At 1 au Blue turns for one proper second while a small outward support balances gravity. A prograde tangential burn at 1 g lasts 4.2438 ship seconds, while that support keeps the areal radius at 1 au. The final local speed is 41.6 m/s. Thrust then stops, leaving a stable bound Schwarzschild geodesic with 100 km periapsis and 1 au apoapsis. This is a local GR test particle outside an opaque, spherical 1.4 solar-mass, 12 km star; spin, magnetic fields, tides, propulsion feasibility and galactic gravity are not modeled. The ship and its clock are illustrative glyphs, not to scale.</p>
+  <p>The radial period is about 109.14 days, with 11.74° of apsidal advance. Near periapsis the speed is 0.203 c; the film slows strongly so the millisecond-scale pass is visible. The fixed-focal sky uses the ship’s actual orbital reference event and local velocity. The foreground ship is an illustrative glyph, not a separate offset physical camera. The spherical static ray map comes from GRKit. The local moving observer then aberrates each ray using the SRKit Lorentz convention. Star colour, grid and intensity are illustrative; no full magnetar spectrum or surface light-travel-delay model is claimed.</p>
+  <p>Choose Direct to see primary images. Behind isolates secondary point images arriving from the front when the corresponding unlensed direction in the moving camera is behind. The count includes such Mira images within the frame before brightness and label masking.</p>
   <h3>Milky Way and credits</h3>
-  <p>The sky uses 9,715 bright or nearby stars and 62,680 Mira variables. Directions change with the three-dimensional position and velocity of the ship. The Galactic band shows smoothed angular counts of Mira stars. Brightness reflects catalogue density, including uneven survey coverage. It cannot predict the actual glow or dust structure. Positions are held fixed. Distance estimates, especially near the destination, are uncertain.</p>
+  <p>The sky uses 9,715 bright or nearby stars and 62,680 Mira variables. Directions change with the three-dimensional position and velocity of the ship. The Galactic band shows smoothed angular counts of Mira stars. At arrival directions are approximated at the star centre: the ≤1 AU displacement is negligible compared with the catalogue distances. Brightness reflects catalogue density, including uneven survey coverage. It cannot predict the actual glow or dust structure. Positions are held fixed. Distance estimates, especially near the destination, are uncertain.</p>
   <p>Contains information from the SIMBAD database, operated at CDS, Strasbourg, France, which is made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. See <a href="https://github.com/TonyXTYan/demo_SRKit_Navigator/blob/38ed45894b5bae9ac892215fe1f9cecbafc0c7e4/STAR-DATA.md">Relativistic Navigator</a> for the original selection and terms. We rotate catalogue distances and directions to the flight axes and omit names.</p>
   <p>Mira data from OGLE, University of Warsaw, <a href="https://doi.org/10.5281/zenodo.7472598">Iwanek et al. (2023), Table 1</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We select positive formal distance uncertainties below 15%, transform to the flight axes and smooth the distribution. See the <a href="https://github.com/TonyXTYan/GRKit/blob/72eb4771d8b1689bc2a89bcca076a0595140350f/crates/grkit-web/src/lens.rs">GRKit solver</a> for the light bending calculation.</p>
   <button id="dataDownload">Save the sky catalogue · JSON</button>

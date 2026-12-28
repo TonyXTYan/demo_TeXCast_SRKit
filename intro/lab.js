@@ -3,15 +3,27 @@
 'use strict';
 const $=id=>document.getElementById(id),root=$('deck'),D=TeXCast.deck;
 const end=JSON.parse($('magnetar').dataset.tweens)[0].tracks.time.keys.at(-1).value;
-$('stage').prepend(root);root.setAttribute('role','button');root.setAttribute('aria-describedby','description');root.tabIndex=0;
+const query=new URLSearchParams(location.search),embedded=query.get('embed')==='1';
+if(embedded){
+ $('studio').hidden=true;root.inert=true;root.setAttribute('role','img');
+ root.setAttribute('aria-label','Two light clocks and a bound orbit around magnetar SGR 1806−20');
+}else{
+ $('stage').prepend(root);root.setAttribute('role','button');root.setAttribute('aria-describedby','description');root.tabIndex=0;
+}
 const {tick,meet}=View.comparison,yr=SRKit.units.YEAR,fmt=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const kind=t=>t<=10.75?'clocks':t<16.5?'turn':t<30.6?'trip':'lens';
-const title={clocks:'Two frames',turn:'Into the cockpit',trip:'Acceleration and braking',lens:'Gravity corrections'};
-const timeParam=new URLSearchParams(location.search).get('t');
-let time=clamp(timeParam!==null&&isFinite(+timeParam)?+timeParam:location.hash==='#magnetar.2'?end:0,0,end);
+const kind=t=>t<=10.75?'clocks':t<16.5?'turn':t<30?'trip':'orbit';
+const title={clocks:'Two frames',turn:'Into the cockpit',trip:'Acceleration and braking',orbit:'Elliptical orbit'};
+const timeParam=query.get('t');
+let time=embedded?0:clamp(timeParam!==null&&isFinite(+timeParam)?+timeParam:location.hash==='#magnetar.2'?end:0,0,1000000);
 let playing=false,experiments={},testTime=null,raf=0,origin=0,epoch=0,mark=false,queued=0;
-let tracked='',expanded=false,angles=false;
+let expanded=false,angles=false;
+let ready=false,lastReport=-Infinity;
+function report(force=false,now=performance.now()){
+ if(!embedded||!ready||window===parent||(!force&&now-lastReport<250))return;
+ lastReport=now;
+ parent.postMessage({type:'physics-intro-state',ready:true,playing,time,duration:end,tail:time>=end},location.origin);
+}
 const edited=()=>Object.keys(experiments).length>0||testTime!==null||mark||angles;
 const model=()=>View.variant(experiments.beta,experiments.g);
 const viewTime=()=>testTime??time;
@@ -20,46 +32,21 @@ function formatRate(rate){
  if(rate>=86400)return fmt(rate/86400,1)+' days';
  if(rate>=7200)return fmt(rate/3600,1)+' h';
  if(rate>=90)return fmt(rate/60,1)+' min';
- return fmt(rate,1)+' s';
+ return rate<.1?fmt(rate*1000,2)+' ms':fmt(rate,1)+' s';
 }
-// OGLE-BLG-LPV-221456 is row 5962 in the filtered, zero-based Mira table.
-// Evaluate the two angles from the same camera as the main image, then
-// invert b = r_min / sqrt(1-2M/r_min) on the outer Schwarzschild branch.
+// Distant-star angle example retained in the original SR voyage.
 const mira=5962*4;
-function annotate(svg){
- const o=Optical.pose(viewTime(),experiments),j=mira,D=o.r/9.4607304725808e12;
- const x=Milky.xyz[j]-Target[0]+o.cq*D,y=Milky.xyz[j+1]-o.sq*D,z=Milky.xyz[j+2];
- const r=Math.hypot(x,y,z),m=Optical.map(o,[x/r,-z/r,y/r]);
- if(!m.behind||!m.secondary||m.secondary[2]<=0)throw Error('Rear example outside selected geometry');
- const [a,b,front]=m.secondary,angle=u=>fmt(Math.acos(clamp(u,-1,1))*180/Math.PI)+'°';
- const source=angle(m.front),image=angle(front);
- const M=1.4*1.3271244e20/(299792458**2*1000),impact=r=>r/Math.sqrt(1-2*M/r);
- const ray=impact(o.r)*Math.sin(m.other);
- let lo=12,hi=o.r;
- for(let k=0;k<50;k++){
-   const mid=(lo+hi)/2;
-   if(impact(mid)<ray)lo=mid;else hi=mid;
- }
- tracked='OGLE-BLG-LPV-221456 lies '+source+' off axis. Its second image arrives at '+image+'. The ray passes '+fmt(lo-12)+' km above the model surface in radial coordinates.';
- const leader='M'+(a-8)+' '+b+' L743 407 H523';
- svg.insertAdjacentHTML('beforeend','<g id="picked" fill="none" stroke-linejoin="round" stroke-linecap="round">'+
-   '<g stroke="#081321" stroke-width="5"><path d="'+leader+'"/><circle cx="'+a+'" cy="'+b+'" r="8"/></g>'+
-   '<g stroke="#99fbff" stroke-width="2"><path d="'+leader+'"/><circle cx="'+a+'" cy="'+b+'" r="8"/></g>'+
-   '<text x="522" y="392" fill="#bbfdff" stroke="#081321" stroke-width="6" paint-order="stroke" font-size="31" font-family="Georgia,serif">'+source+' → '+image+'</text></g>');
-}
 function display(){
- root.querySelector('#picked')?.remove();
  D.setUser(0,{lightclock:{time:viewTime(),...experiments}});
- if(mark)annotate(root.querySelector('[data-component="lightclock"] svg'));
 }
 // The slider covers only the recorded camera move. TeXCast time and the
 // clock worldlines continue together when the camera settles at the end.
 const filmTime=()=>Math.min(time,end);
-const playLabel=()=>playing?'Pause':time===end?'Run clocks':time>0?'Resume':'Play film';
-const clockKeys=['home','blue','violet','earthSeen','source'];
+const playLabel=()=>playing?'Pause':time>=end?'Continue orbit':time>0?'Resume':'Play film';
+const clockKeys=['home','blue'];
 const yearText=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function readClocks(){
- const readings=View.clocks(time);
+ const readings=model().clocks(viewTime());
  for(const key of clockKeys){
    const seconds=readings[key],label=yearText.format(seconds/yr);
    if($(key+'Years').textContent!==label)$(key+'Years').textContent=label;
@@ -69,16 +56,17 @@ function readClocks(){
 }
 function transport(){
  const tail=time>=end,txt=filmTime().toFixed(2)+' s';
- $('stamp').value=tail&&playing?'Live':txt;
+ $('stamp').value=tail?(playing?'Live orbit':time.toFixed(2)+' s'):txt;
  $('seek').value=filmTime();$('seek').setAttribute('aria-valuetext',txt+' of '+end+' seconds');
  $('toggle').textContent=playLabel();
- root.setAttribute('aria-label',playing?'Pause to explore':tail?'Continue live clocks':'Play the original film from '+txt);
- $('back').disabled=time<=0;$('forward').hidden=$('forward').disabled=tail;
+ if(!embedded)root.setAttribute('aria-label',playing?'Pause to explore':tail?'Continue live orbit':'Play the original film from '+txt);
+ $('back').disabled=time<=0;$('forward').hidden=false;$('forward').disabled=false;
  $('replay').hidden=!tail;
- $('chapter').textContent=tail&&playing?'Arrival clocks':title[kind(time)];
+ $('chapter').textContent=title[kind(time)];
+ $('arrival').hidden=time<30;
  for(const b of $('markers').children){if(Math.abs(+b.dataset.time-time)<.01)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')}
- if(tail)readClocks();
- else if(playing){
+ if(time>=30)readClocks();
+ if(playing){
     const q=View.elapsed(time);
     $('rate').textContent='1 screen second = '+formatRate(q.rate)+(time<10.75?' in each local frame.':' aboard the Blue ship.');
  }
@@ -100,9 +88,10 @@ function tools(){
    h=field('accel','Proper acceleration',.5,1.65,.05)+field('progress','Trip in Blue proper time',0,100,'any')+
      choices('readout','Trip readout',[['','Journey'],['angles','Star angles']]);
  }else{
-   h=field('distance','Camera radius',0,1,'any')+field('orbit','Camera azimuth',-180,180,'any')+
-   choices('images','Star images',[['all','All'],['primary','Direct'],['rear','Behind']])+
-   '<button type="button" id="sample">Trace a rear ray at 100 km</button>';
+   const p=View.orbitFilm,cycle=Math.max(0,Math.floor((time-30-p.insertionEndScreenSeconds)/p.radialScreenPeriod));
+   const start=cycle?30+p.insertionEndScreenSeconds+cycle*p.radialScreenPeriod:30,endPhase=30+p.insertionEndScreenSeconds+(cycle+1)*p.radialScreenPeriod;
+   h=field('orbitPhase','Orbit stage',start,endPhase,'any')+
+   choices('images','Star images',[['all','All'],['primary','Direct'],['rear','Behind']]);
  }
  $('inputs').innerHTML=h;
 }
@@ -110,17 +99,13 @@ function show(id,value,label){
  $(id).value=value;$(id+'Out').value=label;$(id).setAttribute('aria-valuetext',label);
 }
 const row=(label,val,c='')=>'<div class="reading"><span>'+label+'</span><b class="'+c+'">'+val+'</b></div>';
-// Log radius with finer steps near the star.
-const near=82,far=Lens.maxKm,span=Math.log(far/near);
-const radius=x=>clamp(near*Math.exp(span*(1-x)**2),near,far);
-const slide=r=>1-Math.sqrt(clamp(Math.log(r/near)/span,0,1));
 function describe(){
  const v=model(),k=kind(time),local=viewTime(),w=v.clocks(local),{P}=v;
  let info='',hint='';
  $('reset').disabled=!edited();
  $('mode').textContent=edited()?'Sandbox · edited':'Paused · explore';
  $('toggle').textContent=playLabel();
- $('policy').textContent=(time>=end?'Running the clocks restores the paused instant.':'Resume restores the paused instant.')+' Seeking clears edits.';
+ $('policy').textContent=(time>=end?'Continuing the orbit restores the paused instant.':'Resume restores the paused instant.')+' Seeking clears edits.';
  for(const b of $('inputs').querySelectorAll('[data-key]')){
    const key=b.dataset.key,current=key==='readout'?(angles?'angles':''):(experiments[key]??(key==='images'?'all':''));
    b.setAttribute('aria-pressed',String(current===b.dataset.v));
@@ -156,12 +141,17 @@ function describe(){
      hint='Change the symmetric burn or move along the new trajectory. Blue starts and ends at rest. Braking begins halfway.';
    }
  }else{
-   const o=Optical.pose(local,experiments);
-   show('distance',slide(o.r),o.r>1e6?fmt(o.r/far,3)+' au':fmt(o.r,1)+' km');
-   show('orbit',o.orbit,fmt(o.orbit,1)+'°');
+   const o=Optical.pose(local,experiments),q=o.state;
+   show('orbitPhase',local,local.toFixed(2)+' s · '+(q.phase==='orbit'?(q.outward?'outbound':'inbound'):q.phase==='attitude'?'turn':'insertion'));
    const count=Milky.last.rear;
-   info=row('Angular radius',fmt(o.edge*180/Math.PI,3)+'°')+row('Rear Mira images',fmt(count,0),'blue');
-   hint=mark?tracked:'Cyan marks secondary images from behind the camera. The nearby ship is a model. Blue’s trip ends 1 au from the star.';
+   info=row('Radius',q.radiusKm>1e6?fmt(q.radiusKm/SRKitBoundOrbit.AU,4)+' au':fmt(q.radiusKm,1)+' km')
+    +row('Local speed',fmt(q.beta,q.beta<.001?8:3)+' c','blue')
+    +row('Blue playback',formatRate(q.playbackProperSecondsPerScreenSecond)+'/screen s')
+    +row('Revolution',q.revolution===undefined?'—':String(q.revolution+1))
+    +row('Static angular radius',fmt(o.edge*180/Math.PI,3)+'°')
+    +row('Rear Mira images',fmt(count,0),'blue');
+   hint='At 1 au the local Schwarzschild model takes over. Actual 100 km periapsis; ship glyph and light clock are not to scale. Only the matched far clock and Blue proper time continue; distant signals are not modeled.';
+   readClocks();
  }
  $('facts').innerHTML=info;$('hint').textContent=hint;
 }
@@ -169,10 +159,10 @@ function cancel(){cancelAnimationFrame(raf);cancelAnimationFrame(queued);queued=
 function clear(){experiments={};testTime=null;mark=false;angles=false}
 function panel(){
  const tail=time>=end;
- $('liveTools').hidden=playing;$('playingTools').hidden=!playing||tail;$('policy').hidden=playing;
- $('arrival').hidden=!tail;$('arrivalNote').hidden=!playing;
+ $('liveTools').hidden=playing;$('playingTools').hidden=!playing;$('policy').hidden=playing;
+ $('arrival').hidden=time<30;$('arrivalNote').hidden=!playing;
  $('studio').classList.toggle('arrived',tail);
- $('mode').textContent=playing?(tail?'Live · 1×':'Playing · original'):'Paused · explore';
+ $('mode').textContent=playing?(tail?'Live · orbit':'Playing · original'):'Paused · explore';
  $('reset').disabled=true;
  if(!playing){tools();describe()}
  transport();
@@ -181,11 +171,11 @@ function pause(){
  if(!playing)return;
  cancel();playing=false;
  // Keep the exact last presented component. There is no new time sample.
- panel();
+ panel();report(true);
 }
 function seek(t){
- cancel();playing=false;clear();time=clamp(t,0,end);
- display();panel();
+ cancel();playing=false;clear();time=clamp(t,0,1000000);
+ display();panel();report(true);
 }
 function frame(now){
  if(!playing)return;
@@ -196,17 +186,18 @@ function frame(now){
  if(next>time){
    const settled=time>=end;
    time=next;display();
-   if(settled)readClocks();
-   else if(time>=end)panel();
+   if(!settled&&time>=end){panel();report(true,performance.now())}
    else transport();
  }
- raf=requestAnimationFrame(frame);
+ report(false,now);raf=requestAnimationFrame(frame);
 }
 function play(){
+ if(playing||document.hidden)return;
  cancel();clear();
- display();playing=true;panel();origin=time;epoch=performance.now();
+ display();playing=true;panel();report(true);origin=time;epoch=performance.now();
  raf=requestAnimationFrame(frame);
 }
+function replay(){seek(0);play()}
 function toggle(){if(playing)pause();else play()}
 function reset(){
  cancelAnimationFrame(queued);queued=0;clear();display();describe();
@@ -234,8 +225,7 @@ $('inputs').addEventListener('input',e=>{
      testTime=properPoint(u,model());break;
    }
    case 'progress':testTime=properPoint(x/100,model());break;
-   case 'distance':experiments.radius=radius(x);break;
-   case 'orbit':experiments.orbit=x;break;
+   case 'orbitPhase':testTime=x;break;
    default:return;
  }
  schedule();
@@ -243,9 +233,7 @@ $('inputs').addEventListener('input',e=>{
 $('inputs').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||playing)return;
  mark=false;
- if(b.id==='sample'){
-  testTime=Math.max(end,time);experiments={radius:100,orbit:112,images:'all'};mark=true;
- }else if(b.dataset.key==='readout'){angles=b.dataset.v==='angles'}
+ if(b.dataset.key==='readout'){angles=b.dataset.v==='angles'}
  else if(b.dataset.key){experiments[b.dataset.key]=b.dataset.v}
  else return;
  schedule();
@@ -260,10 +248,10 @@ function expand(on){
  $('enlarge').title=label;
 }
 $('enlarge').onclick=()=>{if(expanded)pause();expand(!expanded)};
-$('replay').onclick=()=>{time=0;play();$('toggle').focus({preventScroll:true})};
-$('toggle').onclick=toggle;root.onclick=toggle;$('reset').onclick=reset;
+$('replay').onclick=()=>{replay();$('toggle').focus({preventScroll:true})};
+$('toggle').onclick=toggle;if(!embedded)root.onclick=toggle;$('reset').onclick=reset;
 $('seek').oninput=e=>seek(+e.target.value);
-$('back').onclick=()=>seek(filmTime()-1/30);$('forward').onclick=()=>seek(filmTime()+1/30);
+$('back').onclick=()=>seek(time-1/30);$('forward').onclick=()=>seek(time+1/30);
 for(const b of $('markers').children)b.onclick=()=>seek(+b.dataset.time);
 $('guide').onclick=()=>{pause();$('notes').showModal()};
 $('closeGuide').onclick=()=>$('notes').close();
@@ -291,6 +279,7 @@ $('dataDownload').onclick=()=>{
 };
 for(const el of [$('studio'),$('notes')])el.addEventListener('click',e=>e.stopPropagation());
 window.addEventListener('keydown',e=>{
+ if(embedded){e.preventDefault();e.stopImmediatePropagation();return}
  if(e.metaKey||e.ctrlKey||e.altKey){e.stopPropagation();return}
  if($('notes').open){e.stopPropagation();return}
  if(e.key==='Escape'){
@@ -301,15 +290,25 @@ window.addEventListener('keydown',e=>{
  if(e.target.matches('input,a')||(e.target.matches('button')&&!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))){
    e.stopPropagation();
    if(e.target.id==='seek'&&['ArrowRight','ArrowLeft'].includes(e.key)){
-     e.preventDefault();seek(filmTime()+(e.key==='ArrowRight'?1:-1)/30);
+     e.preventDefault();seek(time+(e.key==='ArrowRight'?1:-1)/30);
    }else if(e.key===' '&&e.target.type==='range'){e.preventDefault();toggle()}
    return;
  }
- const commands={' ':toggle,Enter:toggle,ArrowRight:()=>seek(filmTime()+1/30),ArrowLeft:()=>seek(filmTime()-1/30),Home:()=>seek(0),End:()=>seek(end)};
+ const commands={' ':toggle,Enter:toggle,ArrowRight:()=>seek(time+1/30),ArrowLeft:()=>seek(time-1/30),Home:()=>seek(0),End:()=>seek(end)};
  if(commands[e.key]){e.preventDefault();e.stopPropagation();commands[e.key]()}else e.stopPropagation()
 },true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',pause);
-matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches)pause()});
-seek(time);
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+if(embedded){
+ window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='physics-intro-command')return;
+  if(e.data.action==='play')play();
+  else if(e.data.action==='pause')pause();
+  else if(e.data.action==='replay')replay();
+ });
+ window.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation()},true);
+}else motion.addEventListener('change',e=>{if(e.matches)pause()});
+seek(time);ready=true;report(true);
+if(!embedded&&timeParam===null&&query.get('motion')!=='off'&&!motion.matches)play();
 })();

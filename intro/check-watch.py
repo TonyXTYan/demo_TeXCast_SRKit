@@ -10,7 +10,7 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':width,'height':height},has_touch=mobile,offline=True,reduced_motion='reduce' if mobile else 'no-preference')
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(src.resolve().as_uri())
+  page.goto(src.resolve().as_uri()+'?t=0')
   page.wait_for_selector('#toggle')
   page.evaluate("""()=>{
    window.m=document.querySelector('#recording');window.v=()=>TeXCast.deck.user(0).lightclock.time;
@@ -41,8 +41,8 @@ with sync_playwright() as p:
       page.wait_for_function('()=>TeXCast.deck.user(0).lightclock.g===1.4')
       action('#toggle');running();action('#toggle')
       assert page.evaluate('()=>!TeXCast.deck.user(0).lightclock.g')
-  seek(33.2);action('#toggle');running()
-  page.wait_for_function('()=>v()>34.1',timeout=15000)
+  seek(41.2);action('#toggle');running()
+  page.wait_for_function('()=>v()>42.1',timeout=15000)
   assert page.evaluate('()=>m.paused&&m.style.opacity==="0"&&mode().includes("Live")')
   action('#toggle')
   paused=page.evaluate('v()');page.wait_for_timeout(230);assert paused==page.evaluate('v()')
@@ -52,6 +52,6 @@ with sync_playwright() as p:
   action('#toggle')
   assert 0<page.evaluate('v()')<3
   assert not errors,errors
-  print(width,'Recorded playback, synchronized pause, reset on resume, post-film clocks, paused time and replay passed',flush=True)
+  print(width,'Recorded playback, synchronized pause, reset on resume, post-film orbit, paused time and replay passed',flush=True)
   page.close()
  b.close()

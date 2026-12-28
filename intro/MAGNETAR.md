@@ -1,8 +1,8 @@
 # Neutron star surface model
 
-The drawing identifies the magnetar SGR 1806−20 using the [cluster distance from Bibby et al. (2008)](https://arxiv.org/abs/0802.0815). The [7.7703 s spin period measured in April 2023](https://arxiv.org/pdf/2308.01238#page=4) sets the rotation rate of the drawing. The choice of phase at arrival, orientation of the spin axis, 65° magnetic obliquity, glowing antipodal caps, grid, colours and glow are illustrative. The rotating grid uses a schematic spin axis relative to the viewing direction. The camera sweep changes the sky geometry independently of the illustrated rotation. The view cannot predict an observation of this heavily obscured object.
+The drawing identifies the magnetar SGR 1806−20 using the [cluster distance from Bibby et al. (2008)](https://arxiv.org/abs/0802.0815). The [7.7703 s spin period measured in April 2023](https://arxiv.org/pdf/2308.01238#page=4) sets the rotation rate of the drawing. The choice of phase at arrival, orientation of the spin axis, 65° magnetic obliquity, glowing antipodal caps, grid, colours and glow are illustrative. The rotating grid uses a schematic spin axis relative to the viewing direction. The orbit changes the sky geometry independently of the illustrated rotation. The view cannot predict an observation of this heavily obscured object.
 
-The calculation assumes a spherical star of mass 1.4 solar masses and areal radius 12 km with a static Schwarzschild exterior. It omits oblateness, rotational aberration, frame dragging, propagation time differences across the surface, magnetic beaming and detailed spectra. The virtual camera and model ship describe the view only. The SRKit journey ends at 1 au.
+The calculation assumes a spherical star of mass 1.4 solar masses and areal radius 12 km with a static Schwarzschild exterior. It omits oblateness, rotational aberration, frame dragging, propagation time differences across the surface, magnetic beaming and detailed spectra. The original SRKit voyage ends at 1 AU and hands over to the bound Schwarzschild trajectory (ORBIT.md). Sky optics follow that trajectory; the ship drawing is illustrative and not to scale.
 
 ## Emission and visibility
 
@@ -14,7 +14,7 @@ With compactness U = rₛ/R, a ray emitted at angle α from the local outward no
 
 The solver regularizes the tangential endpoint using u = 1−t² followed by q² = (1−U) cos² α + (2−3U) sin² α · t². It evaluates a 40-node Gauss–Legendre quadrature and inverts a monotone table of 1,025 rays. In the limit of a distant observer the maximum visible angle is 120.63476°, corresponding to 75.478% of the surface. The [finite-distance integral](FINITE.md) gives a different limit for the actual camera. At 100 km this is 112.11190°, or 68.821% of the surface. Light from part of the far side reaches the observer.
 
-Each latitude, meridian and cap boundary is a spherical circle clipped to the visible region. `Magnetar.surface(phaseRad, rKm, 'stereographic', h)` returns an SVG drawing with a 100-unit projected radius before scaling and positioning. The off-axis parameter h maps the surface to the same stereographic camera as the surrounding rays.
+Each latitude, meridian and cap boundary is a spherical circle clipped to the visible region. `Magnetar.surface(phaseRad, rKm, 'stereographic', h)` returns an SVG drawing with a 100-unit projected radius before scaling and positioning. The off-axis parameter h supports static reference views. The actual moving orbit then aberrates projected surface vertices and sky rays consistently; the spherical limb is transformed analytically.
 
 ## Independent checks
 

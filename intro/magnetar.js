@@ -93,7 +93,7 @@ const unit=v=>mul(v,1/hypot(...v));
 const axis=unit([.36,-.88,.3]),left=unit([axis[1],-axis[0],0]),up=cross(axis,left);
 const tilt=65*PI/180;
 function magneticAxis(phase){return add(axis,add(left,up,cos(phase),sin(phase)),cos(tilt),sin(tilt))}
-function surface(phaseRad=0,observerKm=Infinity,projection='equidistant',h=0){
+function surface(phaseRad=0,observerKm=Infinity,projection='equidistant',h=0,options=null){
   const {limb,visibleAngle,radial}=at(observerKm);
   if(!Number.isFinite(h)||Math.abs(h)>=1||(h!==0&&projection!=='stereographic'))
     throw RangeError('Use |h| < 1 for a finite off-axis stereographic disk.');
@@ -104,6 +104,7 @@ function surface(phaseRad=0,observerKm=Infinity,projection='equidistant',h=0){
     const psi=Math.min(visibleAngle,acos(Math.min(1,Math.max(limb,v[2]))));
     const r=radial(psi,projection);
     const k=100*r/(hypot(v[0],v[1])||1);
+    if(options?.project)return options.project(k*v[0],k*v[1]);
     if(!h)return [k*v[0],k*v[1]];
     const x=k*v[0]/100,y=k*v[1]/100,b=1-h*x,d=b*b+h*h*y*y;
     return [100*((x-h)*b-h*y*y)/d,100*(1-h*h)*y/d];
@@ -112,7 +113,7 @@ function surface(phaseRad=0,observerKm=Infinity,projection='equidistant',h=0){
     const [x,y]=pointXY(v);
     return fmt(x)+','+fmt(y);
   }
-  const pole=magneticAxis(phaseRad);
+  const basis=options?.basis??(v=>v),pole=basis(magneticAxis(phaseRad));
   let out='<g stroke-linejoin="round" stroke-linecap="round" fill="none"><defs>'+
     '<radialGradient id="nsCore" cx=".42" cy=".38" r=".65"><stop stop-color="#205572"/><stop offset=".65" stop-color="#103757"/><stop offset=".955" stop-color="#0a233c"/><stop offset="1" stop-color="#31869d"/></radialGradient>'+
     '<radialGradient id="nsGlow"><stop offset=".66" stop-color="#50ddf8" stop-opacity=".4"/><stop offset="1" stop-color="#1d8fc5" stop-opacity="0"/></radialGradient></defs>'+
@@ -138,10 +139,10 @@ function surface(phaseRad=0,observerKm=Infinity,projection='equidistant',h=0){
     }
     out+='<path d="'+d+'" stroke="'+colour+'" stroke-width="'+w+'" opacity="'+opacity+'" fill="'+fill+'"/>';
   }
-  for(let j=1;j<12;j++)ring(axis,j*PI/12,'#70dfe0',j===6?1.15:.78,j===6?.65:.4);
+  for(let j=1;j<12;j++)ring(basis(axis),j*PI/12,'#70dfe0',j===6?1.15:.78,j===6?.65:.4);
   for(let j=0;j<10;j++){
     const a=phaseRad+j*PI/10;
-    ring(add(left,up,cos(a),sin(a)),PI/2,'#63c3df',.8,.4);
+    ring(basis(add(left,up,cos(a),sin(a))),PI/2,'#63c3df',.8,.4);
   }
   for(const s of [1,-1]){
     const n=mul(pole,s),c=s===1?'#ffb544':'#46e6ff',hi=s===1?'#fff1ad':'#b1ffff';

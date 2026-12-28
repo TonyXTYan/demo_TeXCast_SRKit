@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import './srkit.js';
 import './physics.js';
 import './galaxy.js';
+import './orbit.js';
 import './view.js';
 const {year=SRKit.units.YEAR,beta,gamma,shipYears}=SRKitIntroPhysics;
 const {knots,segment,elapsed,clocks,comparison,epoch,ignition,arrival,lane}=View;
@@ -33,7 +34,7 @@ for(let i=0;i<knots.length;i++){
 }
 const fields=['blue','home','violet','source','pulse'];
 let prev=clocks(-.001);
-for(let i=0;i<=34000;i++){
+for(let i=0;i<=30000;i++){
  const t=i/1000,w=clocks(t);
  min=Math.min(min,w.rate);max=Math.max(max,w.rate);
  for(const k of fields)assert.ok(w[k]>prev[k],k+' stalled at '+t);
@@ -50,6 +51,7 @@ near(clocks(arrival).blue-epoch,T,1e-7,'arrival');
 // Small differences of 9e11-second timestamps need a floating-point floor.
 let sides=0;
 for(const t of times){
+ if(t>=arrival)continue;
  const w=clocks(t),C=Math.cosh(w.F.phi),v=w.F.v;
  for(const sign of [-1,1]){
    const h=sign*1e-5,other=clocks(t+h),dt=elapsed(t+h).tau-elapsed(t).tau;
@@ -82,4 +84,4 @@ for(let j=-1;j<=12;j++){
  const r0=Math.hypot(x,lane),r1=Math.hypot(x+beta*dz,lane+tick*(j%2?-.5:.5));
  near(dz+w.k*(r1-r0),0,1e-7,'Violet mirror reception '+j);
 }
-console.log('Clock derivatives, joins and unwrapped phases checked',sides,'sides, 34001 samples. Rate range',min,max,'Blue seconds per second.');
+console.log('Clock derivatives, joins and unwrapped phases checked',sides,'sides, 30001 SR-voyage samples. Rate range',min,max,'Blue seconds per second.');

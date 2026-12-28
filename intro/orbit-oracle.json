@@ -1,0 +1,482 @@
+{
+  "source": "75-decimal mpmath turning-point/radial-factor integral; not GRKit",
+  "massKm": 2.0672750532701745,
+  "cases": [
+    {
+      "apoapsisKm": 149597870.7,
+      "periapsisKm": 100.0,
+      "energy": 0.9999999861811293,
+      "angularMomentumKm": 20.76743822241237,
+      "properPeriodSeconds": 9429824.548596,
+      "coordinateExcessPeriodSeconds": 0.39095610594266306,
+      "azimuthPeriodRad": 6.4881703951391545,
+      "samples": [
+        {
+          "eta": 0.0,
+          "radiusKm": 100.0,
+          "outboundBetaRadial": 0.0,
+          "betaTangential": 0.20333586641406354,
+          "fromPeriProperSeconds": 0.0,
+          "fromPeriCoordinateExcessSeconds": 0.0,
+          "fromPeriAzimuthRad": 0.0
+        },
+        {
+          "eta": 3.141592653589793e-07,
+          "radiusKm": 100.00000369117704,
+          "outboundBetaRadial": 3.821404674544818e-05,
+          "betaTangential": 0.20333585907042784,
+          "fromPeriProperSeconds": 6.443934740764736e-07,
+          "fromPeriCoordinateExcessSeconds": 2.779182891421121e-08,
+          "fromPeriAzimuthRad": 0.0004011942990011266
+        },
+        {
+          "eta": 3.1415926535897935e-05,
+          "radiusKm": 100.03691177039931,
+          "outboundBetaRadial": 0.0038200265490390905,
+          "betaTangential": 0.2032624565477734,
+          "fromPeriProperSeconds": 6.444709652130027e-05,
+          "fromPeriCoordinateExcessSeconds": 2.7791604447526655e-06,
+          "fromPeriAzimuthRad": 0.04011438403875955
+        },
+        {
+          "eta": 0.0003141592653589793,
+          "radiusKm": 103.69117700987597,
+          "outboundBetaRadial": 0.0368832655255637,
+          "betaTangential": 0.19624803357864684,
+          "fromPeriProperSeconds": 0.0006521434838119096,
+          "fromPeriCoordinateExcessSeconds": 2.7769885132099954e-05,
+          "fromPeriAzimuthRad": 0.3962581334275324
+        },
+        {
+          "eta": 0.0031415926535897933,
+          "radiusKm": 469.11740043642607,
+          "outboundBetaRadial": 0.08289119999450373,
+          "betaTangential": 0.04407365703959319,
+          "fromPeriProperSeconds": 0.01419763911037151,
+          "fromPeriCoordinateExcessSeconds": 0.0002702772714867668,
+          "fromPeriAzimuthRad": 2.262230851095731
+        },
+        {
+          "eta": 0.031415926535897934,
+          "radiusKm": 37008.7346307912,
+          "outboundBetaRadial": 0.010553470311887811,
+          "betaTangential": 0.0005611183044621564,
+          "fromPeriProperSeconds": 7.819723788098151,
+          "fromPeriCoordinateExcessSeconds": 0.0026194083493530046,
+          "fromPeriAzimuthRad": 3.137867369761261
+        },
+        {
+          "eta": 0.3141592653589793,
+          "radiusKm": 3661018.026268401,
+          "outboundBetaRadial": 0.0010496068234771227,
+          "betaTangential": 5.672582498525553e-06,
+          "fromPeriProperSeconds": 7718.170094391216,
+          "fromPeriCoordinateExcessSeconds": 0.02596897388089513,
+          "fromPeriAzimuthRad": 3.2335408440955513
+        },
+        {
+          "eta": 0.7853981633974483,
+          "radiusKm": 21908186.293819893,
+          "outboundBetaRadial": 0.0004013515444768187,
+          "betaTangential": 9.47930434370097e-07,
+          "fromPeriProperSeconds": 117501.4054963672,
+          "fromPeriCoordinateExcessSeconds": 0.06354477767967184,
+          "fromPeriAzimuthRad": 3.24005328247253
+        },
+        {
+          "eta": 1.5707963267948966,
+          "radiusKm": 74798985.35,
+          "outboundBetaRadial": 0.00016624580114604111,
+          "betaTangential": 2.776433107782765e-07,
+          "fromPeriProperSeconds": 856654.9974699133,
+          "fromPeriCoordinateExcessSeconds": 0.11848528119877694,
+          "fromPeriAzimuthRad": 3.2424151218960127
+        },
+        {
+          "eta": 2.356194490192345,
+          "radiusKm": 127689784.4061801,
+          "outboundBetaRadial": 6.886130447784108e-05,
+          "betaTangential": 1.626397778784927e-07,
+          "fromPeriProperSeconds": 2474957.5426435405,
+          "fromPeriCoordinateExcessSeconds": 0.16127693326353768,
+          "fromPeriAzimuthRad": 3.2433934294504576
+        },
+        {
+          "eta": 3.1101767270538954,
+          "radiusKm": 149560961.9653692,
+          "outboundBetaRadial": 2.6115995196413587e-06,
+          "betaTangential": 1.3885600860972024e-07,
+          "fromPeriProperSeconds": 4620621.848532359,
+          "fromPeriCoordinateExcessSeconds": 0.19417484959830278,
+          "fromPeriAzimuthRad": 3.244058961918693
+        },
+        {
+          "eta": 3.141592653589793,
+          "radiusKm": 149597870.7,
+          "outboundBetaRadial": 0.0,
+          "betaTangential": 1.388217501040419e-07,
+          "fromPeriProperSeconds": 4714912.274298,
+          "fromPeriCoordinateExcessSeconds": 0.19547805297133153,
+          "fromPeriAzimuthRad": 3.2440851975695773
+        }
+      ]
+    },
+    {
+      "apoapsisKm": 10000.0,
+      "periapsisKm": 100.0,
+      "energy": 0.9997953857705967,
+      "angularMomentumKm": 20.66442440363723,
+      "properPeriodSeconds": 5.234508978538212,
+      "coordinateExcessPeriodSeconds": 0.003239532677574229,
+      "azimuthPeriodRad": 6.490305266561571,
+      "samples": [
+        {
+          "eta": 0.0,
+          "radiusKm": 100.0,
+          "outboundBetaRadial": 0.0,
+          "betaTangential": 0.20236865350519073,
+          "fromPeriProperSeconds": 0.0,
+          "fromPeriCoordinateExcessSeconds": 0.0,
+          "fromPeriAzimuthRad": 0.0
+        },
+        {
+          "eta": 3.141592653589793e-07,
+          "radiusKm": 100.00000000024427,
+          "outboundBetaRadial": 3.0777063960821195e-07,
+          "betaTangential": 0.20236865350470706,
+          "fromPeriProperSeconds": 5.295974998896169e-09,
+          "fromPeriCoordinateExcessSeconds": 2.2727803223980084e-10,
+          "fromPeriAzimuthRad": 3.2808769463947608e-06
+        },
+        {
+          "eta": 3.1415926535897935e-05,
+          "radiusKm": 100.0000024427271,
+          "outboundBetaRadial": 3.0777063220983326e-05,
+          "betaTangential": 0.20236864866847623,
+          "fromPeriProperSeconds": 5.295975041041776e-07,
+          "fromPeriCoordinateExcessSeconds": 2.2727803210907197e-08,
+          "fromPeriAzimuthRad": 0.000328087691908089
+        },
+        {
+          "eta": 0.0003141592653589793,
+          "radiusKm": 100.00024427270692,
+          "outboundBetaRadial": 0.0003077698996988433,
+          "betaTangential": 0.20236816983488762,
+          "fromPeriProperSeconds": 5.295979213874121e-06,
+          "fromPeriCoordinateExcessSeconds": 2.2727801916563768e-07,
+          "fromPeriAzimuthRad": 0.00328087421474133
+        },
+        {
+          "eta": 0.0031415926535897933,
+          "radiusKm": 100.02442725080208,
+          "outboundBetaRadial": 0.003076966661299389,
+          "betaTangential": 0.20232029794754366,
+          "fromPeriProperSeconds": 5.2963964969503515e-05,
+          "fromPeriCoordinateExcessSeconds": 2.272767250096732e-06,
+          "fromPeriAzimuthRad": 0.0328060382144674
+        },
+        {
+          "eta": 0.031415926535897934,
+          "radiusKm": 102.4425261896288,
+          "outboundBetaRadial": 0.030054451487515097,
+          "betaTangential": 0.197645141528871,
+          "fromPeriProperSeconds": 0.0005338123214059856,
+          "fromPeriCoordinateExcessSeconds": 2.2714915014456256e-05,
+          "fromPeriAzimuthRad": 0.32539639630814887
+        },
+        {
+          "eta": 0.3141592653589793,
+          "radiusKm": 342.2702443389898,
+          "outboundBetaRadial": 0.0898489868303073,
+          "betaTangential": 0.06002110359006012,
+          "fromPeriProperSeconds": 0.009491990228518156,
+          "fromPeriCoordinateExcessSeconds": 0.00022118864019989048,
+          "fromPeriAzimuthRad": 2.0918291623284713
+        },
+        {
+          "eta": 0.7853981633974483,
+          "radiusKm": 1549.8214331265897,
+          "outboundBetaRadial": 0.04563023683948172,
+          "betaTangential": 0.013318350848617376,
+          "fromPeriProperSeconds": 0.07713912594432705,
+          "fromPeriCoordinateExcessSeconds": 0.0005313878961699085,
+          "fromPeriAzimuthRad": 2.7608664520039023
+        },
+        {
+          "eta": 1.5707963267948966,
+          "radiusKm": 5050.0,
+          "outboundBetaRadial": 0.01982338335388804,
+          "betaTangential": 0.004091126895619495,
+          "fromPeriProperSeconds": 0.4923777209388491,
+          "fromPeriCoordinateExcessSeconds": 0.0009829660317261285,
+          "fromPeriAzimuthRad": 3.041459878131337
+        },
+        {
+          "eta": 2.356194490192345,
+          "radiusKm": 8550.17856687341,
+          "outboundBetaRadial": 0.008280469795374615,
+          "betaTangential": 0.0024167513508845605,
+          "fromPeriProperSeconds": 1.385764979083917,
+          "fromPeriCoordinateExcessSeconds": 0.0013360289189131114,
+          "fromPeriAzimuthRad": 3.160553143091258
+        },
+        {
+          "eta": 3.1101767270538954,
+          "radiusKm": 9997.557473810371,
+          "outboundBetaRadial": 0.0003145904640697875,
+          "betaTangential": 0.00206694278010921,
+          "fromPeriProperSeconds": 2.5654429098133402,
+          "fromPeriCoordinateExcessSeconds": 0.0016089397470764222,
+          "fromPeriAzimuthRad": 3.241942363184405
+        },
+        {
+          "eta": 3.141592653589793,
+          "radiusKm": 10000.0,
+          "outboundBetaRadial": 0.0,
+          "betaTangential": 0.002066438028332759,
+          "fromPeriProperSeconds": 2.617254489269106,
+          "fromPeriCoordinateExcessSeconds": 0.0016197663387871146,
+          "fromPeriAzimuthRad": 3.2451526332807856
+        }
+      ]
+    },
+    {
+      "apoapsisKm": 1000.0,
+      "periapsisKm": 100.0,
+      "energy": 0.9981262750091362,
+      "angularMomentumKm": 19.804864952975,
+      "properPeriodSeconds": 0.18913944751953696,
+      "coordinateExcessPeriodSeconds": 0.0010881524314694804,
+      "azimuthPeriodRad": 6.509620441944651,
+      "samples": [
+        {
+          "eta": 0.0,
+          "radiusKm": 100.0,
+          "outboundBetaRadial": 0.0,
+          "betaTangential": 0.19427524014432576,
+          "fromPeriProperSeconds": 0.0,
+          "fromPeriCoordinateExcessSeconds": 0.0,
+          "fromPeriAzimuthRad": 0.0
+        },
+        {
+          "eta": 3.141592653589793e-07,
+          "radiusKm": 100.00000000002221,
+          "outboundBetaRadial": 8.476677468838322e-08,
+          "betaTangential": 0.19427524014428355,
+          "fromPeriProperSeconds": 1.7509768695842441e-09,
+          "fromPeriCoordinateExcessSeconds": 7.20949695481869e-11,
+          "fromPeriAzimuthRad": 1.0396161018857119e-06
+        },
+        {
+          "eta": 3.1415926535897935e-05,
+          "radiusKm": 100.0000002220661,
+          "outboundBetaRadial": 8.476677449048256e-06,
+          "betaTangential": 0.1942752397222096,
+          "fromPeriProperSeconds": 1.7509768708508843e-07,
+          "fromPeriCoordinateExcessSeconds": 7.209496954214448e-09,
+          "fromPeriAzimuthRad": 0.00010396161010988245
+        },
+        {
+          "eta": 0.0003141592653589793,
+          "radiusKm": 100.00002220660971,
+          "outboundBetaRadial": 8.476675489636305e-05,
+          "betaTangential": 0.19427519793271808,
+          "fromPeriProperSeconds": 1.75097699626081e-06,
+          "fromPeriCoordinateExcessSeconds": 7.20949689438851e-08,
+          "fromPeriAzimuthRad": 0.0010396160231891825
+        },
+        {
+          "eta": 0.0031415926535897933,
+          "radiusKm": 100.00222065916383,
+          "outboundBetaRadial": 0.0008476479552846781,
+          "betaTangential": 0.19427101907772507,
+          "fromPeriProperSeconds": 1.7509895372473177e-05,
+          "fromPeriCoordinateExcessSeconds": 7.209490911848699e-07,
+          "fromPeriAzimuthRad": 0.010396082323350049
+        },
+        {
+          "eta": 0.031415926535897934,
+          "radiusKm": 100.2220478354208,
+          "outboundBetaRadial": 0.008456929830891151,
+          "betaTangential": 0.1938540730493082,
+          "fromPeriProperSeconds": 0.00017522435753302397,
+          "fromPeriCoordinateExcessSeconds": 7.208893196729017e-06,
+          "fromPeriAzimuthRad": 0.10388302452158721
+        },
+        {
+          "eta": 0.3141592653589793,
+          "radiusKm": 122.02456766718089,
+          "outboundBetaRadial": 0.06860854573088195,
+          "betaTangential": 0.15982841655376073,
+          "fromPeriProperSeconds": 0.0018770412036697634,
+          "fromPeriCoordinateExcessSeconds": 7.153741358584881e-05,
+          "fromPeriAzimuthRad": 0.9704526584557798
+        },
+        {
+          "eta": 0.7853981633974483,
+          "radiusKm": 231.8019484660536,
+          "outboundBetaRadial": 0.08336106210396903,
+          "betaTangential": 0.0848322910652335,
+          "fromPeriProperSeconds": 0.006297230427626457,
+          "fromPeriCoordinateExcessSeconds": 0.00017348382883457174,
+          "fromPeriAzimuthRad": 1.913675609431665
+        },
+        {
+          "eta": 1.5707963267948966,
+          "radiusKm": 550.0,
+          "outboundBetaRadial": 0.04995877762055335,
+          "betaTangential": 0.03594058702780078,
+          "fromPeriProperSeconds": 0.022754372286865745,
+          "fromPeriCoordinateExcessSeconds": 0.00032248897706194476,
+          "fromPeriAzimuthRad": 2.6260916720179166
+        },
+        {
+          "eta": 2.356194490192345,
+          "radiusKm": 868.1980515339463,
+          "outboundBetaRadial": 0.02241153094219762,
+          "betaTangential": 0.022799798939188504,
+          "fromPeriProperSeconds": 0.05358142527673108,
+          "fromPeriCoordinateExcessSeconds": 0.00044301030499545655,
+          "fromPeriAzimuthRad": 2.987579207068775
+        },
+        {
+          "eta": 3.1101767270538954,
+          "radiusKm": 999.7779521645792,
+          "outboundBetaRadial": 0.0008648154811791592,
+          "betaTangential": 0.01980537064819879,
+          "fromPeriProperSeconds": 0.09285349439030202,
+          "fromPeriCoordinateExcessSeconds": 0.0005401794835836552,
+          "fromPeriAzimuthRad": 3.2446188593083756
+        },
+        {
+          "eta": 3.141592653589793,
+          "radiusKm": 1000.0,
+          "outboundBetaRadial": 0.0,
+          "betaTangential": 0.019800982037605146,
+          "fromPeriProperSeconds": 0.09456972375976848,
+          "fromPeriCoordinateExcessSeconds": 0.0005440762157347402,
+          "fromPeriAzimuthRad": 3.2548102209723253
+        }
+      ]
+    },
+    {
+      "apoapsisKm": 300.0,
+      "periapsisKm": 100.0,
+      "energy": 0.9948746027920372,
+      "angularMomentumKm": 18.017542260139734,
+      "properPeriodSeconds": 0.04191640228468946,
+      "coordinateExcessPeriodSeconds": 0.0006699966998689293,
+      "azimuthPeriodRad": 6.560552639212164,
+      "samples": [
+        {
+          "eta": 0.0,
+          "radiusKm": 100.0,
+          "outboundBetaRadial": 0.0,
+          "betaTangential": 0.1773202203959384,
+          "fromPeriProperSeconds": 0.0,
+          "fromPeriCoordinateExcessSeconds": 0.0,
+          "fromPeriAzimuthRad": 0.0
+        },
+        {
+          "eta": 3.141592653589793e-07,
+          "radiusKm": 100.00000000000493,
+          "outboundBetaRadial": 3.1223893529967185e-08,
+          "betaTangential": 0.17732022039592985,
+          "fromPeriProperSeconds": 1.059799330354344e-09,
+          "fromPeriCoordinateExcessSeconds": 4.0041581045246314e-11,
+          "fromPeriAzimuthRad": 5.72453075640029e-07
+        },
+        {
+          "eta": 3.1415926535897935e-05,
+          "radiusKm": 100.00000004934802,
+          "outboundBetaRadial": 3.122389350977725e-06,
+          "betaTangential": 0.17732022031032135,
+          "fromPeriProperSeconds": 1.0597993305246683e-07,
+          "fromPeriCoordinateExcessSeconds": 4.004158104387963e-09,
+          "fromPeriAzimuthRad": 5.7245307554371935e-05
+        },
+        {
+          "eta": 0.0003141592653589793,
+          "radiusKm": 100.00000493480216,
+          "outboundBetaRadial": 3.122389151077391e-05,
+          "betaTangential": 0.17732021183423338,
+          "fromPeriProperSeconds": 1.0597993473884591e-06,
+          "fromPeriCoordinateExcessSeconds": 4.004158090856466e-08,
+          "fromPeriAzimuthRad": 0.0005724530660081138
+        },
+        {
+          "eta": 0.0031415926535897933,
+          "radiusKm": 100.00049347981418,
+          "outboundBetaRadial": 0.0003122369161155104,
+          "betaTangential": 0.1773193642302234,
+          "fromPeriProperSeconds": 1.0598010337667138e-05,
+          "fromPeriCoordinateExcessSeconds": 4.004156737708891e-07,
+          "fromPeriAzimuthRad": 0.005724521124509187
+        },
+        {
+          "eta": 0.031415926535897934,
+          "radiusKm": 100.04934396342685,
+          "outboundBetaRadial": 0.0031203712791809325,
+          "betaTangential": 0.1772346516648277,
+          "fromPeriProperSeconds": 0.0001059969663311373,
+          "fromPeriCoordinateExcessSeconds": 4.004021444868035e-06,
+          "fromPeriAzimuthRad": 0.05723567903066266
+        },
+        {
+          "eta": 0.3141592653589793,
+          "radiusKm": 104.89434837048464,
+          "outboundBetaRadial": 0.02931099818758934,
+          "betaTangential": 0.16921650296751548,
+          "fromPeriProperSeconds": 0.0010767499863661384,
+          "fromPeriCoordinateExcessSeconds": 3.9907040455023394e-05,
+          "fromPeriAzimuthRad": 0.5631470110439493
+        },
+        {
+          "eta": 0.7853981633974483,
+          "radiusKm": 129.28932188134524,
+          "outboundBetaRadial": 0.05463852997295175,
+          "betaTangential": 0.13781831155203517,
+          "fromPeriProperSeconds": 0.002907597464248345,
+          "fromPeriCoordinateExcessSeconds": 9.814794212154231e-05,
+          "fromPeriAzimuthRad": 1.3070578703736295
+        },
+        {
+          "eta": 1.5707963267948966,
+          "radiusKm": 200.0,
+          "outboundBetaRadial": 0.05025965974095663,
+          "betaTangential": 0.08961095976166945,
+          "fromPeriProperSeconds": 0.007181036379890812,
+          "fromPeriCoordinateExcessSeconds": 0.00018717134697397925,
+          "fromPeriAzimuthRad": 2.1936250314692036
+        },
+        {
+          "eta": 2.356194490192345,
+          "radiusKm": 270.71067811865476,
+          "outboundBetaRadial": 0.02633262682784325,
+          "betaTangential": 0.06638649696667638,
+          "fromPeriProperSeconds": 0.013386488350757694,
+          "fromPeriCoordinateExcessSeconds": 0.0002648656839281057,
+          "fromPeriAzimuthRad": 2.7936074884592146
+        },
+        {
+          "eta": 3.1101767270538954,
+          "radiusKm": 299.95065603657315,
+          "outboundBetaRadial": 0.001056551545546367,
+          "betaTangential": 0.05996024362140474,
+          "fromPeriProperSeconds": 0.020645019828805795,
+          "fromPeriCoordinateExcessSeconds": 0.00033224918856024225,
+          "fromPeriAzimuthRad": 3.2614780787457187
+        },
+        {
+          "eta": 3.141592653589793,
+          "radiusKm": 300.0,
+          "outboundBetaRadial": 0.0,
+          "betaTangential": 0.059950450277633294,
+          "fromPeriProperSeconds": 0.02095820114234473,
+          "fromPeriCoordinateExcessSeconds": 0.00033499834993446463,
+          "fromPeriAzimuthRad": 3.280276319606082
+        }
+      ]
+    }
+  ]
+}

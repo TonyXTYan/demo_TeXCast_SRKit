@@ -2,6 +2,7 @@
 (function(){
 'use strict';
 const S=globalThis.SRKit,P=globalThis.SRKitIntroPhysics;
+const orbitModel=SRKitBoundOrbit.create(),orbitFilm=orbitModel.presentation();
 function build(P,g){
 const leg=S.plan.line({t:0,tau:0,X:[0,0,0]},[P.distance,0,0],P.a,12);
 const ship=S.Worldline.from(leg.pieces.map(({g})=>g));
@@ -55,11 +56,19 @@ function segment(i,t){
 }
 function elapsed(t){
  if(t<=ignition){const q=before(t);return {tau:q.tau-epoch,rate:q.rate}}
- if(t>=arrival)return {tau:T+t-arrival,rate:1};
+ if(t>=arrival){const q=orbitFilm.atScreenSeconds(t-arrival);return {tau:T+q.properSeconds,rate:q.playbackProperSecondsPerScreenSecond}};
  return segment(knots.findIndex(k=>k[0]>t)-1,t);
 }
 function timeAt(t){return clamp(elapsed(t).tau/T)}
 function clocks(t){
+ if(t>arrival){
+   const a=clocks(arrival),o=orbitFilm.atScreenSeconds(t-arrival);
+   // Match the original inertial endpoint clock and local ship proper time.
+   // No distant retarded light-cone solution through the local GR patch.
+   return {...a,blue:a.blue+o.properSeconds,home:a.home+o.coordinateSeconds,
+     violet:null,source:null,pulse:null,earthSeen:null,gap:null,
+     signalsValid:false,continuation:o,rate:o.playbackProperSecondsPerScreenSecond};
+ }
  const q=elapsed(t),u=clamp(q.tau/T),F=flight(u);
  const blue=epoch+q.tau,home=epoch+F.t*yr+Math.min(0,q.tau)+Math.max(0,q.tau-T);
  const k=kAt(t),gap=P.beta*home-F.x*yr;
@@ -85,11 +94,11 @@ function clocks(t){
  // is t−x in years with c=1. Use expm1 for the high-rapidity cancellation.
  const earthSeen=epoch+Math.min(0,q.tau)+Math.max(0,q.tau-T)+yr*(
     u<=.5?-Math.expm1(-F.phi)/P.a:(P.homeYears-P.distance)+Math.expm1(-F.phi)/P.a);
- return {F,u,blue,home,violet,earthSeen,source,pulse,k,rate:q.rate,gap:gap/yr};
+ return {F,u,blue,home,violet,earthSeen,source,pulse,k,rate:q.rate,gap:gap/yr,signalsValid:true};
 }
 // Sandbox changes have their own SRKit worldline and clock law.
 const model={P,g,flight,timeAt,rays,sky,encounter,pastRay,comparison,clocks,lead,epoch,ignition,arrival,elapsed,knots,segment,lane,
- dispose:()=>ship.free()};
+ orbitModel,orbitFilm,dispose:()=>ship.free()};
 return model;
 }
 // Sun-centred axes along the SGR 1806−20 sightline and its tangent plane.

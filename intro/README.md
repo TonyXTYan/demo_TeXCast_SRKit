@@ -1,6 +1,6 @@
 # Two clocks to SGR 1806−20
 
-Follow the Blue ship from a comparison of two light clocks into its cockpit, past the Violet ship and across the Milky Way. The journey takes 19.93 years on Blue’s clock and 28,377.54 years in Earth’s frame. The 34-second film is silent. Its pacing draws on the GRKit apple and ants film. The ships, light clocks and neutron star are original drawings.
+Follow the Blue ship from a comparison of two light clocks into its cockpit, past the Violet ship and across the Milky Way. The journey takes 19.93 years on Blue’s clock and 28,377.54 years in Earth’s frame. The 42-second film is silent. Its pacing draws on the GRKit apple and ants film. The ships, light clocks and neutron star are original drawings.
 
 ## Watch and explore
 
@@ -11,15 +11,15 @@ Open **SRKit-Watch.html** in a browser for the recorded take and a live sandbox 
 | Two clocks, 10 s | Set the relative speed between 0.40 c and 0.97 c. Isolate a reference frame and change the elapsed time from alignment. Compare each ship’s measured length and tick count. |
 | Camera turn, 14.6 s | Move through the turn. Follow the Violet ship’s change from a simultaneous measurement to the light that reaches Blue. |
 | Overtake, 20.57 s, or braking, 23.5 s | Select 0.5–1.65 g and move through the recomputed trip by Blue’s elapsed time. Distance to stop and speed are measured in Earth’s frame. |
-| Gravity, 33.86 s | Vary the virtual camera radius (82 km to 1 au) or azimuth (±180°), compare direct and secondary images, or inspect a ray from behind the camera. |
+| Arrival, 30 s; Periapsis, 42 s | Scrub actual orbit stages; inspect radius, local speed, playback, and direct or secondary images. |
 
 Choose **Star angles** while paused in flight. Drag the trip slider to compare the changing direction of one Mira variable relative to the local stationary axes with its direction as seen by Blue. The former changes through parallax, the latter also through aberration.
 
-The HTML clock display keeps running after the film ends, at one Blue second per second. Pause freezes the current events. Choose **Replay film** to start over. Seeking to 34 seconds by hand leaves the view still until you choose **Run clocks**. Hiding the page pauses it.
+The HTML continues the bound orbit with the positive variable proper-time rate. Pause freezes the current event. Replay starts over. Seek to 42 seconds for the first actual periapsis; Continue orbit resumes. Hiding the page pauses it.
 
 **Reset edits** restores the paused instant. **Resume** restores that instant and continues the original take. Moving the film slider or choosing a bookmark clears edits and pauses at the selected time. With the scene focused, Space toggles playback, the left and right arrows step by 1/30 s, and Home and End jump to the first and last instants.
 
-Choose **Enlarge film** for a closer look. Select **Sandbox** or press Escape to return. The scene starts paused. For reduced motion, use the bookmarks, the two-page PDF, the [visual transcript](transcript.md) or the arrival poster. Under **How it works**, **Save the sky catalogue** downloads both source samples as JSON with their terms.
+Choose **Enlarge film** for a closer look. Select **Sandbox** or press Escape to return. The scene autoplays unless reduced motion or a time bookmark is supplied. For reduced motion, use the bookmarks, the two-page PDF, the [visual transcript](transcript.md) or the arrival poster. Under **How it works**, **Save the sky catalogue** downloads both source samples as JSON with their terms.
 
 The HTML runs the TeXCast component locally. The recorded MP4 has a fixed timeline and no sandbox controls. See the [review guide](REVIEW.md) for a short caption and viewing instructions.
 
@@ -40,18 +40,20 @@ python3 intro/check-lens.py
 node intro/check-3d.cjs
 node intro/check-projection.cjs
 node intro/check-camera.cjs
+node intro/check-orbit.cjs # pass pinned GRKit Wasm and SRKit js for native checks
+# node intro/check-orbit-optics.cjs /path/to/pinned/grkit.wasm
 out="$PWD/intro/build/release"
 sh vendor/TeXCast/tools/texcast -e pdflatex -S -H -o "$out" intro/intro.tex
 python3 intro/make-live.py "$out/intro.html"
 cp "$out/intro.pdf" "$out/SRKit-Gravity.pdf"
 node vendor/TeXCast/tools/html/film.js "$out/intro.html" "$out/SRKit-Gravity.mp4" steps=magnetar.1-2 hold=0 fps=30 width=1280
-ffmpeg -ss 33.9 -i "$out/SRKit-Gravity.mp4" -frames:v 1 "$out/SRKit-Arrival.png"
+ffmpeg -ss 42 -i "$out/SRKit-Gravity.mp4" -frames:v 1 "$out/SRKit-Arrival.png"
 python3 intro/check-live.py "$out/SRKit-Gravity.html"
 python3 intro/make-watch.py
 python3 intro/check-watch.py
 ```
 
-Set `CHROME` to a Chromium executable if needed. The bare `intro.html` contains the TeXCast slide and a single `time` track running from 0 to 34 s. Export the MP4 from that deck. `make-live.py` adds the sandbox around the same component for the interactive edition. The video exporter advances by 1/30 s per frame, including setup and endpoint frames. Live playback depends on device performance. For smoother playback, the optional Watch file embeds the original silent MP4. The video element plays only during the unedited take. Each presented frame’s media timestamp gives the matching TeXCast instant. The camera, clock readings and optical projection switch to native drawing on pause. Scrubbing, edits and the entire live continuation use TeXCast. Browsers without video frame callbacks use native playback. To share one copy of the video in a private site folder, use `python3 intro/make-watch.py "$out/SRKit-Gravity.html" "$out/SRKit-Gravity.mp4" --linked` and keep the two files together under their original names. The [sky notes](GALAXY.md) and [light bending notes](LENS.md) explain how to regenerate the data.
+Set `CHROME` to a Chromium executable if needed. The bare `intro.html` contains the TeXCast slide and a single `time` track running from 0 to 42 s. Export the MP4 from that deck. `make-live.py` adds the sandbox around the same component for the interactive edition. The video exporter advances by 1/30 s per frame, including setup and endpoint frames. Live playback depends on device performance. For smoother playback, the optional Watch file embeds the original silent MP4. The video element plays only during the unedited take. Each presented frame’s media timestamp gives the matching TeXCast instant. The camera, clock readings and optical projection switch to native drawing on pause. Scrubbing, edits and the entire live continuation use TeXCast. Browsers without video frame callbacks use native playback. To share one copy of the video in a private site folder, use `python3 intro/make-watch.py "$out/SRKit-Gravity.html" "$out/SRKit-Gravity.mp4" --linked` and keep the two files together under their original names. The [sky notes](GALAXY.md) and [light bending notes](LENS.md) explain how to regenerate the data.
 
 ## Reciprocal lengths and clocks
 
@@ -88,11 +90,11 @@ A transition to an optical view would send the observed Violet clock backwards i
 
 The Violet centre event advances steadily at V = s/γ. At k = 1 that event is exactly on Blue’s past light cone. The intermediate view interpolates from a measurement diagram to optical reception. The lower pane is already out of frame. At 16.5 s Blue begins accelerating from rest, 24.898957 s after alignment on Earth's clock. The camera remains outside for the first 0.8 screen seconds of the burn, moves through the hull over 17.3–19.2 s, and completes its exit by 28.4 s, with braking still active until 30 s. A schematic exhaust points opposite the signed thrust; it is not a propulsion model. The coasting ship retains its 22.409061 light-second lead.
 
-From ignition through arrival at 30 s, `view.js` integrates a positive rate of change of B. Adjacent quintic intervals share both the elapsed time and the rate at each knot. Their rates have zero slope at each internal knot. The initial rate equals the derivative of the expression above. The final rate is one, and both worldlines continue after the stop. The playback label gives the instantaneous amount of local time per screen second. It refers to each local frame during the comparison and to Blue thereafter. The playback rate is independent of the relativistic clock ratio. The time compression relaxes briefly at the flyby. In the original take this rate stays at or above one Blue second per screen second.
+From ignition through arrival at 30 s, `view.js` integrates a positive rate of change of B. Adjacent quintic intervals share both the elapsed time and the rate at each knot. Their rates have zero slope at each internal knot. The initial rate equals the derivative of the expression above. The final rate is one at the local model handoff; the bound-orbit screen rate is separately defined. The playback label gives the instantaneous amount of local time per screen second. It refers to each local frame during the comparison and to Blue thereafter. The playback rate is independent of the relativistic clock ratio. The time compression relaxes briefly at the flyby. During the SR voyage the rate stays at or above one Blue second per screen second.
 
 The green and cyan readouts count H and B from the same alignment, including the short prelaunch wait. These are calculated times. The green readout uses simultaneity in the endpoint frame. The right column pairs the simultaneous Violet reading with its earlier emitted reading. For the optical view, the solver also finds a separate retarded event for the moving photon between mirrors, using its transverse position at emission. This small delay is needed because the mirrors are separated by almost one light-second. The readout and pulse use the same underlying oscillator and worldline. When a 1/30 s shutter spans too much of a crossing to resolve, the pulse dissolves into its luminous path. The gold readout gives Blue crossings per screen second. This equals the playback rate in Blue seconds per screen second divided by 28/30 s per crossing. The unrounded phase keeps advancing. At low compression the pulse resolves again at its true phase. Years are rounded to two decimal places, so a short encounter may leave the displayed years unchanged.
 
-`check-time.mjs` checks both sides of timing boundaries, including the time map knots and camera moves. It tests the proper and coordinate time derivatives, null signal derivative, continuous pulse phase, retarded reflection times and monotonicity at 34,001 samples. `check.mjs` checks all 1,020 animation intervals, the actual SVG labels, projection and light trajectories. It verifies both null paths after ignition, while keeping the simultaneous Violet event distinct from the visible one.
+`check-time.mjs` checks both sides of timing boundaries, including the time map knots and camera moves. It tests the proper and coordinate time derivatives, null signal derivative, continuous pulse phase, retarded reflection times and monotonicity at 30,001 SR-voyage samples. `check.mjs` checks all 900 SR voyage intervals, the actual SVG labels, projection and light trajectories. It verifies both null paths after ignition, while keeping the simultaneous Violet event distinct from the visible one.
 
 ### Earth frame and Seen by Blue
 
@@ -106,9 +108,7 @@ The departure clock sits at X = 0. Blue receives its light from coordinate time 
 | Violet ship | 12,369.48 | 8.44 |
 | Blue ship | 19.93 | 19.93 |
 
-At rest after the burn, Blue and Earth each gain one second per second. The coasting Violet clock gains 1/γ ≈ 0.43589 seconds per Earth second on simultaneous slices. Light from Violet is still approaching Blue from astern, so its received reading gains about 4.35890 seconds per second at arrival. The model solves the light cone throughout. It continues while the interactive page plays. The table reports rounded years and the seconds within each clock’s current minute. The origin remains the opening alignment. The illustrative close camera changes neither the signals nor the travel times.
-
-`node intro/check-reception.mjs` independently verifies the light travel times and five-clock continuation at 92,505 events across five parameter choices.
+The original SR light-cone calculations end at the 1 AU stop. The local continuation matches the original Blue and far clock values and follows actual proper time and local asymptotic coordinate time. Distant Earth and Violet retarded signals are no longer calculated. The reception checker tests 67,505 SR events across five parameter choices and the explicit clock handoff. See [ORBIT.md](ORBIT.md).
 
 ## The forward view
 
@@ -131,7 +131,7 @@ The verifier independently bisects the light-cone equation in Earth coordinates 
 
 ## Flight model
 
-`srkit.js` is the bundled SRKit 0.3.0 ABI 5 V46 review build. Its SHA-256 is `da1c475fa243b4f551642f90c6b980ab126d48793484d28e2f3b40aad55224a9`. The embedded Wasm SHA-256 is `c494cb14d3c77a2df7fa57343dbbfa19b08c0224c938f05ca02fcb576fed2dab`. The scene calls `plan.line` and `Worldline.atTau`. The verifier independently checks `trip.flipBurn`, closed-form hyperbolic motion, 501 samples, the light direction from `shoot.lightDirection`, the two cameras, sky transformations and all 1,020 animation intervals.
+`srkit.js` is the bundled SRKit 0.3.0 ABI 5 V46 review build. Its SHA-256 is `da1c475fa243b4f551642f90c6b980ab126d48793484d28e2f3b40aad55224a9`. The embedded Wasm SHA-256 is `c494cb14d3c77a2df7fa57343dbbfa19b08c0224c938f05ca02fcb576fed2dab`. The scene calls `plan.line` and `Worldline.atTau`. The verifier independently checks `trip.flipBurn`, closed-form hyperbolic motion, 501 samples, the light direction from `shoot.lightDirection`, the two cameras, sky transformations and all 900 SR voyage intervals.
 
 [Bibby et al. (2008)](https://arxiv.org/abs/0802.0815) estimate the distance to the host cluster of SGR 1806−20 as 8.7 kpc, with a range of 7.2 to 10.5 kpc. The nominal distance to the centre is 28,375.60486 ly. Set the stop one astronomical unit short of that position. The ideal journey spans 28,375.604845544 ly. This calculation assumes stationary endpoints and flat spacetime. It ignores gravitational dynamics, orbital motion, the practicality of propulsion, safe approach and sustained hovering. It gives distance remaining to the stopping point and speed in the Earth frame.
 
@@ -151,7 +151,7 @@ Two effects move the stars. **Parallax** comes from subtracting the observer’s
 
 The comparison shows the bright and nearby sample. The denser Milky Way field emerges during the camera turn. After the initial 3D reveal the focal scale is fixed at 702 px, for both the flight and close-up; the camera translates and turns rather than applying an independent zoom. The SRKit boost independently narrows the visible cone; no additional rapidity-dependent optical zoom compensates for that narrowing. The restrained palette, marker sizes and exposure are illustrative. Each stellar point uses its instantaneous position without a motion trail. At peak speed much of the shifted light would lie outside the visible band. The Milky Way band shows the angular density of selected catalogue entries. During the final close-up the broad, smooth count layer fades to a subdued narrow-angular count layer, leaving the individual catalogue points clearly visible. [Source selection and uncertainties](GALAXY.md) matter especially when viewing the sky thousands of parsecs from Earth.
 
-At 30 s Blue stops one astronomical unit from the neutron star. From 30.6 s the camera continues without an optical zoom into a local view of **SRKit with gravity**. A foreground model of Blue carries the same clock. The final virtual viewpoint is at a radius of 100 km from the centre. Ship, stellar surface, background points and the Galactic band share a stereographic projection. The [Schwarzschild calculation](LENS.md) describes light near an illustrative 1.4-solar-mass, 12 km star. The travel clocks continue on the original SR worldlines. The virtual camera sweep contributes no additional travel, hover time or gravitational clock adjustment.
+At 30 s Blue stops 1 AU from the neutron star. A supported one-second turn and 4.2438 proper-second tangential 1 g burn enter a bound Schwarzschild orbit with 100 km periapsis and 1 AU apoapsis. The camera tracks the orbital reference; the foreground ship and its clock are schematic, not to scale. The first actual periapsis occurs at 42 s, then the physical orbit and matched clocks continue. See [ORBIT.md](ORBIT.md) for the trajectory, time mapping, force and tests; [LENS.md](LENS.md) for the local static and moving optical maps. Earlier 34 s recordings are not synchronized with this revision.
 
 ## Credits
 

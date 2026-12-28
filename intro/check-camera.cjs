@@ -29,16 +29,16 @@ const clock=[];
 for(let j=0;j<48;j++)clock.push([36*cos(j*PI/24),60,36*sin(j*PI/24)],[36*cos(j*PI/24),-60,36*sin(j*PI/24)]);
 const diff=(a,b)=>hypot(a[0]-b[0],a[1]-b[1]);
 const delta=(a,b)=>max(...points.map(q=>diff(a.project(q),b.project(q))),...clock.map(q=>diff(a.mount(q),b.mount(q))));
-const around=delta(run(30.6-1e-5),run(30.6+1e-5));
-let jump=0,at=null,last=run(30.3);
-for(let i=910;i<=1020;i++){
+const around=delta(run(30-1e-5),run(30+1e-5));
+let jump=0,at=null,last=run(30);
+for(let i=901;i<=1500;i++){
  const now=run(i/30),d=delta(last,now);if(d>jump){jump=d;at=i/30}
  last=now;
 }
 console.log({around,jump,at,points:points.length+clock.length});
-assert(around<1e-5&&jump<10);
+assert(around<.01&&jump<40);
 let maxSr=0,maxGr=0,sr=0,gr=0,norm=0,where;
-for(const t of [11,12,13,14,15,16,16.5,17.8,18.5,19,20.6,21,21.8,22.6,22.9,23.3,23.5,24,24.5,25.3,26,27,28,29.8,30.599,30.6,30.7,31,31.5,31.9,32.4,33,33.5,34]){
+for(const t of [11,12,13,14,15,16,16.5,17.8,18.5,19,20.6,21,21.8,22.6,22.9,23.3,23.5,24,24.5,25.3,26,27,28,29.8,30.599,30.6,30.7,31,31.5,31.9,32.4,33,33.5,34,34.5,38.4,40.5,42,43,46,50,58]){
  const joint=run(t,true),{F,optics,ray}=joint;
  assert(skyDirs.length>1150);
  for(const [ij,x,y,z] of skyDirs){

@@ -136,13 +136,15 @@ function backdrop(o,cam,phi,amount){
      let val=0;
      if(g){
        const scale=1/(1+.25*rr),mx=a*scale,my=b*scale,mz=2*scale-1;
-       const mu=mx*o.sa+mz*o.ca,rt=mx*o.ca-mz*o.sa;
+       let mu=mx*o.sa+mz*o.ca,rt=mx*o.ca-mz*o.sa,dy=my;
+       if(o.moving){[rt,dy,mu]=Optical.boost(o,rt,dy,mu,true)}
        const theta=acos(max(-1,min(1,mu)));
        if(theta>=o.edge){
          const beta=invert(theta),k=sin(beta)/max(1e-14,sqrt(1-mu*mu));
-         const c=cos(beta),p=k*(rt*o.ci-my*o.si),z=-k*(rt*o.si+my*o.ci);
+         const c=cos(beta),p=k*(rt*o.ci-dy*o.si),z=-k*(rt*o.si+dy*o.ci);
          const x=c*o.cq-p*o.sq,y=-c*o.sq-p*o.cq;
-         const front=c*o.ca-k*rt*o.sa;
+         const n=o.moving?Optical.boost(o,k*rt,k*dy,c):[k*rt,k*dy,c];
+         const front=n[2]*o.ca-n[0]*o.sa;
          if(o.inspect==='all'||(o.inspect==='primary'?beta>=0:beta<0&&front<0&&mz>0))val=read(d,x,y,z);
        }
      }else{
@@ -211,8 +213,8 @@ function render(state,cam,o,amount){
    }else{
      pose[0]=x;pose[1]=y;pose[2]=z;
      const {primary:a,secondary:s,behind:b}=Optical.map(o,pose);
-     if(a)point(a[0],a[1],false,false,j,D);
-     if(s)point(s[0],s[1],true,b&&s[2]>0,j,D);
+     if(a)point(a[0],a[1],false,false,j,D*(a[3]??1));
+     if(s)point(s[0],s[1],true,b&&s[2]>0,j,D*(s[3]??1));
    }
  }
  M.last={primary,secondary,rear:behind};

@@ -32,7 +32,7 @@ function svg(params,box={width:160,height:90},paint=null){
   const View=globalThis.View.variant(params.beta,params.g),{P,g}=View;
   const gamma=P.gamma,slow=tick*gamma,speed=P.beta*120/tick;
   const betaText=P.beta.toFixed(2)+' c';
-  const now=Math.max(0,+params.time||0),t=Math.min(34,now),e=(a,b)=>ease((t-a)/(b-a));
+  const now=Math.max(0,+params.time||0),t=Math.min(50,now),e=(a,b)=>ease((t-a)/(b-a));
   const m=1,travel=speed*(t-begin);
   const Ck=View.clocks(now),{u,F}=Ck,year=SRKit.units.YEAR;
   // A frame integrates one shutter interval. Keep true unwrapped phases,
@@ -48,8 +48,9 @@ function svg(params,box={width:160,height:90},paint=null){
   // Forward ray from a stationary target. Sky colours are an illustrative
   // warm to white to blue ramp, keyed to the observed frequency ratio.
   const forward=SRKit.optics.aberrate([F.phi,0,0],[1,0,0]).D;
-  const signedG=u<=0||u>=1?0:u<.5?1:-1;
-  const exhaustAngle=u<.5?0:PI,exhaustFire=Math.abs(signedG);
+  const insertion=Ck.continuation?.phase==='insertion';
+  const signedG=insertion?1:u<=0||u>=1?0:u<.5?1:-1;
+  const exhaustAngle=insertion?0:u<.5?0:PI,exhaustFire=Math.abs(signedG);
   // A schematic forward plume must extend past the model silhouette.
   const plumeLength=signedG<0?260:112;
   const tint=(rgb,to,q)=>'rgb('+rgb.map((c,i)=>Math.round(mix(c,to[i],clamp(q)))).join(',')+')';
@@ -80,7 +81,7 @@ function svg(params,box={width:160,height:90},paint=null){
     const h=b*cos(pitch)+w*sin(pitch);
     return [l*cos(roll)-h*sin(roll),h*cos(roll)+l*sin(roll),w*cos(pitch)-b*sin(pitch)];
   }
-  const optics=Optical.pose(t,params),local=Optical.model(optics),stereo=e(26.7,28.4);
+  const optics=Optical.pose(now,params),local=Optical.model(optics),stereo=e(26.7,28.4);
   function project(point){
     if(optics.probe)return local.project(point);
     const [a,b,c]=basis(point[0],point[1],point[2]+64*(1-shell)),d=distance+c,k=focal/Math.max(14,mix(d,(d+Math.hypot(a,b,d))/2,stereo));
@@ -118,9 +119,10 @@ function svg(params,box={width:160,height:90},paint=null){
         if(!point||point[0]<-6||point[0]>1286||point[1]<(base??0)-6||
            point[1]>(base==null?720:base+360)+6||strength<.15)return;
         const [a,b]=point,d=kind?3:7;
+        const apparentTemp=temp*(point[3]??1);
         const key=Math.floor((a+10)/d)+500*Math.floor((b+10)/d)+(kind?200000:0);
         const old=packed.get(key);
-        if(!old||old.level<strength)packed.set(key,{a,b,level:strength,temp,i,kind});
+        if(!old||old.level<strength)packed.set(key,{a,b,level:strength,temp:apparentTemp,i,kind});
       }
       if(!mapped||optics.inspect!=='rear')add(q,primary,0);
       if(mapped&&mapped.secondary&&optics.inspect!=='primary'){
@@ -155,7 +157,7 @@ function svg(params,box={width:160,height:90},paint=null){
     for(const {color,width,alpha,d} of paths.values())
       put('<path d="'+d+'" stroke="'+color+'" fill="none" opacity="'+f(alpha)+'" stroke-width="'+width+'" stroke-linecap="round"/>');
   }
-  const star=ray([1,0,0]);
+  const star=optics.probe?[optics.sx,optics.sy??optics.cy]:ray([1,0,0]);
   const amount=e(10.9,14.6);
   let bg='<rect width="1280" height="720" fill="#08090b"/>';
   if(amount>0&&paint!==false){
@@ -165,11 +167,11 @@ function svg(params,box={width:160,height:90},paint=null){
   }
   stars(F,ray);
   if(star&&star[0]>-380&&star[0]<1660){
-    const [sx,sy]=optics.probe?[optics.ax,optics.cy]:star;
-    const spin=2*PI*((Ck.home-View.epoch-P.homeYears*year-F.remaining*year-3.85)/7.7703);
+    const [sx,sy]=star;
+    const spin=2*PI*(optics.moving?Ck.continuation?.coordinateSeconds%7.7703/7.7703||0:(Ck.home-View.epoch-P.homeYears*year-F.remaining*year-3.85)/7.7703);
     group(()=>{
-      circle(sx,sy,32,'url(#sun)');
-      circle(sx,sy,10,'#cbeefe',shine,1.8);
+      circle(sx,sy,optics.moving?mix(32,9,optics.blend):32,'url(#sun)');
+      circle(sx,sy,optics.moving?mix(10,2.5,optics.blend):10,'#cbeefe',shine,1.8);
     },1-ease(optics.radius/12));
     if(optics.probe)put(Optical.surface(optics,spin));
   }
@@ -521,10 +523,10 @@ function svg(params,box={width:160,height:90},paint=null){
     remaining<.01?num(remaining/SRKit.units.AU_LY,2)+' au':num(remaining,remaining>10?1:3)+' ly';
   const pending=e(12.47,13.13),hud=e(15.5,16.42),done=e(29.98,30.65);
   const rate=Ck.rate;
-  const rateLabel=rate<90?num(rate,2)+' s':rate<7200?num(rate/60,1)+' min':
+  const rateLabel=rate<.1?num(rate*1000,2)+' ms':rate<90?num(rate,2)+' s':rate<7200?num(rate/60,1)+' min':
      rate<86400?num(rate/3600,1)+' h':rate<year*.2?num(rate/86400,1)+' d':num(rate/year,2)+' yr';
   // Disjoint from all physical clock signals. This is the playback law.
-  const movingLabel=e(10.55,11.4),dock=e(30.45,31.44),clear=1-e(30.02,30.45);
+  const movingLabel=e(10.55,11.4),dock=e(30.45,31.44),clear=Ck.continuation?0:1-e(30.02,30.45);
   const tickRate=rate/tick;
   const short=n=>n>=1e6?num(n/1e6,n>=1e8?1:2)+'M':n>=1e4?num(n/1000,1)+'k':num(n,n>=100?0:2);
   const row=1-dock;
@@ -537,7 +539,7 @@ function svg(params,box={width:160,height:90},paint=null){
       const txt=duration(value),size=txt.length>=11?49:54;
       label(x,132+dock,txt,size+8*dock,c);
     };
-    clock(231+9*dock,'Earth clock','Earth frame',Ck.home,G);
+    clock(231+9*dock,Ck.continuation?'Far clock':'Earth clock',Ck.continuation?'Matched far time':'Earth frame',Ck.home,G);
     clock(640+400*dock,'Blue ship','Proper time',Ck.blue,B);
     group(()=>clock(1049,'Violet ship','Earth frame',Ck.violet,violet),clear);
     group(()=>{
@@ -554,33 +556,40 @@ function svg(params,box={width:160,height:90},paint=null){
       }
       label(640,615,'Proper acceleration',33,'#edcd9c');
       label(640,672,signedG?(signedG>0?'+':'−')+g+' g':'0 g',49,A);
-    },hud*(1-done));
+    },hud*(1-done)*(Ck.continuation?0:1));
   },pending);
   group(()=>{
     label(640,582,'SRKit',132);
     label(640,626,'with gravity',39,'#efe6d3');
     text(640,675,'https://github.com/TonyXTYan/SRKit',30,'#c4d9ed','middle');
-  },e(30.68,31.53));
+  },e(39,41));
   if(star)group(()=>{
     label(1010,546,'Neutron star',33,'#cdefff');
     label(1010,574,'SGR 1806−20',21,'#aeddef');
-    const x=optics.sx+.5*optics.radius,y=optics.cy+.866*optics.radius;
+    const x=optics.sx+.5*optics.radius,y=(optics.sy??optics.cy)+.866*optics.radius;
     poly([[1010,514],[1010,495],[x,y]],'#bfe3f0',1.25);
     circle(x,y,3.8,'#a9e9ff');
   },e(31.52,32.02));
+  if(Ck.continuation){
+    const q=Ck.continuation,phase=q.phase==='attitude'?'Turning at 1 au':q.phase==='insertion'?'Tangential burn · +1 g':'Bound orbit · coast';
+    const rad=q.radiusKm>1e6?num(q.radiusKm/SRKitBoundOrbit.AU,3)+' au':num(q.radiusKm,0)+' km';
+    const inPlace=e(31.44,31.8),status=rad+'  ·  '+num(q.beta, q.beta<.001?7:3)+' c';
+    group(()=>{label(640,167,phase,27,'#edcd9c');label(640,197,status,26,'#c2ced8')},inPlace);
+    group(()=>{label(640,610,phase,34,'#edcd9c');label(640,647,status+' · '+rateLabel+'/screen s',28,'#c2ced8')},1-inPlace);
+  }
   group(()=>{
     group(()=>rect(523,22,381,83,'none','#08090b',12),.86);
       },1-movingLabel);
     group(()=>{
       label(640,172,'Per screen second',27,'#e1d4c2');
       label(640,212,rateLabel+'  ·  '+short(tickRate)+' ticks',31,'#ffcb81');
-    },e(12.16,12.52)*(1-e(31.28,31.55)));
+    },e(12.16,12.52)*(Ck.continuation?0:1-e(31.28,31.55)));
   const rateX=mix(714,640,movingLabel),rateY=mix(56,106,movingLabel);
   group(()=>{
     label(rateX,rateY,'1 screen s = '+(rate===1?'1.0 s':rateLabel),32,'#f1dcba');
     group(()=>label(rateX,rateY+34,'in each ship’s frame',27,'#c6cbd1'),1-e(10.63,10.96));
     group(()=>label(rateX,rateY+34,'aboard the Blue ship',28,'#e2d6c3'),e(10.96,11.25));
-  },1-e(12.16,12.52)+e(31.28,31.55));
+  },Ck.continuation?e(31.44,31.8):1-e(12.16,12.52)+e(31.28,31.55));
   if(params.focus && t<=10.75) {
     const upper=params.focus==='blue';
     const content=shapes.join('');
@@ -600,7 +609,7 @@ const component={svg,mount(el,params,box){
  const ctx=canvas.getContext('2d',{alpha:false});
  let skyKey=null,counts=null;
  function update(p){
-   const key=p.time>=34?[p.radius,p.orbit,p.images].join('|'):null;
+   const key=null; // The moving orbital sky is never a frozen tail frame.
    const paint=data=>{if(data){ctx.putImageData(new ImageData(data,1280,720),0,0);counts=Milky.last}else Milky.last=counts};
    paint.cached=key!==null&&key===skyKey;
    skyKey=key;
