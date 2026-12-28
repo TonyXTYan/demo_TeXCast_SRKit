@@ -550,18 +550,16 @@ function svg(params,box={width:160,height:90},paint=null){
     },hud*(1-done));
   },pending);
   group(()=>{
-    label(610,599,'SRKit',105);
-    text(610,669,'https://github.com/TonyXTYan/SRKit',36,'#c4d9ed','middle');
+    label(640,582,'SRKit',132);
+    label(640,626,'with gravity',39,'#efe6d3');
+    text(640,675,'https://github.com/TonyXTYan/SRKit',30,'#c4d9ed','middle');
   },e(30.68,31.53));
   if(star)group(()=>{
-    label(555,217,'Neutron star',46,'#cdefff');
-    label(555,254,'SGR 1806−20',31,'#aeddef');
+    label(555,212,'Neutron star',46,'#cdefff');
+    label(555,245,'SGR 1806−20',24,'#aeddef');
     const x=optics.sx-.85*optics.radius,y=optics.cy-.30*optics.radius;
-    poly([[663,244],[711,244],[x,y]],'#bfe3f0',1.25);
+    poly([[646,238],[711,238],[x,y]],'#bfe3f0',1.25);
     circle(x,y,3.8,'#a9e9ff');
-    label(995,556,'Gravity corrections',34,'#efe6d3');
-    const r=optics.r,dist=r>1e7?(r/Lens.maxKm).toFixed(2)+' au':Math.round(r).toLocaleString('en-US')+' km';
-    label(995,593,dist+' view · model ship',25,'#bbcfdd');
   },e(31.52,32.02));
   group(()=>{
     group(()=>rect(523,22,381,83,'none','#08090b',12),.86);
