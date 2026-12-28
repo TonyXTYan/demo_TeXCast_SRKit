@@ -40,15 +40,18 @@ function svg(params,box={width:160,height:90},paint=null){
   const shutter=1/30,lo=View.clocks(now-shutter/2),hi=View.clocks(now+shutter/2);
   const span=key=>(hi[key]-lo[key])/tick;
   const reveal=e(10.9,13.25),settle=e(13.5,16.55);
-  const z=scale+(.78-scale)*reveal+.27*settle-.13*e(26,30.6);
-  const X=360-90*reveal+370*e(13.55,16.5)-322*e(26.95,30.6);
-  const Y=104+178*reveal+85*settle+33*e(26,28)-58*e(26.95,30.6);
+  const z=scale+(.78-scale)*reveal+.27*settle-.13*e(26,28.4);
+  const X=360-90*reveal+370*e(13.55,16.5)-322*e(26,28.4);
+  const Y=104+178*reveal+85*settle+33*e(26,28)-58*e(26,28.4);
   const p=Ck.blue/tick;
 
   // Forward ray from a stationary target. Sky colours are an illustrative
   // warm to white to blue ramp, keyed to the observed frequency ratio.
   const forward=SRKit.optics.aberrate([F.phi,0,0],[1,0,0]).D;
   const signedG=u<=0||u>=1?0:u<.5?1:-1;
+  const exhaustAngle=u<.5?0:PI,exhaustFire=Math.abs(signedG);
+  // A schematic forward plume must extend past the model silhouette.
+  const plumeLength=signedG<0?260:112;
   const tint=(rgb,to,q)=>'rgb('+rgb.map((c,i)=>Math.round(mix(c,to[i],clamp(q)))).join(',')+')';
   const shift=(warm,cool)=>forward<2?tint(warm,[247,242,235],forward-1):tint([247,242,235],cool,(forward-2)/2.6);
   const hue=shift([255,116,85],[73,160,255]),shine=shift([255,206,145],[210,248,255]);
@@ -59,33 +62,34 @@ function svg(params,box={width:160,height:90},paint=null){
     <radialGradient id="glow"><stop stop-color="#ffd367"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
     <radialGradient id="sun"><stop stop-color="${shine}"/><stop offset=".29" stop-color="${hue}"/><stop offset=".32" stop-color="${hue}" stop-opacity=".6"/><stop offset="1" stop-color="${hue}" stop-opacity="0"/></radialGradient>
   </defs>`);
-  const enter=e(13.95,16.95),leave=e(26,30.6),inside=enter-leave;
-  const orbit=.43*reveal+.57*e(13.45,16.65),away=e(26.95,30.6);
+  const enter=e(17.3,19.2),leave=e(26,28.4),inside=enter-leave;
+  const orbit=.43*reveal+.57*e(16.8,18.6),away=e(26,28.4);
   const perspective=e(10.9,12.85);
   const yaw=PI/2*orbit-.78*away;
   const pitch=-.15*reveal*(1-e(13.6,16.6))+.21*sin(PI*away);
   const roll=.10*sin(PI*orbit)-.035*sin(PI*away);
-  const focal=3000-1380*reveal-890*settle-224*enter+196*leave;
+  // Fixed angular framing after the initial 3D reveal. Approach the hull
+  // by moving the camera, not by changing focal length.
+  const focal=3000-2298*reveal;
   const distance=mix(focal/z,48,inside);
-  // Bank into the cockpit before ignition. The flight itself stays level.
-  const bank=1.39*(e(13.45,16.8)-e(27.05,30.35));
+  // The launch is visible from outside before banking into the cabin.
+  const bank=1.39*(e(16.8,18.6)-e(26,28.4));
   function basis(a,vertical,lateral){
     const b=vertical*cos(bank)-lateral*sin(bank),c=vertical*sin(bank)+lateral*cos(bank);
     const l=a*cos(yaw)-c*sin(yaw),w=a*sin(yaw)+c*cos(yaw);
     const h=b*cos(pitch)+w*sin(pitch);
     return [l*cos(roll)-h*sin(roll),h*cos(roll)+l*sin(roll),w*cos(pitch)-b*sin(pitch)];
   }
-  const optics=Optical.pose(t,params),local=Optical.model(optics),stereo=e(27.9,30.6);
+  const optics=Optical.pose(t,params),local=Optical.model(optics),stereo=e(26.7,28.4);
   function project(point){
     if(optics.probe)return local.project(point);
     const [a,b,c]=basis(point[0],point[1],point[2]+64*(1-shell)),d=distance+c,k=focal/Math.max(14,mix(d,(d+Math.hypot(a,b,d))/2,stereo));
     return [X+k*a,Y+k*b];
   }
-  const wide=e(13.85,16.85);
-  const windowScale=1-.32*(e(14.65,16.9)-e(21.3,22.65));
+  const wide=reveal;
   // Use the same optical framing as the ship. The SRKit ray map already
   // compresses the forward sky through aberration; do not magnify it again.
-  const lens=focal*windowScale;
+  const lens=focal;
   const ray=(point)=>{
     const [a,b,c]=basis(...point),depth=c+wide*(1-c)/2;
     return depth>.0001?[X+lens*a/depth,Y+lens*b/depth]:null;
@@ -203,7 +207,7 @@ function svg(params,box={width:160,height:90},paint=null){
     circle(...pos,4.1*radiusScale,'#fffde1');
     },1-beam);
   }
-  const shell=1,open=e(13.95,16.86)-e(27.2,30);
+  const shell=1,open=e(17.3,19.1)-e(26,28.3);
   const rail=(pts,c,w,fill)=>poly(pts.map(project),c,w,fill);
   // Parallel tracking rigs. Positions on each camera’s simultaneous slice.
   // The lower camera moves along +X and follows the parallel lane.
@@ -398,8 +402,10 @@ function svg(params,box={width:160,height:90},paint=null){
         rail([[-189-23*q,-29*m*q,h*mix(59,tip,q)],[98-244*q,-17*m*q,h*mix(62,tip,q)]],'#4386ac',1.6);
       }
       rail([[-210,-29*m,h*tip],[-146,-17*m,h*tip],[-120,-69*m,h*tip],[-210,-29*m,h*tip]],B,2.3,'#245675');
-      // Two swivelling thrusters reverse while the forward cabin keeps its heading.
-      const angle=coast?0:PI*e(22.65,24.35),fire=coast?0:e(16.5,17.05)*(1-e(22.6,23.2)+e(23.8,24.4))*(1-e(29.1,30));
+      // Schematic exhaust is opposite the actual signed proper acceleration.
+      // The ideal SR trajectory reverses thrust instantaneously at midpoint;
+      // avoid a spurious coast or intermediate sideways thrust.
+      const angle=coast?0:exhaustAngle,fire=coast?0:exhaustFire;
       const engine=(l,a,r)=>[-116+l*cos(angle)-r*sin(a)*sin(angle),-9+l*sin(angle)+r*sin(a)*cos(angle),h*160+r*cos(a)];
       const band=(l,r)=>repeat(25,j=>engine(l,j*PI/12,r));
       rail(band(48,19),B,2,'#214563');
@@ -407,7 +413,7 @@ function svg(params,box={width:160,height:90},paint=null){
       repeat(12,j=>rail([engine(-36,j*PI/6,30),engine(48,j*PI/6,19)],B,1.8));
       rail(band(-48,25),A,3,'#6c3e1e');
       group(()=>{
-        repeat(9,j=>rail([engine(-48,j*PI*2/9,19),engine(-48-112*fire,j*PI*2/9,2)],A,2.7));
+        repeat(9,j=>rail([engine(-48,j*PI*2/9,19),engine(-48-plumeLength*fire,j*PI*2/9,2)],A,2.7));
       },fire);
     }
   },coast?1:shell*ease((distance-250)/200));
@@ -439,11 +445,11 @@ function svg(params,box={width:160,height:90},paint=null){
   },e(10.9,12.28));
   }
   // The local measurement view develops into an optical view as we enter.
-  // At ignition the camera sits at the blue clock, looking straight ahead.
+  // At ignition the optical clock semantics are established; the camera then enters.
   const optical=Ck.k;
   const violetRay=([a,b,c])=>View.pastRay(gapBlue*unit+a*ratio,b+vio[1],c,rel);
   const centre=violetRay([0,0,0]);
-  const imageScale=focal*windowScale*2/Math.max(.1,centre[3]+centre[0]);
+  const imageScale=focal*2/Math.max(.1,centre[3]+centre[0]);
   if(t>=10.9&&t<21.3&&(optical<1||imageScale>.002)){
     const [vx,vy,mag]=upper(vio);
     const violetProject=pt=>{
@@ -542,7 +548,7 @@ function svg(params,box={width:160,height:90},paint=null){
     },clear*e(16.5,16.85));
     group(()=>label(640,60,'Playback',33,'#e1d4c2'),e(31.2,31.72));
     group(()=>{
-      for(const [cx,name,value] of [[253,'Distance remaining',rem],[1027,'Speed',F.v.toFixed(10)+' c']]){
+      for(const [cx,name,value] of [[253,'Distance to stop',rem],[1027,'Speed',F.v.toFixed(10)+' c']]){
         label(cx,615,name,36,'#c1d1e2');
         label(cx,671,value,43);
       }

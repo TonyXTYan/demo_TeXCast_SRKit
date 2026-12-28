@@ -10,9 +10,11 @@ function pose(t,params={}){
  const r=params.radius??(1/((1-growth*growth)/Lens.maxKm+growth*growth/100));
  const orbit=params.orbit??112*e(30.6,33.92),tilt=22*deg*blend;
  const q=orbit*deg,delta=.78+(55*deg-.78)*blend;
- const cx=318+163*blend,cy=342-4*blend;
+ const cy=342-4*blend;
  const aim=318+1404*tan(.39),ax=aim+(481+820*tan(55*deg/2)-aim)*blend;
- const a=tan(delta/2),f=(ax-cx)/(2*a),edge=Lens.limb(r);
+ // Preserve the outgoing camera focal length during the entire optical
+ // illustration. Point the camera at the staged target without a zoom.
+ const f=702,a=tan(delta/2),cx=ax-2*f*a,edge=Lens.limb(r);
  const b=tan(edge/2),h=a*b;
  const sx=cx+2*f*a*(1+b*b)/(1-h*h),radius=2*f*b*(1+a*a)/(1-h*h);
  const probe=t>=30.6,inspect=params.images??'all';
@@ -38,7 +40,7 @@ function map(o,n){
 // entrance this agrees with the outgoing shot, including the tangent basis.
 function model(o){
  const {cx,cy,f,blend:b}=o;
- const shipx=318+10*b,shipy=342+57*b,dist=702/.92+(500-702/.92)*b;
+ const shipx=318+10*b,shipy=342+57*b,dist=702/.92+(702*500/410-702/.92)*b;
  const x=(shipx-cx)/(2*f),y=(shipy-cy)/(2*f),m=1+x*x+y*y;
  const center=[2*x/m,2*y/m,(2-m)/m].map(v=>v*dist);
  const yaw=.78+(50*deg-.78)*b,pitch=-7*deg*b,roll=16*deg*b;

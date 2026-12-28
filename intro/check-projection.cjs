@@ -47,7 +47,7 @@ function verify(t,params={},stride=37){
   const h=turn(forward,right,bearing),bow=turn(h,down,-7*deg*b);
   const keel=turn(cross(bow,cross(down,h)),cross(down,h),-16*deg*b);
   const port=cross(bow,keel);
-  const centre=recover(318+10*b,342+57*b),dist=(1-b)*702/.92+b*500;
+  const centre=recover(318+10*b,342+57*b),dist=(1-b)*702/.92+b*702*500/410;
   for(const [x,y,z] of [[0,0,0],[-212,-29,230],[-212,-29,-230],[241,0,0],[0,60,0],[0,-60,0]]){
     const expected=centre.map((v,j)=>v*dist+x*bow[j]+y*keel[j]+z*port[j]);
     hullError=max(hullError,angle(expected,recover(...model.project([x,y,z]))));
@@ -89,7 +89,7 @@ function verify(t,params={},stride=37){
 const first=Optical.pose(30.6),last=Optical.pose(34);
 assert(first.probe&&first.blend===0&&abs(first.f-702)<1e-8&&first.r===Lens.maxKm);
 assert(last.r===100&&abs(last.q-112*deg)<1e-12&&abs(last.tilt-22*deg)<1e-12);
-assert(last.cx===481&&last.cy===338&&abs(last.f-410)<1e-10&&abs(last.delta-55*deg)<1e-12);
+assert(last.cy===338&&abs(last.f-702)<1e-10&&abs(last.delta-55*deg)<1e-12&&abs(last.cx-(last.ax-2*last.f*Math.tan(last.delta/2)))<1e-12);
 verify(30.6,{},1);
 let peakTurnDeg=0,peakGrowthPx=0,prev=first;
 for(let i=919;i<1020;i++){
@@ -106,7 +106,7 @@ const finale=verify(34,{},1);
 console.log({poses,rays,worst,limbError,hullError,joinPx,peakTurnDeg,peakGrowthPx,finale});
 assert(worst<5e-9&&limbError<1e-12&&hullError<1e-12);
 assert(peakTurnDeg<2.5&&peakGrowthPx<4&&joinPx<.3);
-assert.deepEqual(finale,{primary:32396,secondary:36385,rear:6812});
+assert.deepEqual(finale,{primary:16638,secondary:36385,rear:6812});
 if(gr)assert(inverted>0&&inverseError<1e-7);
 
 // The diffuse field uses an inverse angular lookup for every sky sample.
@@ -138,7 +138,7 @@ if(gr)assert(peakClose<1e-7&&peakResolved<1e-6&&peakDensity<2e-5);
 // display thresholds, without accidentally counting the legacy V/I subset.
 const dummy={lens:last.f,cx:last.cx,cy:last.cy,wide:1};
 Milky.render({phi:0,x:Target[0]},dummy,last,1);
-assert.deepEqual(Milky.last,{primary:32391,secondary:36365,rear:6796});
+assert.deepEqual(Milky.last,{primary:16638,secondary:36365,rear:6796});
 
 // The camera move must carry the existing hull, mirrors and bench through
 // the change from the flight's projection to the local observer geometry.

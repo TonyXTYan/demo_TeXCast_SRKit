@@ -60,7 +60,7 @@ function pose(t){
  assert.ok(!/NaN|undefined|Infinity/.test(s.replace(/base64,[^"]+/g,'')));
  if(t>16.5&&t<30) {
    assert.ok(s.includes(t<23.5?'>+1 g<':'>−1 g<'));
-   assert.ok(s.includes('>Distance remaining<')&&s.includes('>Speed<'));
+   assert.ok(s.includes('>Distance to stop<')&&s.includes('>Speed<'));
  }
  if(t<10.74){
    assert.equal((s.match(/>0.436 L</g)||[]).length,2);
@@ -180,7 +180,7 @@ for(let frame=1;frame<=1020;frame++){
    if(prior.F.v<beta&&next.F.v>=beta)assert.ok(widest.gap>Math.max(next.gap,prior.gap));
    close(next.optical,1);
  }
- if(frame>=510&&frame<=808){
+ if(frame>=558&&frame<=780){
    close(next.yaw,Math.PI/2);close(next.bank,1.39);close(next.roll,0);
    close(next.pitch,0);close(next.ray([1,0,0])[0],640);
  }
@@ -209,7 +209,7 @@ for(let frame=1;frame<=1020;frame++){
  close(next.forward,forward);
  assert.equal(next.signedG,frame<=495||frame>=900?0:frame<705?1:-1);
  if(frame===705){close(next.forward,Math.exp(peak));close(next.F.x,d/2)}
- if(frame>=681&&frame<=808)close(next.roll,0);
+ if(frame>=681&&frame<=780)close(next.roll,0);
  const parked=next['#ffb547'];
  const {top,bottom,pulse}=parked;
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
