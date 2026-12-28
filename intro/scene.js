@@ -83,8 +83,9 @@ function svg(params,box={width:160,height:90},paint=null){
   }
   const wide=e(13.85,16.85);
   const windowScale=1-.32*(e(14.65,16.9)-e(21.3,22.65));
-  // Track the compressed forward cone with a continuous optical zoom.
-  const lens=focal*windowScale*Math.exp(Math.max(0,F.phi-0.82)*e(21.65,23.45)*(1-e(24.4,26.25)));
+  // Use the same optical framing as the ship. The SRKit ray map already
+  // compresses the forward sky through aberration; do not magnify it again.
+  const lens=focal*windowScale;
   const ray=(point)=>{
     const [a,b,c]=basis(...point),depth=c+wide*(1-c)/2;
     return depth>.0001?[X+lens*a/depth,Y+lens*b/depth]:null;
@@ -131,8 +132,8 @@ function svg(params,box={width:160,height:90},paint=null){
     const paths=new Map();
     for(const {a,b,level,temp,i,kind} of packed.values()){
       const fade=e(30.3,31.4),near=(x,y,w,h)=>ease((w-Math.abs(a-x))/42)*ease((h-Math.abs(b-y))/20);
-      const mask=fade*Math.max(.92*near(640,615,440,118),.90*near(555,215,171,61),
-          .90*near(995,570,200,55),.65*near(318,342,325,158));
+      const mask=fade*Math.max(.92*near(640,615,330,118),
+          .90*near(1010,555,160,57),.65*near(318,342,325,158));
       const brightness=(1-mask)*(1-.9*(1-e(10.45,11.12))*ease((a-912)/72));
       const size=kind===2?1.15:kind?.92:.68+1.35*clamp(level/3.7);
       const color=kind===2?'#82f3ff':kind?'#ffbb61':stellar(Math.round(temp/600)*600+optics.blend*1900);
@@ -555,10 +556,10 @@ function svg(params,box={width:160,height:90},paint=null){
     text(640,675,'https://github.com/TonyXTYan/SRKit',30,'#c4d9ed','middle');
   },e(30.68,31.53));
   if(star)group(()=>{
-    label(555,212,'Neutron star',46,'#cdefff');
-    label(555,245,'SGR 1806−20',24,'#aeddef');
-    const x=optics.sx-.85*optics.radius,y=optics.cy-.30*optics.radius;
-    poly([[646,238],[711,238],[x,y]],'#bfe3f0',1.25);
+    label(1010,546,'Neutron star',33,'#cdefff');
+    label(1010,574,'SGR 1806−20',21,'#aeddef');
+    const x=optics.sx+.5*optics.radius,y=optics.cy+.866*optics.radius;
+    poly([[1010,514],[1010,495],[x,y]],'#bfe3f0',1.25);
     circle(x,y,3.8,'#a9e9ff');
   },e(31.52,32.02));
   group(()=>{

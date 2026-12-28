@@ -23,7 +23,7 @@ function field(x,phi){
 // Deposit rest-frame source directions anew at the actual camera position.
 // Gaussian density estimate by three sliding boxes, longitude scaled by sec b.
 const W=512,H=W/2,S=W*H,C=1/(2*PI),A=new Float32Array(S),B=new Float32Array(S),
-  P=new Float32Array(S),Q=new Float32Array(S),sum=new Float32Array(S);
+  P=new Float32Array(S),Q=new Float32Array(S),fine=new Float32Array(S),mixed=new Float32Array(S),sum=new Float32Array(S);
 const lat=Float64Array.from({length:H},(_,i)=>cos(PI*((i+.5)/H-.5)));
 const clamp=x=>min(1,max(0,x));
 function blur(src,dst,sig){
@@ -60,6 +60,7 @@ function density(){
  for(const [scale,coef] of [[.62,.46],[2.1,.34],[6.5,.20]]){
    P.set(A);
    for(let i=0;i<(scale<1?1:3);i++)blur(P,B,scale*W/360);
+   if(scale<1)fine.set(P);
    for(let i=0;i<S;i++)sum[i]+=P[i]*coef;
  }
  // Log histogram for the upper 0.1% of angular density. Adapt exposure
@@ -70,7 +71,11 @@ function density(){
  while(j>0&&n+hist[j]<S*.001)n+=hist[j--];
  const peak=Math.expm1((j+1-(S*.001-n)/max(1,hist[j]))/180);
  const gain=1/max(.00001,peak*.055),div=1/Math.asinh(1/.055);
- for(let i=0;i<S;i++)Q[i]=clamp(Math.asinh(sum[i]*gain)*div);
+ for(let i=0;i<S;i++){
+   Q[i]=clamp(Math.asinh(sum[i]*gain)*div);
+   // Same exposure law, but only the narrow angular-count estimate.
+   fine[i]=clamp(Math.asinh(fine[i]*gain)*div);
+ }
  atlas=Q;return Q;
 }
 function read(d,x,y,z){
@@ -111,14 +116,19 @@ const w=1280,h=720,div=4,sw=w/div,sh=h/div,small=new Uint8ClampedArray(sw*sh*4),
 const mask=(x,y,sx,sy,a,b)=>{const u=(x-sx)/a,v=(y-sy)/b;return abs(u)>2||abs(v)>2?0:exp(-(u*u*u*u+v*v*v*v))};
 const shading=Float32Array.from({length:sw*sh},(_,j)=>{
  const x=(j%sw+.5)*div,y=(floor(j/sw)+.5)*div;
- return (1-.54*mask(x,y,990,567,210,60)-.48*mask(x,y,543,215,175,63))*(1-.46*mask(x,y,614,560,207,70));
+ return (1-.54*mask(x,y,1010,555,160,57))*(1-.46*mask(x,y,640,560,330,70));
 });
 function backdrop(o,cam,phi,amount){
- const d=density(),g=o.probe,invert=g?inverse(o.r):null;
+ const broad=density(),g=o.probe,invert=g?inverse(o.r):null;
  const {cx,cy,lens,wide,R,U,V}=cam,ep=exp(phi),em=1/ep,K=wide/2,J=1-K;
  const fade=o.blend,zoom=g?o.f:lens;
  const X=g?o.cx:cx,Y=g?o.cy:cy;
- const lamp=amount*(.62+.38*fade);
+ // Remove the wide angular smoothing at arrival. A subdued narrow count
+ // layer retains Milky Way structure; discrete points use the exact
+ // forward lens map below without the density reduction.
+ if(fade>0&&fade<1)for(let i=0;i<S;i++)mixed[i]=broad[i]*(1-fade)+fine[i]*fade;
+ const d=fade===0?broad:fade===1?fine:mixed;
+ const lamp=amount*(.62-.40*fade);
  for(let j=0;j<sh;j++){
    const py=(j+.5)*div,b=(py-Y)/zoom,shade=lamp*(.23+.77*clamp(min((py-85)/130,(690-py)/154)));
    for(let i=0;i<sw;i++){
@@ -181,7 +191,7 @@ function render(state,cam,o,amount){
    if(g&&(o.inspect==='primary'&&alt||o.inspect==='rear'&&(!alt||!b)))return;
    const I=absI[j]+2.5*log10(r2[j]),id=clamp((13.8-I)/4.65)*3;
    let alpha=(.08+.15*id)*strength*min(1,max(.1,(v-80)/140),max(.12,(660-v)/145));
-   if(fade)alpha*=max(0,1-fade*(.90*mask(u,v,548,218,173,61)+.94*mask(u,v,990,573,205,54)+.95*mask(u,v,610,562,202,66)));
+   if(fade)alpha*=max(0,1-fade*(.94*mask(u,v,1010,555,160,57)+.95*mask(u,v,640,562,330,66)));
    if(alpha<.009)return;
    const base=id>1.5?warm:cool,shift=clamp(abs(Math.log(D))*.75),to=D>=1?hot:red;
    const color=b?rear:alt?gold:shift===0?base:shift===1?to:[base[0]+shift*(to[0]-base[0]),base[1]+shift*(to[1]-base[1]),base[2]+shift*(to[2]-base[2])];
