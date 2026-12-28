@@ -12,7 +12,7 @@ With compactness U = rₛ/R, a ray emitted at angle α from the local outward no
 
     ψ(α) = ∫₀¹ sin α du / √(1−U − sin² α · u²(1−Uu))
 
-The solver regularizes the tangential endpoint using u = 1−t² followed by q² = (1−U) cos² α + (2−3U) sin² α · t². It evaluates a 40-node Gauss–Legendre quadrature and inverts a monotone table of 1,025 rays. In the limit of a distant observer the maximum visible angle is 120.63476°, corresponding to 75.478% of the surface. The [finite-distance integral](FINITE.md) gives a different limit for the actual camera. At 100 km this is 112.11190°, or 68.821% of the surface. Light from part of the far side reaches the observer.
+The solver regularizes the tangential endpoint using u = 1−t² followed by q² = (1−U) cos² α + (2−3U) sin² α · t². It evaluates a 40-node Gauss–Legendre quadrature and inverts a monotone table of 1,025 rays. In the limit of a distant observer the maximum visible angle is 120.63476°, corresponding to 75.478% of the surface. The [finite-distance integral](FINITE.md) gives a different limit at the orbital reference radius. At a static reference radius of 100 km this is 112.11190°, or 68.821% of the surface. Light from part of the far side reaches the observer.
 
 Each latitude, meridian and cap boundary is a spherical circle clipped to the visible region. `Magnetar.surface(phaseRad, rKm, 'stereographic', h)` returns an SVG drawing with a 100-unit projected radius before scaling and positioning. The off-axis parameter h supports static reference views. The actual moving orbit then aberrates projected surface vertices and sky rays consistently; the spherical limb is transformed analytically.
 

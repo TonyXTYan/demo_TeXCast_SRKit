@@ -2,6 +2,8 @@
 
 ## Choose a view
 
+The current 42-second live HTML and its periapsis poster are the review artifacts. Existing earlier MP4, Watch and PDF recordings are not synchronized with this revision. The recorded options below refer to newly generated matching files only.
+
 | File | Use |
 | --- | --- |
 | `SRKit-Gravity.mp4` | Watch the fixed, silent film at 1280 × 720, 30 fps. |
@@ -18,7 +20,7 @@ Show a visible full-size link beside or below the player on desktop and mobile. 
 
 > Two ships compare light clocks at 0.90 c. The Blue ship then accelerates and brakes at 1 g. The trip takes 19.93 years aboard and 28,377.54 years on Earth.
 
-For a handoff from a video player, pause the video first. The HTML accepts a `?t=` parameter in **scene seconds** from 0 to 42. TeXCast includes an initial setup frame in the movie. For displayed frame number n counted from zero, use `min(42, max(0, (n−1)/30))`. Opening directly at `?t=20.57` shows the overtake. Playback and edits in the HTML are local to that page. For reduced motion, offer the still, transcript and paused HTML with manual stepping.
+For a handoff from a freshly rendered, matching 42-second video (not the earlier recording), pause the video first. The HTML accepts a `?t=` parameter in **scene seconds** from 0 to 42. TeXCast includes an initial setup frame in the movie. For displayed frame number n counted from zero, use `min(42, max(0, (n−1)/30))`. Opening directly at `?t=20.57` shows the overtake. Playback and edits in the HTML are local to that page. For reduced motion, offer the still, transcript and paused HTML with manual stepping.
 
 ## Interpretation
 
