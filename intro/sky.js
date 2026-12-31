@@ -95,7 +95,7 @@ const w=1280,h=720,div=4,sw=w/div,sh=h/div,pixels=new Uint8ClampedArray(w*h*4),
 const mask=(x,y,sx,sy,a,b)=>{const u=(x-sx)/a,v=(y-sy)/b;return abs(u)>2||abs(v)>2?0:exp(-(u*u*u*u+v*v*v*v))};
 const shading=Float32Array.from({length:sw*sh},(_,j)=>{
  const x=(j%sw+.5)*div,y=(floor(j/sw)+.5)*div;
- return (1-.72*mask(x,y,990,567,210,60)-.66*mask(x,y,543,215,175,63))*(1-.62*mask(x,y,614,560,207,70));
+ return (1-.75*mask(x,y,590,224,160,26))*(1-.62*mask(x,y,740,560,300,70));
 });
 // The glow is turned down against the stars, so that points carry the picture. A choice
 // of style: at 1 the frame holds all the light.

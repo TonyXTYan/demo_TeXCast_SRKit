@@ -491,18 +491,17 @@ function svg(params,box={width:160,height:90},paint=null){
   },pending);
   group(()=>{
     label(610,599,'SRKit',105);
+    text(772,599,'with gravity',46,'#efe6d3','start','Latin Modern Roman, serif');
     text(610,669,'https://github.com/TonyXTYan/SRKit',36,'#c4d9ed','middle');
   },e(30.68,31.53));
   if(star)group(()=>{
-    label(555,217,'Neutron star',46,'#cdefff');
-    label(555,254,'SGR 1806−20',31,'#aeddef');
     const x=optics.sx-.85*optics.radius,y=optics.cy-.30*optics.radius;
-    poly([[663,244],[711,244],[x,y]],'#bfe3f0',1.25);
-    circle(x,y,3.8,'#a9e9ff');
-    label(995,556,'Gravity corrections',34,'#efe6d3');
     const r=optics.r,dist=r>1e7?(r/Lens.maxKm).toFixed(2)+' au':Math.round(r).toLocaleString('en-US')+' km';
-    label(995,593,dist+' view · model ship',25,'#bbcfdd');
-  },e(31.52,32.02));
+    label(590,232,'Neutron star SGR 1806−20',23,'#cdefff');
+    poly([[742,225],[764,225],[x,y]],'#bfe3f0',1.1);
+    circle(x,y,2.8,'#a9e9ff');
+    text(1250,669,dist+' view · model ship',21,'#cdefff','end','Latin Modern Roman, serif');
+  },.5*e(31.52,32.02));
   group(()=>{
     group(()=>rect(523,22,381,83,'none','#08090b',12),.86);
       },1-movingLabel);

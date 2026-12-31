@@ -7,7 +7,7 @@ $('stage').prepend(root);root.setAttribute('role','button');root.setAttribute('a
 const {tick,meet}=View.comparison,yr=SRKit.units.YEAR,fmt=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const kind=t=>t<=10.75?'clocks':t<16.5?'turn':t<30.6?'trip':'lens';
-const title={clocks:'Two frames',turn:'Into the cockpit',trip:'Acceleration and braking',lens:'Gravity corrections'};
+const title={clocks:'Two frames',turn:'Into the cockpit',trip:'Acceleration and braking',lens:'With gravity'};
 const timeParam=new URLSearchParams(location.search).get('t');
 let time=clamp(timeParam!==null&&isFinite(+timeParam)?+timeParam:location.hash==='#magnetar.2'?end:0,0,end);
 let playing=false,experiments={},testTime=null,raf=0,origin=0,epoch=0,mark=false,queued=0;
