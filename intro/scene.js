@@ -490,14 +490,15 @@ function svg(params,box={width:160,height:90},paint=null){
     },hud*(1-done));
   },pending);
   group(()=>{
-    label(610,599,'SRKit',105);
+    // Both meet at the gap, so that a wider font can't make them overlap.
+    text(750,599,'SRKit',105,I,'end','Latin Modern Roman, serif');
     text(772,599,'with gravity',46,'#efe6d3','start','Latin Modern Roman, serif');
     text(610,669,'https://github.com/TonyXTYan/SRKit',36,'#c4d9ed','middle');
   },e(30.68,31.53));
   if(star)group(()=>{
     const x=optics.sx-.85*optics.radius,y=optics.cy-.30*optics.radius;
     const r=optics.r,dist=r>1e7?(r/Lens.maxKm).toFixed(2)+' au':Math.round(r).toLocaleString('en-US')+' km';
-    label(590,232,'Neutron star SGR 1806−20',23,'#cdefff');
+    text(730,232,'Neutron star SGR 1806−20',23,'#cdefff','end','Latin Modern Roman, serif');
     poly([[742,225],[764,225],[x,y]],'#bfe3f0',1.1);
     circle(x,y,2.8,'#a9e9ff');
     text(1250,669,dist+' view · model ship',21,'#cdefff','end','Latin Modern Roman, serif');
