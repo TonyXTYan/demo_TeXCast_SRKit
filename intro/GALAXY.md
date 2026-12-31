@@ -39,7 +39,7 @@ A model star is drawn from a random number that depends only on the cell of spac
 
 ## Why it looks as it does
 
-- **From Earth** it is the band that infrared surveys show, brightest at the bar, with a thin dusty lane. The opening looks sideways at l ≈ 100°, along the band's faint part.
+- **From Earth** it is the band that infrared surveys show, brightest at the bar, with a thin dusty lane. The opening looks sideways at l ≈ 100°, along the band's faint part. One sky lies behind both of its panes, the one that the camera sees. The camera stays with Blue. The panes are measurement diagrams, not views: Violet, at 0.9 c, would see these stars aberrated.
 - **At speed** aberration gathers the whole sky into the forward cone. Stars all round the Sun make its round outer part and the disc makes the bright line across it. The faint stars fill the space between, so it is one sky.
 - **At arrival** the ship is 1.6 kpc from the centre, inside the disc and beside the bar. The band goes all the way round, bright on the bar's side.
 
@@ -84,6 +84,8 @@ The Sun is the coordinate origin. The X axis points at SGR 1806−20. Its J2000 
 For a travelling observer at (x,0,0), normalize (X−x, −Z, Y) to obtain the direction in forward, down and left axes. The changing offset X−x gives parallax during the flight. SRKit aberrates the directions using the instantaneous rapidity. A star's light changes by D², and the glow's surface brightness by D⁴. The camera then projects both.
 
 **One exposure and one curve** serve stars and glow. The exposure follows the brightness of the glow in the frame, so it doesn't depend on what was shown before. The curve is logarithmic. Hue stands for the temperature of a star times D, on a restrained palette. Dust reddens it slightly. The faintest light turns bluish and the strongest white. In the close-up, second images made by gravity are gold, or cyan when their star is behind the camera. The sky is darker behind the lettering.
+
+**The glow is turned down** to a tenth of its strength against the stars, as a choice of style, so that single stars carry the picture. `GLOW` in `sky.js` sets it, and 1 would show all the light. The checks of the map test the glow before this factor.
 
 Around the middle of the flight the ship passes up to about 1,600 light-years between two frames of the film, so for half a second each frame shows other near stars. The band and the glow change smoothly.
 

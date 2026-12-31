@@ -50,7 +50,7 @@ for(const f of files){
       'globalThis.pose[direction===1?"upperEnd":"lowerEnd"]=point(h);poly([...pts,point(h)],A,2.6);')
   .replace("  instrument(p,A,mount,gauge,span('blue'));",`  instrument(p,A,mount,gauge,span('blue'));
    Object.assign(globalThis.pose,{X:clockX,Y:clockY,z:gauge,yaw,pitch,roll,forward,signedG,earthX,
-    u,p,Ck,travel,gap,lead,passWorld,bank,ray,unit,centre,rel,gapBlue,violetRay,optical,ratio,lowerBluePhase,lowerVioletPhase,lowerState,passingPhase,violetTime,passingX,passingY,divider,lower,upper,vio,blue,earth,luna,phase,F});`);
+    u,p,Ck,travel,gap,lead,passWorld,bank,ray,unit,centre,rel,gapBlue,violetRay,optical,ratio,lowerBluePhase,lowerVioletPhase,passingPhase,violetTime,passingX,passingY,divider,lower,upper,vio,blue,earth,luna,phase,F});`);
  runInThisContext(code,{filename:f});
 }
 env.sample=View.flight;
@@ -157,7 +157,7 @@ for(let frame=1;frame<=1020;frame++){
    const seconds=(frame-104)/30;
    close(next.lowerVioletPhase,(frame-104)/28);
    close(next.lowerBluePhase,(frame-104)/(28*gamma));
-   close(next.lowerState.x*SR.units.YEAR,gamma*seconds*beta);
+   close(next.passWorld*28/30/120,seconds*beta);
    close(next.lower(next.blue)[0]-next.passingX,-(next.upper(next.vio)[0]-next.X));
    close(next.passingPhase,(frame-104)/(28*gamma));
    for(const camera of [next.upper,next.lower]){

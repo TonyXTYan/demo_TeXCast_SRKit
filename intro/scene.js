@@ -56,8 +56,8 @@ function svg(params,box={width:160,height:90},paint=null){
     <linearGradient id="shade" x2="0%" y2="100%">
     <stop stop-color="#08090b"/><stop offset=".66" stop-color="#08090b" stop-opacity=".86"/><stop offset="1" stop-color="#08090b" stop-opacity="0"/></linearGradient>
     <linearGradient id="skin" x2="0%" y2="100%"><stop stop-color="#27607a"/><stop offset=".3" stop-color="#194259"/><stop offset="1" stop-color="#164055"/></linearGradient>
-    <radialGradient id="glow"><stop stop-color="#ffd367"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
-    <radialGradient id="sun"><stop stop-color="${shine}"/><stop offset=".29" stop-color="${hue}"/><stop offset=".32" stop-color="${hue}" stop-opacity=".6"/><stop offset="1" stop-color="${hue}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow"><stop stop-color="#ffd367" stop-opacity=".7"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sun"><stop stop-color="${shine}"/><stop offset=".29" stop-color="${hue}"/><stop offset=".32" stop-color="${hue}" stop-opacity=".35"/><stop offset="1" stop-color="${hue}" stop-opacity="0"/></radialGradient>
   </defs>`);
   const enter=e(13.95,16.95),leave=e(26,30.6),inside=enter-leave;
   const orbit=.43*reveal+.57*e(13.45,16.65),away=e(26.95,30.6);
@@ -93,14 +93,13 @@ function svg(params,box={width:160,height:90},paint=null){
   const divider=360+365*e(10.75,12.35);
   const passingX=589,passingY=divider+104+230*scale,lowerFocus=3000;
   const passWorld=speed*Ck.source*gamma;
-  const lowerState={x:gamma*passWorld*tick/120/SRKit.units.YEAR,v:P.beta,phi:Math.atanh(P.beta)};
-  // Every pane shows the same map from its own ship, through the same exposure.
+  // One sky fills the frame, behind both panes of the opening too: the one that the camera
+  // sees, which stays with Blue. Violet's own view would be aberrated against it.
   let bg='<rect width="1280" height="720" fill="#08090b"/>';
   if(paint!==false){
-    const {ceil,min}=Math,cut=min(720,ceil(divider)),amount=.42+.58*e(10.9,14.6);
-    const views=[{state:F,cam:{cx:X,cy:Y,lens,wide,R:basis(1,0,0),U:basis(0,1,0),V:basis(0,0,1)},optics,top:0,bottom:cut,amount}];
-    if(cut<720)views.push({state:lowerState,cam:{cx:passingX,cy:passingY,lens:lowerFocus,wide:0,R:[1,0,0],U:[0,1,0],V:[0,0,1]},optics,top:cut,bottom:720,amount});
-    const data=paint?.cached?null:Milky.render(views);
+    const turned=e(10.9,14.6);
+    const view={state:F,cam:{cx:X,cy:Y,lens,wide,R:basis(1,0,0),U:basis(0,1,0),V:basis(0,0,1)},optics,amount:.42+.58*turned,edge:turned};
+    const data=paint?.cached?null:Milky.render(view);
     if(paint){paint(data);bg=''}
     else bg='<image width="1280" height="720" href="'+Milky.png()+'"/>';
   }
@@ -108,7 +107,7 @@ function svg(params,box={width:160,height:90},paint=null){
     const [sx,sy]=optics.probe?[optics.ax,optics.cy]:star;
     const spin=2*PI*((Ck.home-View.epoch-P.homeYears*year-F.remaining*year-3.85)/7.7703);
     group(()=>{
-      circle(sx,sy,32,'url(#sun)');
+      circle(sx,sy,30,'url(#sun)');
       circle(sx,sy,10,'#cbeefe',shine,1.8);
     },1-ease(optics.radius/12));
     if(optics.probe)put(Optical.surface(optics,spin));
@@ -142,7 +141,7 @@ function svg(params,box={width:160,height:90},paint=null){
     },beam);
     group(()=>{
 
-    circle(...pos,25*radiusScale,'url(#glow)');
+    circle(...pos,17*radiusScale,'url(#glow)');
     circle(...pos,7.1*radiusScale,A);
     circle(...pos,4.1*radiusScale,'#fffde1');
     },1-beam);

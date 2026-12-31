@@ -10,7 +10,7 @@ for(const f of read('intro.tex').match(/script=\{([^}]+)\}/)[1].split(',')){
    new Function(src)();
  }else if(f==='sky.js'){
    const src=read(f)
-    .replace('let size,X,Y,Z;', 'let size,X,Y,Z;globalThis.ij=top?1:(i+j*sw);') // the first view only
+    .replace('let size,X,Y,Z;', 'let size,X,Y,Z;globalThis.ij=i+j*sw;')
     .replace('function read(map,x,y,z){','function read(map,x,y,z){if(globalThis.ij%43===0)globalThis.skyDirs.push([globalThis.ij,x,y,z]);');
    assert(src!==read(f)&&src.includes('skyDirs')&&src.includes('ij='));new Function(src)();
  }else require(path.join(root,f));

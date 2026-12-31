@@ -25,7 +25,16 @@ await input('seek',19.22);assert.equal(time(),19.22);const at=sky(),svg=scene();
 await input('seek',12);await input('seek',19.22);assert.equal(sky(),at,'the sky depends on the history');assert.equal(scene(),svg);
 $('#forward').click();await wait(200);assert(Math.abs(time()-19.22-1/30)<1e-9);$('#back').click();await wait(200);
 // sandbox: speed, acceleration, trip, angles, reset
-await click('[data-time="10"]');const s10=sky();await input('beta',.6);assert.equal(w.TeXCast.deck.user(0).lightclock.beta,.6);assert.notEqual(sky(),s10);await click('#reset');assert.equal(sky(),s10);
+await click('[data-time="10"]');const s10=sky(),v10=scene();await input('beta',.6);assert.equal(w.TeXCast.deck.user(0).lightclock.beta,.6);assert.notEqual(scene(),v10);assert.equal(sky(),s10);await click('#reset');assert.equal(scene(),v10);
+// one ship alone: its pane moves to the middle, and the one sky behind both ships stays
+for(const t of [2,5,10]){
+ await input('seek',t);const was=sky();
+ for(const [v,from] of [['blue',0],['violet',360]]){
+  await click('[data-v="'+v+'"]');assert.equal(sky(),was);
+  assert(scene().includes('<svg x="0" y="172" width="1280" height="360" viewBox="0 '+from+' 1280 360"'));
+ }
+ await click('#reset');assert.equal(sky(),was);
+}
 await click('[data-time="23.5"]');const s23=sky();await click('[data-v="angles"]');
 assert(/13\.35°/.test($('#facts').textContent)&&/1\.65″/.test($('#facts').textContent),$('#facts').textContent);
 await input('accel',1.4);await input('progress',65);assert.notEqual(sky(),s23);

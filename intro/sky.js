@@ -97,12 +97,15 @@ const shading=Float32Array.from({length:sw*sh},(_,j)=>{
  const x=(j%sw+.5)*div,y=(floor(j/sw)+.5)*div;
  return (1-.72*mask(x,y,990,567,210,60)-.66*mask(x,y,543,215,175,63))*(1-.62*mask(x,y,614,560,207,70));
 });
+// The glow is turned down against the stars, so that points carry the picture. A choice
+// of style: at 1 the frame holds all the light.
+const GLOW=.1;
 // Surface brightness seen by the camera, times the solid angle of one pixel.
-function surface({state,cam,optics:o,top,bottom}){
+function surface({state,cam,optics:o}){
  const g=o.probe,map=glow(g?Target[0]:state.x,g?0:state.phi),invert=g?inverse(o.r):null;
  const {lens,wide,R,U,V}=cam,ep=exp(state.phi),em=1/ep,K=wide/2,J=1-K,zoom=g?o.f:lens;
  const cx=g?o.cx:cam.cx,cy=g?o.cy:cam.cy;
- for(let j=floor(top/div);j<Math.ceil(bottom/div);j++){
+ for(let j=0;j<sh;j++){
   const b=((j+.5)*div-cy)/zoom;
   for(let i=0;i<sw;i++){
    const a=((i+.5)*div-cx)/zoom,rr=a*a+b*b,k=3*(j*sw+i);
@@ -124,7 +127,7 @@ function surface({state,cam,optics:o,top,bottom}){
     const plus=em*(1+x),minus=ep*(x>.9?(y*y+d*d)/(1+x):1-x),m=1/(plus+minus),D=2*m;
     X=(plus-minus)*m;Y=2*y*m;Z=2*d*m;size=p*p*p/(J+K*z)*D**4;
    }
-   const c=read(map,X,Y,Z),s=size/(zoom*zoom);
+   const c=read(map,X,Y,Z),s=GLOW*size/(zoom*zoom);
    // fourth roots, which stay smooth between samples where speed squeezes the sky
    small[k]=sqrt(sqrt(c[0]*s));small[k+1]=sqrt(sqrt(c[1]*s));small[k+2]=sqrt(sqrt(c[2]*s));
   }
@@ -165,10 +168,10 @@ function wholeSky(map){
  }
  whole={map,level:split(hist,.5)};return whole.level;
 }
-function expose({state,cam,optics:o,top,bottom}){
+function expose({state,cam,optics:o}){
  const lit=new Float64Array(1024),area=new Float64Array(1024);
- for(let j=floor(top/div);j<floor(bottom/div);j++)for(let i=0;i<sw;i++){
-  const v=small[3*(j*sw+i)+1]**4;
+ for(let j=0;j<sh;j++)for(let i=0;i<sw;i++){
+  const v=small[3*(j*sw+i)+1]**4/GLOW;
   if(v>0){const k=bin(v);lit[k]+=v;area[k]++}
  }
  const half=split(lit,.5),most=split(area,.03),zoom=o.probe?o.f:cam.lens;
@@ -177,14 +180,14 @@ function expose({state,cam,optics:o,top,bottom}){
 }
 const gold=[1,.8,.58],rear=[.51,.95,1];
 function points(view,gain,out){
- const {state,cam,optics:o,top,bottom}=view,g=o.probe;
+ const {state,cam,optics:o}=view,g=o.probe;
  const {stars,rays,flux}=field(g?Target[0]:state.x,g?0:state.phi),{n,data}=stars;
  const {cx,cy,lens,wide,R,U,V}=cam,pose=[0,0,0];
  function point(u,v,f,col,k){
-  if(!(u>-3&&v>top-3&&u<w+3&&v<bottom+3))return;
+  if(!(u>-3&&v>-3&&u<w+3&&v<h+3))return;
   const c=f*gain;if(c<.02)return;
   const r=c<30?1:c<3000?2:3,i0=floor(u),j0=floor(v);
-  for(let j=max(top,j0-r);j<=min(bottom-1,j0+r);j++)for(let i=max(0,i0-r);i<=min(w-1,i0+r);i++){
+  for(let j=max(0,j0-r);j<=min(h-1,j0+r);j++)for(let i=max(0,i0-r);i<=min(w-1,i0+r);i++){
    const a=i+.5-u,b=j+.5-v,q=f*.36*exp(-1.13*(a*a+b*b)),m=3*(j*w+i);
    light[m]+=q*col[k];light[m+1]+=q*col[k+1];light[m+2]+=q*col[k+2];
   }
@@ -214,41 +217,40 @@ function points(view,gain,out){
 // Nothing to do again where neither the camera nor the ship has moved. In the opening
 // they move by light-seconds, which no star shows: 1e-3 ly is 0.01 degrees at 4 ly.
 let done='';
-function render(views){
- const key=JSON.stringify(views.map(v=>[Math.round(v.state.x*1000),v.state.phi,v.cam,v.optics.probe?v.optics:0,v.top,v.bottom,v.amount]));
+function render(view){
+ const {state,cam,optics:o,amount,edge}=view,{blend}=o;
+ const key=JSON.stringify([Math.round(state.x*1000),state.phi,cam,o.probe?o:0,amount,edge]);
  if(key===done)return pixels;
  done=key;
  light.fill(0);small.fill(0);
  const seen={primary:0,secondary:0,rear:0};
- for(const v of views)surface(v);
- const gain=expose(views[0]);
- for(const v of views)points(v,gain,seen);
- for(const {top,bottom,amount,optics:{blend}} of views){
-  const lo=floor(top/div),hi=Math.ceil(bottom/div)-1,A=255*amount;
-  // The glow alone, at a quarter of the resolution. Pixels with a star are done in full.
-  for(let j=lo;j<=hi;j++)for(let i=0;i<sw;i++){
-   const k=3*(j*sw+i),d=tint(small[k]**4,small[k+1]**4,small[k+2]**4,gain);
-   for(let c=0;c<3;c++)toned[k+c]=d[c];
-  }
-  for(let j=top;j<bottom;j++){
-   const v=max(lo,min(hi,(j+.5)/div-.5)),y=v|0,b=v-y,y0=3*y*sw,y1=3*min(y+1,hi)*sw,n=3*sw-3;
-   const fade=A*(views.length>1?1:.3+.7*clamp(min((j-60)/150,(700-j)/150)));
-   for(let i=0;i<w;i++){
-    const u=max(0,min(sw-1,(i+.5)/div-.5)),x=u|0,a=u-x,x0=3*x,x1=min(x0+3,n),m=3*(j*w+i),o=4*(j*w+i);
-    const e=(1-a)*(1-b),f=a*(1-b),g=(1-a)*b,h=a*b,p=y0+x0,q=y0+x1,r=y1+x0,s=y1+x1;
-    const z=blend?fade*(1+blend*(shading[(j>>2)*sw+(i>>2)]-1)):fade;
-    if(light[m+1]===0){
-     pixels[o]=DARK[0]+z*(e*toned[p]+f*toned[q]+g*toned[r]+h*toned[s]);
-     pixels[o+1]=DARK[1]+z*(e*toned[p+1]+f*toned[q+1]+g*toned[r+1]+h*toned[s+1]);
-     pixels[o+2]=DARK[2]+z*(e*toned[p+2]+f*toned[q+2]+g*toned[r+2]+h*toned[s+2]);
-    }else{
-     const P=(e*small[p]+f*small[q]+g*small[r]+h*small[s])**2,Q=(e*small[p+1]+f*small[q+1]+g*small[r+1]+h*small[s+1])**2,
-      S=(e*small[p+2]+f*small[q+2]+g*small[r+2]+h*small[s+2])**2;
-     const d=tint(light[m]+P*P,light[m+1]+Q*Q,light[m+2]+S*S,gain);
-     pixels[o]=DARK[0]+z*d[0];pixels[o+1]=DARK[1]+z*d[1];pixels[o+2]=DARK[2]+z*d[2];
-    }
-    pixels[o+3]=255;
+ surface(view);
+ const gain=expose(view);
+ points(view,gain,seen);
+ const n=3*sw-3;
+ // The glow alone, at a quarter of the resolution. Pixels with a star are done in full.
+ for(let k=0;k<3*sw*sh;k+=3){
+  const d=tint(small[k]**4,small[k+1]**4,small[k+2]**4,gain);
+  for(let c=0;c<3;c++)toned[k+c]=d[c];
+ }
+ for(let j=0;j<h;j++){
+  const v=max(0,min(sh-1,(j+.5)/div-.5)),y=v|0,b=v-y,y0=3*y*sw,y1=3*min(y+1,sh-1)*sw;
+  const fade=255*amount*(1-.7*edge*(1-clamp(min((j-60)/150,(700-j)/150))));
+  for(let i=0;i<w;i++){
+   const u=max(0,min(sw-1,(i+.5)/div-.5)),x=u|0,a=u-x,x0=3*x,x1=min(x0+3,n),m=3*(j*w+i),q4=4*(j*w+i);
+   const e=(1-a)*(1-b),f=a*(1-b),g=(1-a)*b,h=a*b,p=y0+x0,q=y0+x1,r=y1+x0,s=y1+x1;
+   const z=blend?fade*(1+blend*(shading[(j>>2)*sw+(i>>2)]-1)):fade;
+   if(light[m+1]===0){
+    pixels[q4]=DARK[0]+z*(e*toned[p]+f*toned[q]+g*toned[r]+h*toned[s]);
+    pixels[q4+1]=DARK[1]+z*(e*toned[p+1]+f*toned[q+1]+g*toned[r+1]+h*toned[s+1]);
+    pixels[q4+2]=DARK[2]+z*(e*toned[p+2]+f*toned[q+2]+g*toned[r+2]+h*toned[s+2]);
+   }else{
+    const P=(e*small[p]+f*small[q]+g*small[r]+h*small[s])**2,Q=(e*small[p+1]+f*small[q+1]+g*small[r+1]+h*small[s+1])**2,
+     S=(e*small[p+2]+f*small[q+2]+g*small[r+2]+h*small[s+2])**2;
+    const d=tint(light[m]+P*P,light[m+1]+Q*Q,light[m+2]+S*S,gain);
+    pixels[q4]=DARK[0]+z*d[0];pixels[q4+1]=DARK[1]+z*d[1];pixels[q4+2]=DARK[2]+z*d[2];
    }
+   pixels[q4+3]=255;
   }
  }
  M.last=seen;return pixels;
