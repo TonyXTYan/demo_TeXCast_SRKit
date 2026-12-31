@@ -7,7 +7,7 @@ const end=JSON.parse($('magnetar').dataset.tweens)[0].tracks.time.keys.at(-1).va
 const bare=new URLSearchParams(location.search).has('bare');
 if(bare){document.documentElement.classList.add('bare');Milky.size(2)}
 $('stage').prepend(root);root.setAttribute('role','button');root.setAttribute('aria-describedby','description');root.tabIndex=0;
-const last=end+60; // as far as a link or a bookmark goes into the orbit
+const last=end+86400; // a link goes at most a day of screen time into the orbit
 const {tick,meet}=View.comparison,yr=SRKit.units.YEAR,fmt=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const kind=t=>t<=10.75?'clocks':t<16.5?'turn':t<View.arrival?'trip':'lens';

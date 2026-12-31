@@ -3,14 +3,15 @@
 // cp check-lab.mjs /tmp/dom/ && node /tmp/dom/check-lab.mjs build/release/SRKit-Gravity.html
 import {JSDOM,VirtualConsole} from 'jsdom';import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';
 const file=process.argv[2],errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.detail??e));
-const dom=new JSDOM(readFileSync(file,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://example.org/intro.html',virtualConsole:vc,beforeParse(w){
+const options={runScripts:'dangerously',pretendToBeVisual:true,url:'https://example.org/intro.html',virtualConsole:vc,beforeParse(w){
  w.matchMedia=()=>({matches:false,addEventListener(){},addListener(){}});w.WebAssembly=WebAssembly;w.TextDecoder=TextDecoder;w.TextEncoder=TextEncoder;
  w.ImageData=class{constructor(d,a,b){this.data=d}};w.painted=[];
  w.HTMLCanvasElement.prototype.getContext=function(){return {putImageData(i){let s=0;for(let k=0;k<i.data.length;k+=397)s=(s*31+i.data[k])|0;w.painted.push(s)},clearRect(){}}};
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
  w.HTMLMediaElement.prototype.play=()=>Promise.reject();w.HTMLMediaElement.prototype.pause=()=>{};w.HTMLMediaElement.prototype.load=()=>{};
  w.URL.createObjectURL=b=>{w.blob=b;return 'blob:x'};w.URL.revokeObjectURL=()=>{};w.Blob=Blob;w.HTMLAnchorElement.prototype.click=function(){w.saved=this.download};
-}});
+}};
+const dom=new JSDOM(readFileSync(file,'utf8'),options);
 const w=dom.window,$=s=>w.document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
 await wait(600);assert.deepEqual(errors,[]);
 const time=()=>w.TeXCast.deck.user(0).lightclock.time,sky=()=>w.painted.at(-1),scene=()=>$('[data-component="lightclock"] svg').innerHTML;
@@ -58,4 +59,8 @@ await click('[data-time="51.3"]');const s46=sky(),v46=scene();assert(/In orbit/.
 await input('distance',.3);assert(!/Elliptical orbit/.test(scene()));assert.notEqual(sky(),s46);await click('#reset');assert.equal(sky(),s46);assert.equal(scene(),v46);
 // the live version goes on into the orbit after the end
 await input('seek',39.3);assert.equal($('#toggle').textContent,'Go into orbit');assert(!/Elliptical orbit|Parked/.test(scene()));$('#toggle').click();await wait(900);assert(time()>39.6);$('#toggle').click();
+// a link from a page that has run the orbit for minutes opens at the same instant
+{const far=new JSDOM(readFileSync(file,'utf8'),{...options,url:'https://example.org/intro.html?t=500.25'});await wait(900);
+ const v=far.window,q=v.TeXCast.deck.user(0).lightclock.time;assert.equal(q,500.25);assert.match(v.document.querySelector('[data-component="lightclock"] svg').innerHTML,/Elliptical orbit/);
+ v.document.querySelector('#toggle').click();await wait(700);v.document.querySelector('#toggle').click();assert(v.TeXCast.deck.user(0).lightclock.time>500.5)}
 assert.deepEqual(errors,[]);console.log('all controls passed');process.exit(0);
