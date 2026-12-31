@@ -85,7 +85,7 @@ For a travelling observer at (x,0,0), normalize (X−x, −Z, Y) to obtain the d
 
 **One exposure and one curve** serve stars and glow. The exposure follows the brightness of the glow in the frame, so it doesn't depend on what was shown before. The curve is logarithmic. Hue stands for the temperature of a star times D, on a restrained palette. Dust reddens it slightly. The faintest light turns bluish and the strongest white. In the close-up, second images made by gravity are gold, or cyan when their star is behind the camera. The sky is darker behind the lettering.
 
-**The glow is turned down** to a tenth of its strength against the stars, as a choice of style, so that single stars carry the picture. `GLOW` in `sky.js` sets it, and 1 would show all the light. The checks of the map test the glow before this factor.
+**The glow is turned down** to 3% of its strength against the stars, as a choice of style, so that single stars carry the picture. `GLOW` in `sky.js` sets it, and 1 would show all the light. The checks of the map test the glow before this factor.
 
 Around the middle of the flight the ship passes up to about 1,600 light-years between two frames of the film, so for half a second each frame shows other near stars. The band and the glow change smoothly.
 

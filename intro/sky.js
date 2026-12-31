@@ -99,7 +99,7 @@ const shading=Float32Array.from({length:sw*sh},(_,j)=>{
 });
 // The glow is turned down against the stars, so that points carry the picture. A choice
 // of style: at 1 the frame holds all the light.
-const GLOW=.1;
+const GLOW=.03;
 // Surface brightness seen by the camera, times the solid angle of one pixel.
 function surface({state,cam,optics:o}){
  const g=o.probe,map=glow(g?Target[0]:state.x,g?0:state.phi),invert=g?inverse(o.r):null;
@@ -176,7 +176,7 @@ function expose({state,cam,optics:o}){
  }
  const half=split(lit,.5),most=split(area,.03),zoom=o.probe?o.f:cam.lens;
  const sky=wholeSky(glow(o.probe?Target[0]:state.x,o.probe?0:state.phi))/(zoom*zoom);
- return REF/max(sky,half>most?half**.3*most**.7:half);
+ return REF/max(sky,half>most?half**.4*most**.6:half);
 }
 const gold=[1,.8,.58],rear=[.51,.95,1];
 function points(view,gain,out){
