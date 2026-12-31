@@ -89,76 +89,21 @@ function svg(params,box={width:160,height:90},paint=null){
     const [a,b,c]=basis(...point),depth=c+wide*(1-c)/2;
     return depth>.0001?[X+lens*a/depth,Y+lens*b/depth]:null;
   };
-  function stellar(T){
-    // Blackbody display approximation. Values outside this palette saturate.
-    const steps=[[800,[233,116,78]],[2700,[255,180,130]],[5300,[255,232,200]],
-      [6800,[248,248,255]],[12000,[188,222,255]],[40000,[116,181,255]]];
-    for(let j=1;j<steps.length;j++)if(T<=steps[j][0]){
-      const [a,A]=steps[j-1],[b,B]=steps[j];
-      return tint(A,B,(T-a)/(b-a));
-    }
-    return '#74b5ff';
-  }
-  function stars(state,cam,base=null){
-    // One catalogue fills the actual windows. No scrolling texture or inset.
-    const packed=new Map(),exposure=base==null?1800/Math.cosh(state.phi)**1.5:36000;
-
-    View.rays(optics.probe&&base==null?{...state,x:Target[0]}:state,(i,n,D,temp,flux,mira)=>{
-      const mapped=base===null&&optics.probe?Optical.map(optics,n):null;
-      const q=mapped?mapped.primary:cam(n);
-      const gain=exposure*(mira?6500:1);
-      const level=Math.log10(1+flux*gain);
-      const primary=mapped?mix(level,Math.log10(1+flux*44000000),optics.blend):level;
-      function add(point,strength,kind){
-        if(!point||point[0]<-6||point[0]>1286||point[1]<(base??0)-6||
-           point[1]>(base==null?720:base+360)+6||strength<.15)return;
-        const [a,b]=point,d=kind?3:7;
-        const key=Math.floor((a+10)/d)+500*Math.floor((b+10)/d)+(kind?200000:0);
-        const old=packed.get(key);
-        if(!old||old.level<strength)packed.set(key,{a,b,level:strength,temp,i,kind});
-      }
-      if(!mapped||optics.inspect!=='rear')add(q,primary,0);
-      if(mapped&&mapped.secondary&&optics.inspect!=='primary'){
-        const rear=mapped.behind&&mapped.secondary[2]>0;
-        if(rear||optics.inspect!=='rear'){
-          const fade=clamp((mapped.other-optics.edge)*optics.f/1.8);
-          add(mapped.secondary,Math.log10(1+flux*8e7)*optics.blend*fade,rear?2:1);
-        }
-      }
-    });
-    // Batch round dots by palette, diameter and exposure to avoid thousands
-    // of per-frame DOM nodes in the native interactive component.
-    const paths=new Map();
-    for(const {a,b,level,temp,i,kind} of packed.values()){
-      const fade=e(30.3,31.4),near=(x,y,w,h)=>ease((w-Math.abs(a-x))/42)*ease((h-Math.abs(b-y))/20);
-      const mask=fade*Math.max(.92*near(640,615,440,118),.90*near(555,215,171,61),
-          .90*near(995,570,200,55),.65*near(318,342,325,158));
-      const brightness=(1-mask)*(1-.9*(1-e(10.45,11.12))*ease((a-912)/72));
-      const size=kind===2?1.15:kind?.92:.68+1.35*clamp(level/3.7);
-      const color=kind===2?'#82f3ff':kind?'#ffbb61':stellar(Math.round(temp/600)*600+optics.blend*1900);
-      const opacity=brightness*(kind===2?.98:kind?.72:.18+.73*clamp(level/2.05));
-      const bucket=Math.round(opacity*9);if(!bucket)continue;
-      const width=Math.round(4*size)/2,key=color+' '+width+' '+bucket;
-      let set=paths.get(key);
-      if(!set){set={color,width,alpha:bucket/9,d:''};paths.set(key,set)}
-      set.d+='M'+a.toFixed(2)+','+b.toFixed(2)+'h.01';
-      if((level>2.35&&i%13===0)||(kind===2&&i%6===0)){
-        group(()=>{line(a-size*2.6,b,a+size*2.6,b,color,1.1);
-          line(a,b-size*3.4,a,b+size*3.4,color,1.1)},opacity);
-      }
-    }
-    for(const {color,width,alpha,d} of paths.values())
-      put('<path d="'+d+'" stroke="'+color+'" fill="none" opacity="'+f(alpha)+'" stroke-width="'+width+'" stroke-linecap="round"/>');
-  }
   const star=ray([1,0,0]);
-  const amount=e(10.9,14.6);
+  const divider=360+365*e(10.75,12.35);
+  const passingX=589,passingY=divider+104+230*scale,lowerFocus=3000;
+  const passWorld=speed*Ck.source*gamma;
+  const lowerState={x:gamma*passWorld*tick/120/SRKit.units.YEAR,v:P.beta,phi:Math.atanh(P.beta)};
+  // Every pane shows the same map from its own ship, through the same exposure.
   let bg='<rect width="1280" height="720" fill="#08090b"/>';
-  if(amount>0&&paint!==false){
-    const data=paint?.cached?null:Milky.render(F,{cx:X,cy:Y,lens,wide,R:basis(1,0,0),U:basis(0,1,0),V:basis(0,0,1)},optics,amount);
+  if(paint!==false){
+    const {ceil,min}=Math,cut=min(720,ceil(divider)),amount=.42+.58*e(10.9,14.6);
+    const views=[{state:F,cam:{cx:X,cy:Y,lens,wide,R:basis(1,0,0),U:basis(0,1,0),V:basis(0,0,1)},optics,top:0,bottom:cut,amount}];
+    if(cut<720)views.push({state:lowerState,cam:{cx:passingX,cy:passingY,lens:lowerFocus,wide:0,R:[1,0,0],U:[0,1,0],V:[0,0,1]},optics,top:cut,bottom:720,amount});
+    const data=paint?.cached?null:Milky.render(views);
     if(paint){paint(data);bg=''}
     else bg='<image width="1280" height="720" href="'+Milky.png()+'"/>';
   }
-  stars(F,ray);
   if(star&&star[0]>-380&&star[0]<1660){
     const [sx,sy]=optics.probe?[optics.ax,optics.cy]:star;
     const spin=2*PI*((Ck.home-View.epoch-P.homeYears*year-F.remaining*year-3.85)/7.7703);
@@ -209,14 +154,12 @@ function svg(params,box={width:160,height:90},paint=null){
   // The violet ship coasts through launch. The change of drawing scale
   // preserves coincidence and ordering as the film goes from seconds to years.
   const {lead}=View,gap=Ck.gap;
-  const passWorld=speed*Ck.source*gamma;
   const unit=120/tick*SRKit.units.YEAR; // drawing units per light-year
   const gapBlue=gap/(Math.cosh(F.phi)*(1-P.beta*F.v));
   const rel=(P.beta-F.v)/(1-P.beta*F.v);
-  const divider=360+365*e(10.75,12.35);
-  const passingX=589,passingY=divider+104+230*scale,split=1-e(10.8,12.35);
+  const split=1-e(10.8,12.35);
   const blue=[0,0,0],vio=[passWorld,230,0],luna=[-304,51,340],earth=[-487,0,750];
-  const lowerFocus=3000,lowerDistance=lowerFocus/scale;
+  const lowerDistance=lowerFocus/scale;
   // Each view advances by one second of its own coordinate time per second.
   // In Violet coordinates each Earth-fixed marker has x' = x/gamma − v t'.
   const lower=point=>{
@@ -227,8 +170,6 @@ function svg(params,box={width:160,height:90},paint=null){
     const [a,b,c]=basis(...point),k=focal/Math.max(10,distance+c);
     return [X+k*a,Y+k*b,k];
   };
-  const lowerRay=([a,b,c])=>c>.001?[passingX+1100*a/c,passingY+1100*b/c]:null;
-  const lowerState={x:gamma*passWorld*tick/120/SRKit.units.YEAR,v:P.beta,phi:Math.atanh(P.beta)};
   function grid(cam,dy){
     group(()=>{
       for(let j=-14;j<=16;j++){
@@ -244,6 +185,7 @@ function svg(params,box={width:160,height:90},paint=null){
       line(a-8,h+dy,a+8,h+dy,'#86b0c3',1.5);
     }
   }
+  if(divider<720)put(`<clipPath id="upper"><rect width="1280" height="${divider}"/></clipPath><g clip-path="url(#upper)">`);
   group(()=>grid(upper,0),1-e(10.6,11.35));
   // A single, distant Sun in the opening's world frame. In a body-centred
   // tangent plane the apparent terminator is the ellipse n dot light = 0.
@@ -347,9 +289,8 @@ function svg(params,box={width:160,height:90},paint=null){
   }
   lightTrail(X,Y+230*scale,1,passingPhase);
   if(divider<720){
+    put('</g>');
     put(`<clipPath id="lower"><rect x="0" y="${divider}" width="1280" height="360"/></clipPath><g clip-path="url(#lower)">`);
-    rect(0,divider,1280,360,'none',C.bg,0);
-    stars(lowerState,lowerRay,divider);
     grid(lower,divider);
     const [a,b,k]=lower(earth);
     const compressed=x=>`translate(${x} 0) scale(${1/gamma} 1) translate(${-x} 0)`;
@@ -599,7 +540,6 @@ const component={svg,mount(el,params,box){
    const paint=data=>{if(data){ctx.putImageData(new ImageData(data,1280,720),0,0);counts=Milky.last}else Milky.last=counts};
    paint.cached=key!==null&&key===skyKey;
    skyKey=key;
-   if(!(p.time>10.9))ctx.clearRect(0,0,1280,720);
    layer.innerHTML=svg(p,box,paint);
    layer.querySelector('svg').style.cssText='display:block;width:100%;height:100%';
  }

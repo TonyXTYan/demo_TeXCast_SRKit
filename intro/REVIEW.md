@@ -25,6 +25,6 @@ For a handoff from a video player, pause the video first. The HTML accepts a `?t
 - The two opening diagrams compare simultaneous events in different frames. In the cockpit, the two Seen by Blue readings come from earlier emission events.
 - The changing rate label measures simulated time per screen second. Time dilation is obtained by comparing clocks in a specified frame.
 - The 1 g trajectory ends at rest one astronomical unit from SGR 1806−20. A foreground model keeps the same clock in the local gravity illustration. The 100 km label describes the virtual camera radius.
-- The band across the sky maps smoothed counts of selected OGLE stars. Star positions and aberration follow the changing observer. Stellar motions over the journey are omitted.
+- The sky is one map from start to end: measured stars where Earth can see them, a model of the Galaxy for the rest. At the destination every star is a model star. Positions and aberration follow the changing observer. Stellar motions over the journey are omitted.
 
 Keep the [catalogue attribution and data terms](GALAXY.md) accessible with the media. The [build guide](README.md), [surface model](MAGNETAR.md) and [sky projection](LENS.md) give details for review.

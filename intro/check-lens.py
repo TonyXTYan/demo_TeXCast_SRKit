@@ -7,9 +7,9 @@ from math import acos, asin, cos, sin, tan, hypot, pi, sqrt, degrees, radians, i
 from scipy.integrate import solve_ivp
 
 here = Path(__file__).resolve().parent
-catalogue = str(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else here/'galaxy.js')
+catalogue = str(here/'galaxy.js')
 data = json.loads(check_output(['node', '-e', r"""
-require('./lens.js');require(process.argv[1]);
+require('./lens.js');require(process.argv[1]);require('./map.js');
 const {PI,cos,sin,hypot}=Math,d=PI/180;
 const samples=[];
 for(const r of [60,65.8,74,81.4,100,126,174,250,379.4,600,1e4,1e6,Lens.maxKm]){
@@ -23,7 +23,9 @@ for(const r of [60,65.8,74,81.4,100,126,174,250,379.4,600,1e4,1e6,Lens.maxKm]){
 // Positive Galactic longitude tilts the boresight left of the magnetar.
 // Compare the same inertial star before and after the angular map.
 const rear=[], f=[cos(55*d),sin(55*d),0];
-for(const [i,[X,Y,Z]] of Galaxy.entries()){
+const drawn=Galactic.stars(Target[0]);
+for(let i=0;i<drawn.n;i++){
+  const [X,Y,Z]=drawn.data.subarray(7*i,7*i+3);
   const x=X-Target[0],dist=hypot(x,Y,Z),mu=x/dist;
   const src=(x*f[0]+Y*f[1])/dist;
   if(src>=0)continue;
@@ -87,6 +89,6 @@ assert abs(src-p['src'])<1e-12 and abs(ray-p['img'])<1e-12 and src<0<ray
 got,closest=trace(100,p['s'])
 assert abs(got+p['b'])<5e-8 and closest>R
 print(len(data['rear']),'rear-sky sources with forward secondary images')
-print('Catalogue row',p['i'],'source separation',degrees(p['b']),'deg, image separation',
+print('Star',p['i'],'of the map at arrival','source separation',degrees(p['b']),'deg, image separation',
       degrees(p['s']),'deg, source and image to boresight',degrees(acos(src)),degrees(acos(ray)),
       'deg, periapsis',closest,'km')

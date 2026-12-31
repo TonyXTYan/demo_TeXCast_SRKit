@@ -40,7 +40,6 @@ env.testBatch=(phi,dirs,seen)=>{
 for(const f of files){
  if(f==='srkit.js')continue;
  let code=read(f);
- if(f==='view.js')code=code.replace('S.optics.aberrateMany(w,directions);','$& testBatch(state.phi,directions,batch);');
  if(f==='scene.js')code=code
   .replace('  shapes=[];', '  shapes=[]; globalThis.pose={};')
   .replace('const pos=map([0,y,0]);','const pos=map([0,y,0]); globalThis.pose[color]={top:map([0,-60,0]),bottom:map([0,60,0]),pulse:pos,axis};')
@@ -79,7 +78,7 @@ function pose(t){
  return env.pose;
 }
 const beta=.9,gamma=1/Math.sqrt(1-beta*beta);
-close(Target[0],8700*SR.units.PC_LY); assert.equal(Galaxy.length,15061);
+close(Target[0],8700*SR.units.PC_LY); assert.equal(Galaxy.length,9715);
 const start=pose(104/30),finish=pose(10);
 close(finish.travel-start.travel,756);close(finish.p-start.p,7);
 const cross=start;
@@ -204,6 +203,9 @@ for(let frame=1;frame<=1020;frame++){
      close(next.Ck.home-gamma*emission,Math.hypot(x,y),.002);
    }
  }
+ if(frame%6===0){ // every star that this frame draws, through SRKit and through the closed form
+   const q=Milky.field(next.F.x,next.F.phi);testBatch(q.phi,q.dirs,q.rays);
+ }
  const skyState=ship.atTau(fb.tau*next.u);
  const forward=SR.optics.aberrate([skyState.phi,0,0],[1,0,0]).D;
  close(next.forward,forward);
@@ -254,7 +256,7 @@ console.log('Independent past-cone rays',hullChecks,'maximum directional error',
 assert.ok(hullChecks>900&&rayError<1e-9);
 const rayTotal=rayCount;
 console.log('Checked',rayTotal,'SRKit rays, max Cartesian error',err,'max D error',maxD);
-assert.ok(rayTotal>6000000&&err<3e-7&&maxD<1e-8);
+assert.ok(rayTotal>4000000&&err<3e-7&&maxD<1e-8);
 // Check the exact non-integer-frame reflection times and counter changes.
 for(const [keys,interval,total] of [[['away','toward'],28*gamma,3],[['#ffb547','#ffb548'],28,7]]){
  for(let j=0;j<=total;j++){

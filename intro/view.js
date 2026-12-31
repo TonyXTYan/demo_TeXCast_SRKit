@@ -88,31 +88,9 @@ function clocks(t){
  return {F,u,blue,home,violet,earthSeen,source,pulse,k,rate:q.rate,gap:gap/yr};
 }
 // Sandbox changes have their own SRKit worldline and clock law.
-const model={P,g,flight,timeAt,rays,sky,encounter,pastRay,comparison,clocks,lead,epoch,ignition,arrival,elapsed,knots,segment,lane,
+const model={P,g,flight,timeAt,encounter,pastRay,comparison,clocks,lead,epoch,ignition,arrival,elapsed,knots,segment,lane,
  dispose:()=>ship.free()};
 return model;
-}
-// Sun-centred axes along the SGR 1806−20 sightline and its tangent plane.
-// Camera axes are forward, down, left, with screen right at decreasing l.
-const sky=Galaxy.slice(0,9715).map(([x,y,z,V,bv])=>{
- const ci=Math.max(-.39,Math.min(2.3,bv));
- const temp=bv===null?3000:4600*(1/(.92*ci+1.7)+1/(.92*ci+.62));
- return {x,y,z,temp,mira:bv===null,power:10**(-.4*V)*(x*x+y*y+z*z)};
-});
-const directions=new Float64Array(3*sky.length),r2=new Float64Array(sky.length);
-function rays(state,emit){
- for(let i=0;i<sky.length;i++){
-   const {x,y,z}=sky[i],dx=x-state.x;
-   r2[i]=dx*dx+y*y+z*z;
-   const r=Math.sqrt(r2[i]);
-   directions[3*i]=dx/r;directions[3*i+1]=-z/r;directions[3*i+2]=y/r;
- }
- const w=[state.phi,0,0],batch=S.optics.aberrateMany(w,directions);
- for(let i=0;i<sky.length;i++){
-   const q=sky[i],D=batch[4*i+3];
-   const flux=q.power*S.optics.searchlight(D).pointFlux/r2[i];
-   emit(i,[batch[4*i],batch[4*i+1],batch[4*i+2]],D,q.temp*D,flux,q.mira);
- }
 }
 // In the instantaneous Blue frame r(0)=(x,y,z), dr/dt=(b,0,0).
 // Solve |r(-R)|=R point by point for the inertially moving hull.
