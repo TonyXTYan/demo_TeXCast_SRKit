@@ -3,11 +3,16 @@
 // It reads the cascade by hand (jsdom has no layout): the rules that match, their media queries, specificity and order.
 import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';import assert from 'node:assert/strict';
 const {JSDOM}=createRequire(import.meta.url)('jsdom');
-const dom=new JSDOM(readFileSync(process.argv[2],'utf8'),{runScripts:'dangerously',url:'https://example.org/?bare',beforeParse(w){
+const page=(url,width)=>new JSDOM(readFileSync(process.argv[2],'utf8'),{runScripts:'dangerously',url:'https://example.org/'+url,beforeParse(w){
+ w.innerWidth=width;
  Object.assign(w,{matchMedia:()=>({matches:false,addEventListener(){},addListener(){}}),WebAssembly,TextDecoder,TextEncoder,ImageData:class{constructor(data){this.data=data}},requestAnimationFrame:()=>0,cancelAnimationFrame(){}});
  w.HTMLCanvasElement.prototype.getContext=()=>({putImageData(){}});w.HTMLMediaElement.prototype.pause=()=>{};
 }});
-const d=dom.window.document;await new Promise(done=>setTimeout(done,500));
+const dom=page('?bare',302),d=dom.window.document;await new Promise(done=>setTimeout(done,500));
+// The sky is timed first in a wide window, and the scene still starts where its address says.
+for(const width of [500,900])for(const [url,time] of [['?bare',0],['?bare&t=18',18],['?bare#magnetar.2',39.3]]){
+ const w=page(url,width).window;await new Promise(done=>setTimeout(done,800));assert.equal(w.LiveScene.time,time,url+' at '+width);w.close();
+}
 assert(d.documentElement.classList.contains('bare')&&dom.window.LiveScene&&d.querySelector('#studio #cinema #deck .slide'));
 const px=x=>parseFloat(x);
 const holds=(media,w,h)=>media.split(',').some(q=>q.split(/\band\b/).every(part=>{

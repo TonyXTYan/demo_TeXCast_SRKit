@@ -322,13 +322,14 @@ seek(time);
 // Alone and large, the scene takes the finest sky that this computer draws in 24 ms at peak speed, the busiest
 // part. Four frames are drawn before anyone sees it, since the first ones are always slow.
 if(bare&&innerWidth>=700){
+ const start=time;
  for(const k of [1,4/3,2]){
   Milky.size(k);if(k===2)break;
   let best=Infinity;
   for(const t of [23,23.03,23.07,23.1]){const from=performance.now();seek(t);best=Math.min(best,performance.now()-from)}
   if(best<=24)break;
  }
- seek(0);
+ seek(start);
 }
 // Shown on a page of the same site, the scene does what that page's buttons say.
 if(bare)globalThis.LiveScene={play,pause,seek,end,arrival:View.arrival,revolution:View.live.revolutionSeconds,
