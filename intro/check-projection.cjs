@@ -27,33 +27,39 @@ let poses=0,rays=0,worst=0,limbError=0,inverted=0,inverseError=0,joinPx=0,hullEr
 function verify(t,params={},stride=37){
   const o=Optical.pose(t,params);
   const axis=[cos(o.q),-sin(o.q),0],south=[0,0,-1];
-  const down=turn(south,cross(south,axis),-o.tilt);
-  const forward=turn(axis,cross(down,axis),-o.delta),right=cross(down,forward);
-  function recover(x,y){
+  const down=turn(south,cross(south,axis),-o.tilt),right=cross(down,axis);
+  // The camera's axes, delta to the left of the star, and SRKit's own boost for the ship's
+  // speed in the frame at rest here. The page uses a closed form of the same boost.
+  const fore=lin(axis,right,cos(o.delta),-sin(o.delta)),side=lin(right,axis,cos(o.delta),sin(o.delta));
+  const speed=hypot(...o.beta),aim=lin(lin(right,down,o.beta[0],o.beta[1]),axis,1,o.beta[2]);
+  const moves=k=>aim.map(v=>speed?k*v*Math.atanh(speed)/speed:0);
+  const aberrate=(n,k=1)=>{const q=SRKit.optics.aberrate(moves(k),n);return Array.from(q.n)};
+  function recover(x,y,rest=true){
     const u=x-o.cx,v=y-o.cy,ang=2*atan2(hypot(u,v),2*o.f);
-    return u||v?turn(forward,unit(lin(right,down,u,v)),ang):forward;
+    const seen=u||v?turn(fore,unit(lin(side,down,u,v)),ang):fore;
+    return rest?unit(aberrate(seen,-1)):seen;
   }
   const limb=asin(R/o.r*sqrt((1-2*M/o.r)/(1-2*M/R)));
   assert(abs(limb-o.edge)<1e-12);
   for(let j=0;j<360;j+=4){
-    const p=recover(o.sx+o.radius*cos(j*deg),o.cy+o.radius*sin(j*deg));
+    const p=recover(o.sx+o.radius*cos(j*deg),o.sy+o.radius*sin(j*deg));
     limbError=max(limbError,abs(angle(axis,p)-limb));
   }
-  // Hull points are metres from the observer in the local orthonormal frame.
-  // Check them through the same inverse camera used for the distant sky.
-  const b=o.blend,model=Optical.model(o),bearing=.78+(50*deg-.78)*b;
-  const h=turn(forward,right,bearing),bow=turn(h,down,-7*deg*b);
-  const keel=turn(cross(bow,cross(down,h)),cross(down,h),-16*deg*b);
-  const port=cross(bow,keel);
-  const centre=recover(318+10*b,342+57*b),dist=(1-b)*702/.92+b*500;
+  // The ship is a solid body in the same picture: nose to the star, then turned by o.turn
+  // in the plane of the orbit, against the direction in which the star passes.
+  const b=o.blend,model=Optical.model(o);
+  // The camera's roll leaves it alone: its keel stays along Galactic south.
+  const along=cross(south,axis),bow=lin(axis,along,cos(o.turn),-sin(o.turn)),port=lin(along,axis,-cos(o.turn),-sin(o.turn));
+  if(o.turn>1.57)assert(dot(bow,aim)>=0);
+  const centre=recover(318+10*b,342+42*b,false),dist=702/.92;
   for(const [x,y,z] of [[0,0,0],[-212,-29,230],[-212,-29,-230],[241,0,0],[0,60,0],[0,-60,0]]){
-    const expected=centre.map((v,j)=>v*dist+x*bow[j]+y*keel[j]+z*port[j]);
-    hullError=max(hullError,angle(expected,recover(...model.project([x,y,z]))));
+    const expected=centre.map((v,j)=>v*dist+x*bow[j]+y*south[j]+z*port[j]);
+    hullError=max(hullError,angle(expected,recover(...model.project([x,y,z]),false)));
   }
   const counts={primary:0,secondary:0,rear:0},inMap={primary:0,secondary:0,rear:0};
   const add=(k,j)=>{counts[k]++;if(j>=measured)inMap[k]++};
   for(let j=0;j<field.length;j+=stride){
-    const n=field[j],mu=dot(n,axis),front=dot(n,forward);
+    const n=field[j],mu=dot(n,axis),front=dot(aberrate(n),fore);
     const s=Optical.map(o,[n[0],-n[2],n[1]]);
     assert.equal(s.behind,front<0);
     assert(abs(s.front-front)<1e-12&&abs(s.mu-mu)<1e-12);
@@ -61,58 +67,66 @@ function verify(t,params={},stride=37){
     for(let k=0;k<2;k++){
       const a=pair[k],p=k?s.secondary:s.primary;
       if(a===null){assert.equal(p,null);continue}
-      const expected=turn(axis,tangent,k?-a:a);
-      if(!p){assert(dot(expected,forward)<-.9999998);continue}
+      const expected=turn(axis,tangent,k?-a:a),depth=dot(aberrate(expected),fore);
+      if(!p){assert(depth<-.9999998);continue}
       const received=recover(p[0],p[1]);
-      worst=max(worst,diff(expected,received),abs(p[2]-dot(expected,forward)));
-      assert(hypot(p[0]-o.sx,p[1]-o.cy)+1e-6>=o.radius);
+      worst=max(worst,diff(expected,received),abs(p[2]-depth));
+      assert(hypot(p[0]-o.sx,p[1]-o.sy)+1e-6>=o.radius);
       rays++;
       if(p[0]<0||p[0]>1280||p[1]<0||p[1]>720)continue;
       add(k?'secondary':'primary',j);
-      if(k&&front<0&&dot(received,forward)>0)add('rear',j);
+      if(k&&front<0&&p[2]>0)add('rear',j);
       if(gr){
         const theta=angle(axis,received),u=unit(lin(received,axis,1,-dot(received,axis)));
         const inv=turn(axis,u,gr.gr_beta(o.r/M,theta));
         inverseError=max(inverseError,angle(n,inv));inverted++;
       }
-      if(!k&&t===30.6){
+      if(!k&&t===Optical.start){
+        const [X,U,V]=aberrate([n[0],n[1],n[2]]),x=X*sin(.78)-U*cos(.78),z=X*cos(.78)+U*sin(.78);
         // Wide shot at the joint, yaw π/2 − 0.78, zero pitch, roll and bank.
-        const x=n[0]*sin(.78)-n[1]*cos(.78),z=n[0]*cos(.78)+n[1]*sin(.78);
-        const q=[318+1404*x/(1+z),342-1404*n[2]/(1+z)];
-        joinPx=max(joinPx,diff(p.slice(0,2),q));
+        const q=[318+1404*x/(1+z),342-1404*V/(1+z)];
+        if(1+z>.3)joinPx=max(joinPx,diff(p.slice(0,2),q));
       }
     }
   }
   poses++;return {counts,inMap};
 }
-const first=Optical.pose(30.6),last=Optical.pose(34);
-assert(first.probe&&first.blend===0&&abs(first.f-702)<1e-8&&first.r===Lens.maxKm);
-assert(last.r===100&&abs(last.q-112*deg)<1e-12&&abs(last.tilt-22*deg)<1e-12);
-assert(last.cx===481&&last.cy===338&&abs(last.f-410)<1e-10&&abs(last.delta-55*deg)<1e-12);
-verify(30.6,{},1);
-let peakTurnDeg=0,peakGrowthPx=0,prev=first;
-for(let i=919;i<1020;i++){
-  const t=i/30,o=Optical.pose(t);
-  peakTurnDeg=max(peakTurnDeg,abs(o.q-prev.q)/deg);
+// The braking ends beside the star with one focal length, one bearing and no camera move
+// towards it. Only the distance left changes its size.
+const first=Optical.pose(Optical.start),last=Optical.pose(34);
+assert(first.probe&&!Optical.pose(Optical.start-1e-6).probe&&first.blend===0&&first.r<Lens.maxKm);
+assert(last.r===180&&last.q===0&&last.gamma===1&&last.turn===0);
+verify(Optical.start,{},1);
+let peakGrowthPx=0,prev=first;
+for(let i=863;i<=1020;i++){
+  const t=i/30,o=Optical.pose(t),left=View.clocks(t).F.remaining*SRKit.units.YEAR*299792.458;
+  assert(abs(o.r/(left+180)-1)<1e-12&&o.q===0&&o.f===702&&diff(Optical.screen(o,0,0,1).slice(0,2),[318+1404*Math.tan(.39),342])<1e-8);
   peakGrowthPx=max(peakGrowthPx,abs(o.radius-prev.radius));
-  assert(o.r<=prev.r+1e-6&&o.q>=prev.q&&o.blend>=prev.blend);
-  verify(t);prev=o;
+  assert(o.r<=prev.r+1e-6&&o.blend>=prev.blend);
+  if(i%4===0)verify(t);prev=o;
 }
-for(const radius of [82,100,260,600,1e4,1e6,Lens.maxKm]){
+// The live version: the turn, the burn and more than one orbit. The star stays in view.
+for(let t=34;t<=74;t+=.31){
+  const o=Optical.pose(t),q=View.live.at(t-34);
+  assert(o.sx-o.radius>640&&o.sx+o.radius<1210&&o.sy-o.radius>140&&o.sy+o.radius<530,'star out of its place at '+t);
+  assert(abs(hypot(...o.beta)-q.beta)<1e-15&&o.r===q.radiusKm);
+  verify(t);
+}
+for(const radius of [62,82,100,260,600,1e4,1e6,Lens.maxKm]){
   for(const orbit of [-180,-87,0,112,180])verify(34,{radius,orbit});
 }
 const finale=verify(34,{},1);
-console.log({poses,rays,worst,limbError,hullError,joinPx,peakTurnDeg,peakGrowthPx},finale);
+console.log({poses,rays,worst,limbError,hullError,joinPx,peakGrowthPx},finale);
 assert(worst<5e-9&&limbError<1e-12&&hullError<1e-12);
-assert(peakTurnDeg<2.5&&peakGrowthPx<4&&joinPx<.3);
-assert(finale.inMap.rear>500);
+assert(peakGrowthPx<5&&joinPx<.3);
+assert(finale.inMap.rear>400);
 if(gr)assert(inverted>0&&inverseError<1e-7);
 
 // The diffuse field uses an inverse angular lookup for every sky sample.
 // Probe the limb, the Einstein ring and the full outward hemisphere.
 // Keep subpixel and resolvable directions separate at large radii.
 let densityRays=0,peakDensity=0,peakClose=0,peakResolved=0;
-for(const r of [82,100,260,600,3000,1e4,1e5,1e6,1e7,Lens.maxKm]){
+for(const r of [62,82,100,260,600,3000,1e4,1e5,1e6,1e7,Lens.maxKm]){
   const inv=Milky.inverse(r),edge=Lens.limb(r);
   let prev=-PI;
   for(let j=0;j<=4096;j++){
@@ -147,7 +161,7 @@ function bench(time){
   assert(paths.length>100);
   return paths;
 }
-const left=bench(30.6-1e-5),right=bench(30.6+1e-5);
+const left=bench(Optical.start-1e-6),right=bench(Optical.start+1e-6);
 assert.equal(left.length,right.length);
 for(let i=0;i<left.length;i++)assert.equal(left[i],right[i]);
 console.log('Continuous hull and clock paths at joint',left.length);

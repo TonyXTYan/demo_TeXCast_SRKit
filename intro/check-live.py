@@ -148,7 +148,7 @@ with sync_playwright() as p:
     print(w,'frames, signal, burn, parallax, gravity, enlarge, exact reset and resume passed',flush=True)
     # Seeking to the recorded endpoint remains still until explicitly started.
     event(page,'seek',34)
-    assert verify(page)==34 and page.locator('#toggle').inner_text()=='Run clocks'
+    assert verify(page)==34 and page.locator('#toggle').inner_text()=='Go into orbit'
     store(page);page.wait_for_timeout(180);assert equal(page)
     assert page.locator('#arrival').is_visible() and page.locator('#replay').is_visible()
     clocks(page)
@@ -163,12 +163,10 @@ with sync_playwright() as p:
     t2,v2,wall2=clocks(page)
     dt=t2-t1
     assert dt>.3 and abs(dt-(wall2-wall1))<.4,(dt,wall2-wall1)
-    assert page.evaluate("()=>saved.ink!==readFrame().ink&&saved.sky===readFrame().sky")
-    # At rest on arrival. Violet is still approaching, hence its received
-    # signal runs faster than its Earth-frame simultaneous reading.
+    assert page.evaluate("()=>saved.ink!==readFrame().ink&&saved.sky!==readFrame().sky")
+    # The ship turns into its orbit while playback slows down, so every clock falls behind.
     rates=[(b-a)/dt for a,b in zip(v1,v2)]
-    expected=[1,1,.19**.5,1,1.9/.19**.5]
-    assert all(abs(a-b)<.012 for a,b in zip(rates,expected)),rates
+    assert all(0<=r<1.9/.19**.5 for r in rates) and rates[0]<1 and rates[1]<1,rates
     action('#toggle')
     paused=verify(page)
     assert paused>=t2 and page.locator('#toggle').inner_text()=='Resume'

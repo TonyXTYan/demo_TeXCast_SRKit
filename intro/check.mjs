@@ -8,7 +8,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const engine=resolve(process.argv[2]||new URL('srkit.js',import.meta.url).pathname);
 await import(pathToFileURL(engine).href);
-const SR=globalThis.SRKit, a=SR.units.G_PER_YEAR, d=8700*SR.units.PC_LY-SR.units.AU_LY, O=[0,0,0];
+const SR=globalThis.SRKit, a=SR.units.G_PER_YEAR, d=8700*SR.units.PC_LY-180/(SR.units.YEAR*299792.458), O=[0,0,0];
 const fb=SR.trip.flipBurn(d,a), leg=SR.plan.line({t:0,tau:0,X:O},[d,0,0],a,12);
 const ship=SR.Worldline.from(leg.pieces.map(({g})=>g));
 const close=(x,y,e=1e-8)=>assert.ok(Math.abs(x-y)<e,`${x} != ${y}`);
@@ -209,7 +209,7 @@ for(let frame=1;frame<=1020;frame++){
  const skyState=ship.atTau(fb.tau*next.u);
  const forward=SR.optics.aberrate([skyState.phi,0,0],[1,0,0]).D;
  close(next.forward,forward);
- assert.equal(next.signedG,frame<=495||frame>=900?0:frame<705?1:-1);
+ assert.equal(next.signedG,frame<=495||frame>=945?0:frame<705?1:-1);
  if(frame===705){close(next.forward,Math.exp(peak));close(next.F.x,d/2)}
  if(frame>=681&&frame<=780)close(next.roll,0);
  const parked=next['#ffb547'];
@@ -274,7 +274,7 @@ close(widest.ratio,1);
 close(finish.passingPhase,7/gamma);
 close(catchUp.violetTime,(View.epoch+catchUp.F.t*SR.units.YEAR)/gamma,1e-5);
 console.log('All 1020 camera intervals checked. Largest clock-centre step (pixels)',maxStep);
-close(fb.t,28377.542209565876); close(fb.tau,19.92673672862867); close(Math.tanh(peak),Math.sqrt(1-fb.gammaPeak**-2));
+close(fb.t,28377.54222537836); close(fb.tau,19.926736729708242); close(Math.tanh(peak),Math.sqrt(1-fb.gammaPeak**-2));
 let previous=-1;
 for(let i=0;i<=500;i++){
  const tau=fb.tau*i/500, f=analytic(tau), w=ship.atTau(tau);

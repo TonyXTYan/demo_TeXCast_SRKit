@@ -3,7 +3,7 @@
 'use strict';
 const path=require('node:path'),assert=require('node:assert/strict');
 global.TeXCast={component(){}};
-for(const f of ['physics','srkit','galaxy','map','lens','view','sky'])require(path.join(__dirname,f+'.js'));
+for(const f of ['physics','srkit','galaxy','map','lens','orbit','view','sky'])require(path.join(__dirname,f+'.js'));
 const {hypot,atan,cos,sin,abs,max,exp,log10,sqrt}=Math,G=Galactic,W=7;
 const row=(s,j)=>s.data.subarray(W*j,W*j+W);
 // The model's place in the plane, for the extinction and the catalogue's rule.

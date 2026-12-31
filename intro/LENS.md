@@ -1,10 +1,8 @@
 # Gravity corrections around SGR 1806−20
 
-The SRKit trajectory ends at rest one astronomical unit from the neutron star’s centre. The arrival shot continues smoothly into a **local optical illustration**. A foreground model ship carries the running Blue clock. The virtual camera samples the sky in the local frame of a different static observer at each position. These observers have zero orbital velocity. Their sequence is a camera move, with no corresponding spacecraft worldline, hover manoeuvre or acceleration budget.
+The ride ends at rest 180 km from the neutron star's centre. From 28.75 s, 0.3 au away, the film draws the sky with the star's **bending of light**, for an observer at rest at the ship's distance. The ship's own speed then aberrates that sky with SRKit's boost. The ride itself is worked out in flat spacetime, without the star's pull. In the live version the ship goes on into a [free orbit](ORBIT.md) around the star.
 
-At 30.6 s the viewpoint starts at 1 au. The camera turns and the radius falls to 100 km. In the final view the star is 55° to the right of the optical axis. The camera azimuth is 112° and the sky is tilted by 22°. The azimuth q puts the line to the stellar centre along (cos q, −sin q, 0) in the [rotated Galactic coordinates](GALAXY.md). The virtual observer radius is measured from the stellar centre. The sandbox allows 82 km to 1 au.
-
-One stereographic camera projects the local model ship, the stellar disk and the bent sky. A ray at angle χ from the optical axis appears at screen radius 2f tan(χ/2), where f is the focal scale in pixels. The final f is 410 px. The foreground ship uses local tangent-space geometry. Its illustrative size keeps the light clock legible. The camera framing and display scale can enlarge a region without changing any calculated deflection angle.
+One stereographic camera projects the ship, the stellar disk and the bent sky. A ray at angle χ from the optical axis appears at screen radius 2f tan(χ/2), where the focal scale f is 702 px throughout. The camera keeps the star 44.7° to the right of the optical axis, so only distance changes the star's size. An azimuth q puts the line to the stellar centre along (cos q, −sin q, 0) in the [rotated Galactic coordinates](GALAXY.md). It is 0 in the film. In the sandbox you can look from rest at any distance from 62 km to 1 au. The foreground ship uses local tangent-space geometry. Its illustrative size keeps the light clock legible.
 
 The star is an opaque sphere of mass 1.4 solar masses and areal radius 12 km in a static Schwarzschild exterior. These assumptions illustrate a neutron star. The actual mass and radius of SGR 1806−20 are not inferred here. The illustration omits frame dragging, magnetic plasma, time delays between images, a photometric instrument response and gravitational changes to the travel clocks. See the [surface calculation](MAGNETAR.md) and [finite observer geometry](FINITE.md).
 
@@ -24,7 +22,9 @@ Since R > 3M, the photon sphere lies inside the star. At the limb, the limiting 
 | Static radius from centre | Apparent disk radius | Aligned Einstein radius | Largest source separation for a secondary |
 | --- | ---: | ---: | ---: |
 | 60 km | 13.79046° | 24.15145° | 46.97529° |
+| 80 km | 10.39453° | 20.57665° | 50.59471° |
 | 100 km | 8.34450° | 18.19922° | 52.74666° |
+| 180 km | 4.66869° | 13.23767° | 56.54624° |
 | 600 km | 1.41066° | 7.01440° | 59.85397° |
 | 1 au | 0.00000568° | 0.01347° | 61.26952° |
 
@@ -32,9 +32,9 @@ Since R > 3M, the photon sphere lies inside the star. At the limb, the limiting 
 
 The camera's forward vector F and the direction C of the neutron star differ. A source behind the camera satisfies N · F < 0. It can still lie within the visible secondary cone around C. With the star centred on the boresight, this particular opaque model cannot form a forward secondary from a rear-hemisphere source.
 
-In the sandbox, choose **Trace a rear ray at 100 km**. The example is [OGLE-BLG-LPV-221456](https://www.astrouw.edu.pl/ogle/ogle4/MILKY_WAY_3D_MAP/Iwanek2023_Table1_GalMirasDist.txt), a Mira variable of the OGLE survey. The sandbox marks its direction. Its catalogue distance estimate is 7,416 ± 387 pc from the Sun. At the nominal target and final camera orientation its source direction lies 100.16° from the optical axis, or 45.16° from C. Its secondary image appears only 46.14° from the optical axis and 8.86° from C. The model ray approaches to about 12.98 km from the centre. That leaves 0.98 km of coordinate clearance above the opaque surface.
+In the sandbox, choose **Trace a rear ray at 100 km**. The example is [OGLE-BLG-LPV-221456](https://www.astrouw.edu.pl/ogle/ogle4/MILKY_WAY_3D_MAP/Iwanek2023_Table1_GalMirasDist.txt), a Mira variable of the OGLE survey. The sandbox marks its direction. Its catalogue distance estimate is 7,416 ± 387 pc from the Sun. At an azimuth of 105° its source direction lies 90.73° from the optical axis, or 51.74° from C. Its secondary image appears only 38.04° from the optical axis and 8.41° from C. The model ray approaches to about 12.12 km from the centre. That leaves 0.12 km of coordinate clearance above the opaque surface.
 
-For that pose, 756 of the stars that the [map](GALAXY.md) draws at the destination have a secondary image in the frame that originates behind the camera and reaches the forward hemisphere. These are geometric counts before any exposure threshold, pixel filtering, masking by lettering or occlusion by the foreground ship. The number depends on the map's magnitude limit and the camera orientation.
+At the film's last frame, 524 of the stars that the [map](GALAXY.md) draws at the destination have a secondary image in the frame that originates behind the camera and reaches the forward hemisphere. These are geometric counts before any exposure threshold, pixel filtering, masking by lettering or occlusion by the foreground ship. The number depends on the map's magnitude limit and the camera orientation.
 
 ## Reproduction
 
@@ -56,6 +56,6 @@ For efficiency the generator samples gr_image on a 28 × 28 grid for each branch
 
 The generator check compares 112,640 rays against gr_image and traces them back through gr_beta. The review build's largest direction difference was below 7 × 10⁻⁹ rad and its largest inverse residual below 1.6 × 10⁻⁸ rad. A separate SciPy DOP853 integration starts with each local ray and follows w = r_observer/r(φ) via w″ = 3(M/r_observer)w² − w to w = 0. It checks 360 directions, the grazing ray at 13 radii and a separate rear-source example at zero azimuth and tilt, independently verifying escape, closest approach and signed source angle. The largest angular residual of the 360 rays was below 9 × 10⁻¹⁰ rad.
 
-`check-projection.cjs` checks the actual camera throughout the sweep and at sample sandbox settings. It recovers each projected ray in Galactic coordinates, checks the stellar limb and foreground hull directions, and tests the transition at 30.6 s. Giving the path to GRKit also checks image rays against `gr_beta`. At the final pose, the camera gives 32,396 primary and 36,385 secondary solutions within the frame before display filtering. These numerical checks apply to the ray geometry. The smooth density layer has its own finite sampling and display resolution.
+`check-projection.cjs` checks the actual camera from 28.75 s through the film's end, the turn, the burn and more than two turns of the live orbit, and at sample sandbox settings. It recovers each projected ray in Galactic coordinates, using SRKit's own boost for the ship's speed, checks the stellar limb and the hull, and tests the transition at 28.75 s. Giving the path to GRKit also checks image rays against `gr_beta`. These numerical checks apply to the ray geometry. The smooth glow has its own finite sampling and display resolution.
 
 Code MIT. Text CC BY 4.0.

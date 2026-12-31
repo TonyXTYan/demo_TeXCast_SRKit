@@ -95,7 +95,7 @@ const w=1280,h=720,div=4,sw=w/div,sh=h/div,pixels=new Uint8ClampedArray(w*h*4),
 const mask=(x,y,sx,sy,a,b)=>{const u=(x-sx)/a,v=(y-sy)/b;return abs(u)>2||abs(v)>2?0:exp(-(u*u*u*u+v*v*v*v))};
 const shading=Float32Array.from({length:sw*sh},(_,j)=>{
  const x=(j%sw+.5)*div,y=(floor(j/sw)+.5)*div;
- return 1-.7*mask(x,y,950,585,330,82);
+ return 1-.7*mask(x,y,900,585,350,82);
 });
 // The glow is turned down against the stars, so that points carry the picture. A choice
 // of style: at 1 the frame holds all the light.
@@ -113,12 +113,12 @@ function surface({state,cam,optics:o}){
    let size,X,Y,Z;
    if(g){
     const scale=1/(1+.25*rr),mx=a*scale,my=b*scale,mz=2*scale-1;
-    const mu=mx*o.sa+mz*o.ca,rt=mx*o.ca-mz*o.sa,theta=acos(max(-1,min(1,mu)));
+    const [rt,dn,mu,E]=Optical.boost(o,mx*o.ca-mz*o.sa,my,mx*o.sa+mz*o.ca,true),theta=acos(max(-1,min(1,mu)));
     if(theta<o.edge)continue;
     const beta=invert(theta),q=sin(beta)/max(1e-14,sqrt(1-mu*mu));
-    const c=cos(beta),p=q*(rt*o.ci-my*o.si),z=-q*(rt*o.si+my*o.ci),front=c*o.ca-q*rt*o.sa;
+    const c=cos(beta),p=q*(rt*o.ci-dn*o.si),z=-q*(rt*o.si+dn*o.ci),seen=Optical.boost(o,q*rt,q*dn,c),front=seen[2]*o.ca-seen[0]*o.sa;
     if(!(o.inspect==='all'||(o.inspect==='primary'?beta>=0:beta<0&&front<0&&mz>0)))continue;
-    X=c*o.cq-p*o.sq;Y=-c*o.sq-p*o.cq;Z=z;size=scale*scale;
+    X=c*o.cq-p*o.sq;Y=-c*o.sq-p*o.cq;Z=z;size=scale*scale/E**4; // E is 1/D
    }else{
     const root=1+rr*(J-K);if(root<0)continue;
     const z=(sqrt(root)-rr*J*K)/(1+rr*J*J),p=J*z+K,u=p*a,v=p*b;
@@ -141,7 +141,7 @@ function surface({state,cam,optics:o}){
 const DARK=[8,9,11],REF=6,FULL=Math.log2(1+80);
 const curve=new Float32Array(1<<16),bits=new Float32Array(1),word=new Uint32Array(bits.buffer);
 for(let i=0;i<curve.length;i++){word[0]=i<<15;const v=bits[0],x=v>=0&&v<1e36?(Math.log2(1+v)/FULL)**1.3:9;curve[i]=x/(1+x**4)**.25}
-const toned=new Float32Array(sw*sh*3),out=[0,0,0];
+const toned=new Float32Array(sw*sh*3),line=new Float64Array(sw*3),out=[0,0,0];
 // Light to colour, from 0 to 1. Faint light loses its hue to the night's blue, and
 // strong light to white.
 function tint(R,N,L,gain){
@@ -204,12 +204,12 @@ function points(view,gain,out){
   }else{
    pose[0]=x;pose[1]=y;pose[2]=z;
    const {primary:a,secondary:s,behind:b,other}=Optical.map(o,pose),inside=p=>p[0]>=0&&p[1]>=0&&p[0]<w&&p[1]<h;
-   if(a){if(inside(a))out.primary++;if(o.inspect!=='rear')point(a[0],a[1],f,tones,c)}
+   if(a){if(inside(a))out.primary++;if(o.inspect!=='rear')point(a[0],a[1],f*a[3]*a[3],tones,c)}
    if(s){
     const back=b&&s[2]>0;
     if(inside(s)){out.secondary++;if(back)out.rear++}
     if(o.inspect!=='primary'&&(back||o.inspect!=='rear'))
-     point(s[0],s[1],f*o.blend*clamp((other-o.edge)*o.f/1.8),back?rear:gold,0);
+     point(s[0],s[1],f*s[3]*s[3]*o.blend*clamp((other-o.edge)*o.f/1.8),back?rear:gold,0);
    }
   }
  }
@@ -236,15 +236,16 @@ function render(view){
  for(let j=0;j<h;j++){
   const v=max(0,min(sh-1,(j+.5)/div-.5)),y=v|0,b=v-y,y0=3*y*sw,y1=3*min(y+1,sh-1)*sw;
   const fade=255*amount*(1-.7*edge*(1-clamp(min((j-60)/150,(700-j)/150))));
-  for(let i=0;i<w;i++){
-   const u=max(0,min(sw-1,(i+.5)/div-.5)),x=u|0,a=u-x,x0=3*x,x1=min(x0+3,n),m=3*(j*w+i),q4=4*(j*w+i);
-   const e=(1-a)*(1-b),f=a*(1-b),g=(1-a)*b,h=a*b,p=y0+x0,q=y0+x1,r=y1+x0,s=y1+x1;
+  for(let k=0;k<3*sw;k++)line[k]=(1-b)*toned[y0+k]+b*toned[y1+k];
+  for(let i=0,m=3*j*w,q4=4*j*w;i<w;i++,m+=3,q4+=4){
+   const u=max(0,min(sw-1,(i+.5)/div-.5)),x=u|0,a=u-x,x0=3*x,x1=min(x0+3,n);
    const z=blend?fade*(1+blend*(shading[(j>>2)*sw+(i>>2)]-1)):fade;
    if(light[m+1]===0){
-    pixels[q4]=DARK[0]+z*(e*toned[p]+f*toned[q]+g*toned[r]+h*toned[s]);
-    pixels[q4+1]=DARK[1]+z*(e*toned[p+1]+f*toned[q+1]+g*toned[r+1]+h*toned[s+1]);
-    pixels[q4+2]=DARK[2]+z*(e*toned[p+2]+f*toned[q+2]+g*toned[r+2]+h*toned[s+2]);
+    pixels[q4]=DARK[0]+z*((1-a)*line[x0]+a*line[x1]);
+    pixels[q4+1]=DARK[1]+z*((1-a)*line[x0+1]+a*line[x1+1]);
+    pixels[q4+2]=DARK[2]+z*((1-a)*line[x0+2]+a*line[x1+2]);
    }else{
+    const e=(1-a)*(1-b),f=a*(1-b),g=(1-a)*b,h=a*b,p=y0+x0,q=y0+x1,r=y1+x0,s=y1+x1;
     const P=(e*small[p]+f*small[q]+g*small[r]+h*small[s])**2,Q=(e*small[p+1]+f*small[q+1]+g*small[r+1]+h*small[s+1])**2,
      S=(e*small[p+2]+f*small[q+2]+g*small[r+2]+h*small[s+2])**2;
     const d=tint(light[m]+P*P,light[m+1]+Q*Q,light[m+2]+S*S,gain);

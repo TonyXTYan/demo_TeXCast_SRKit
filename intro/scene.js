@@ -50,7 +50,9 @@ function svg(params,box={width:160,height:90},paint=null){
   const forward=SRKit.optics.aberrate([F.phi,0,0],[1,0,0]).D;
   const signedG=u<=0||u>=1?0:u<.5?1:-1;
   // The exhaust points against the thrust. Its length, width and glow are exaggerated.
-  const turned=u>=.5,fire=signedG?ease((t-(turned?23.5:16.5))/.35)*(1-e(29.75,30)):0;
+  const turned=u>=.5&&u<1,live=Ck.orbit,burning=live?.phase==='insertion';
+  const fire=signedG?ease((t-(turned?23.5:16.5))/.35)*(1-e(31.25,31.5)):burning&&params.radius==null&&params.orbit==null?
+    ease((now-View.film-View.live.turnSeconds)/.35)*(1-ease((now-View.film-View.live.end+.25)/.25)):0;
   const tint=(rgb,to,q)=>'rgb('+rgb.map((c,i)=>Math.round(mix(c,to[i],clamp(q)))).join(',')+')';
   const shift=(warm,cool)=>forward<2?tint(warm,[247,242,235],forward-1):tint([247,242,235],cool,(forward-2)/2.6);
   const hue=shift([255,116,85],[73,160,255]),shine=shift([255,206,145],[210,248,255]);
@@ -59,6 +61,7 @@ function svg(params,box={width:160,height:90},paint=null){
     <stop stop-color="#08090b"/><stop offset=".66" stop-color="#08090b" stop-opacity=".86"/><stop offset="1" stop-color="#08090b" stop-opacity="0"/></linearGradient>
     <linearGradient id="skin" x2="0%" y2="100%"><stop stop-color="#27607a"/><stop offset=".3" stop-color="#194259"/><stop offset="1" stop-color="#164055"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#ffd367" stop-opacity=".7"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dim"><stop stop-color="#08090b" stop-opacity=".85"/><stop offset=".55" stop-color="#08090b" stop-opacity=".7"/><stop offset="1" stop-color="#08090b" stop-opacity="0"/></radialGradient>
     <radialGradient id="sun"><stop stop-color="${shine}"/><stop offset=".29" stop-color="${hue}"/><stop offset=".32" stop-color="${hue}" stop-opacity=".35"/><stop offset="1" stop-color="${hue}" stop-opacity="0"/></radialGradient>
   </defs>`);
   const enter=e(17.3,19.2),leave=e(26,28.4),inside=enter-leave;
@@ -79,7 +82,7 @@ function svg(params,box={width:160,height:90},paint=null){
     const h=b*cos(pitch)+w*sin(pitch);
     return [l*cos(roll)-h*sin(roll),h*cos(roll)+l*sin(roll),w*cos(pitch)-b*sin(pitch)];
   }
-  const optics=Optical.pose(t,params),local=Optical.model(optics),stereo=e(26.7,28.4);
+  const optics=Optical.pose(now,params),local=Optical.model(optics),stereo=e(26.7,28.4);
   function project(point){
     if(optics.probe)return local.project(point);
     const [a,b,c]=basis(point[0],point[1],point[2]+64*(1-shell)),d=distance+c,k=focal/Math.max(14,mix(d,(d+Math.hypot(a,b,d))/2,stereo));
@@ -105,7 +108,7 @@ function svg(params,box={width:160,height:90},paint=null){
     else bg='<image width="1280" height="720" href="'+Milky.png()+'"/>';
   }
   if(star&&star[0]>-380&&star[0]<1660){
-    const [sx,sy]=optics.probe?[optics.ax,optics.cy]:star;
+    const [sx,sy]=optics.probe?[optics.sx,optics.sy]:star;
     const spin=2*PI*((Ck.home-View.epoch-P.homeYears*year-F.remaining*year-3.85)/7.7703);
     group(()=>{
       circle(sx,sy,30,'url(#sun)');
@@ -476,12 +479,12 @@ function svg(params,box={width:160,height:90},paint=null){
     v<year/12?num(v/86400,2)+' d':v<year?num(12*v/year,2)+' mo':num(v/year,2)+' yr';
   const rem=remaining<.000001?num(remaining*year*299792.458,0)+' km':
     remaining<.01?num(remaining/SRKit.units.AU_LY,2)+' au':num(remaining,remaining>10?1:3)+' ly';
-  const pending=e(12.47,13.13),hud=e(15.5,16.42),done=e(29.98,30.65);
+  const pending=e(12.47,13.13),hud=e(15.5,16.42),done=e(31.48,32.15);
   const rate=Ck.rate;
-  const rateLabel=rate<90?num(rate,2)+' s':rate<7200?num(rate/60,1)+' min':
+  const rateLabel=rate<.1?num(rate*1000,2)+' ms':rate<90?num(rate,2)+' s':rate<7200?num(rate/60,1)+' min':
      rate<86400?num(rate/3600,1)+' h':rate<year*.2?num(rate/86400,1)+' d':num(rate/year,2)+' yr';
   // Disjoint from all physical clock signals. This is the playback law.
-  const movingLabel=e(10.55,11.4),dock=e(30.45,31.44),clear=1-e(30.02,30.45);
+  const movingLabel=e(10.55,11.4),dock=e(31.95,32.94),clear=1-e(31.52,31.95);
   const tickRate=rate/tick;
   const short=n=>n>=1e6?num(n/1e6,n>=1e8?1:2)+'M':n>=1e4?num(n/1000,1)+'k':num(n,n>=100?0:2);
   const row=1-dock;
@@ -503,7 +506,7 @@ function svg(params,box={width:160,height:90},paint=null){
         label(x,214,duration(val),39,c);
       }
     },clear*e(16.5,16.85));
-    group(()=>label(640,60,'Playback',33,'#e1d4c2'),e(31.2,31.72));
+    group(()=>label(640,60,'Playback',33,'#e1d4c2'),e(32.4,32.92));
     group(()=>{
       for(const [cx,name,value] of [[253,'Distance remaining',rem],[1027,'Speed',F.v.toFixed(10)+' c']]){
         label(cx,615,name,36,'#c1d1e2');
@@ -515,30 +518,54 @@ function svg(params,box={width:160,height:90},paint=null){
   },pending);
   group(()=>{
     // The widths are those of Latin Modern, so that a wider serif in its place can't make the words touch.
-    text(958,599,'SRKit',105,I,'end','Latin Modern Roman, serif',400,287.4);
-    text(1230,599,'with gravity',46,'#efe6d3','end','Latin Modern Roman, serif',400,248.1);
-    text(1230,669,'https://github.com/TonyXTYan/SRKit',36,'#c4d9ed','end');
-  },e(30.68,31.53));
+    text(970,599,'SRKit',105,I,'end','Latin Modern Roman, serif',400,287.4);
+    text(1232,599,'with gravity',46,'#efe6d3','end','Latin Modern Roman, serif',400,248.1);
+    text(826,664,'https://github.com/TonyXTYan/SRKit',33,'#c4d9ed','middle');
+  },e(32.1,32.95));
   if(star)group(()=>{
     // Level with the top of the title, above its second part.
-    text(1230,541,'Neutron star SGR 1806−20',20.2,'#cdefff','end','Latin Modern Roman, serif',400,244.7);
-    const x=optics.sx+.62*optics.radius,y=optics.cy+.78*optics.radius;
+    text(1232,541,'Neutron star SGR 1806−20',20.2,'#cdefff','end','Latin Modern Roman, serif',400,244.7);
+    const x=optics.sx+.62*optics.radius,y=optics.sy+.78*optics.radius;
     poly([[1108,519],[1108,500],[x,y]],'#bfe3f0',1.1);
     circle(x,y,2.8,'#a9e9ff');
-  },.5*e(31.52,32.02));
+  },.5*e(32.95,33.3));
+  // The orbit seen from above, to scale with the star. Only the live version gets here.
+  if(live&&params.radius==null&&params.orbit==null){
+    const o=View.live,{apoapsisKm:far}=o.orbit.elements,k=72/far,mx=136,my=606;
+    const spot=(r,a)=>[mx-k*r*cos(a),my-k*r*sin(a)];
+    group(()=>{
+      put('<ellipse cx="250" cy="610" rx="250" ry="105" fill="url(#dim)"/>');
+      const past=now-View.film-o.turnSeconds,steps=96,trail=repeat(steps+1,j=>{
+        const q=o.at(o.turnSeconds+Math.max(0,past-(1-j/steps)*.97*o.revolutionSeconds));
+        return spot(q.radiusKm,q.azimuthRad);
+      });
+      // One turn ahead, until the ellipse has been drawn once.
+      const base=o.at(o.end).azimuthRad,ahead=repeat(121,j=>{
+        const q=o.orbit.atAnomaly(PI*(j<=60?1-j/60:j/60-1),j>60);return spot(q.radiusKm,base+q.azimuthRad);
+      });
+      group(()=>poly(ahead,'#9aa6b8',1.2),.6*(1-ease((past-.6*o.revolutionSeconds)/(.4*o.revolutionSeconds))));
+      for(let j=0;j<steps;j+=8)group(()=>poly(trail.slice(j,j+9),B,2),.12+.88*((j+8)/steps)**1.5);
+      circle(mx,my,12*k,'#103757','#a9e9ff',1.4);
+      circle(...spot(live.radiusKm,live.azimuthRad),4.6,'#f3ede2',B,2);
+      const v=live.beta,words=live.phase==='orbit'?'Elliptical orbit':live.phase==='insertion'?'Orbit insertion':'Parked';
+      text(236,588,words,27,'#c2ced8','start','Latin Modern Roman, serif');
+      text(236,618,num(live.radiusKm,0)+' km from the centre',22,'#9aa6b8','start','Latin Modern Roman, serif');
+      text(236,645,burning?num(o.burnG/1e9,1)+' billion g':num(v,3)+' c, coasting',22,burning?A:'#9aa6b8','start','Latin Modern Roman, serif');
+    },ease((now-View.film-.4)/1.2));
+  }
   group(()=>{
     group(()=>rect(523,22,381,83,'none','#08090b',12),.86);
       },1-movingLabel);
     group(()=>{
       label(640,172,'Per screen second',27,'#e1d4c2');
       label(640,212,rateLabel+'  ·  '+short(tickRate)+' ticks',31,'#ffcb81');
-    },e(12.16,12.52)*(1-e(31.28,31.55)));
+    },e(12.16,12.52)*(1-e(32.78,33.05)));
   const rateX=mix(714,640,movingLabel),rateY=mix(56,106,movingLabel);
   group(()=>{
     label(rateX,rateY,'1 screen s = '+(rate===1?'1.0 s':rateLabel),32,'#f1dcba');
     group(()=>label(rateX,rateY+34,'in each ship’s frame',27,'#c6cbd1'),1-e(10.63,10.96));
     group(()=>label(rateX,rateY+34,'aboard the Blue ship',28,'#e2d6c3'),e(10.96,11.25));
-  },1-e(12.16,12.52)+e(31.28,31.55));
+  },1-e(12.16,12.52)+e(32.78,33.05));
   if(params.focus && t<=10.75) {
     const upper=params.focus==='blue';
     const content=shapes.join('');
@@ -558,7 +585,7 @@ const component={svg,mount(el,params,box){
  const ctx=canvas.getContext('2d',{alpha:false});
  let skyKey=null,counts=null;
  function update(p){
-   const key=p.time>=34?[p.radius,p.orbit,p.images].join('|'):null;
+   const key=p.time>=View.film?[p.time,p.radius,p.orbit,p.images].join('|'):null;
    const paint=data=>{if(data){ctx.putImageData(new ImageData(data,1280,720),0,0);counts=Milky.last}else Milky.last=counts};
    paint.cached=key!==null&&key===skyKey;
    skyKey=key;
