@@ -8,7 +8,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const engine=resolve(process.argv[2]||new URL('srkit.js',import.meta.url).pathname);
 await import(pathToFileURL(engine).href);
-const SR=globalThis.SRKit, a=SR.units.G_PER_YEAR, d=8700*SR.units.PC_LY-SR.units.AU_LY, O=[0,0,0];
+const SR=globalThis.SRKit, a=SR.units.G_PER_YEAR, d=8700*SR.units.PC_LY-180/(SR.units.YEAR*299792.458), O=[0,0,0];
 const fb=SR.trip.flipBurn(d,a), leg=SR.plan.line({t:0,tau:0,X:O},[d,0,0],a,12);
 const ship=SR.Worldline.from(leg.pieces.map(({g})=>g));
 const close=(x,y,e=1e-8)=>assert.ok(Math.abs(x-y)<e,`${x} != ${y}`);
@@ -142,7 +142,7 @@ close(widest.F.v,beta);
 close(widest.gap,lead+(1-1/gamma)/a);
 console.log('Velocity match at',hi,'s');
 let prior=pose(0),maxStep=0,maxDeviation=0;
-for(let frame=1;frame<=1020;frame++){
+for(let frame=1;frame<=1179;frame++){
  const next=pose(frame/30);
  if(frame<=370){
    close(next.passingX,prior.passingX);close(next.passingY-next.divider,265);
@@ -179,7 +179,7 @@ for(let frame=1;frame<=1020;frame++){
    if(prior.F.v<beta&&next.F.v>=beta)assert.ok(widest.gap>Math.max(next.gap,prior.gap));
    close(next.optical,1);
  }
- if(frame>=510&&frame<=808){
+ if(frame>=558&&frame<=780){
    close(next.yaw,Math.PI/2);close(next.bank,1.39);close(next.roll,0);
    close(next.pitch,0);close(next.ray([1,0,0])[0],640);
  }
@@ -209,9 +209,9 @@ for(let frame=1;frame<=1020;frame++){
  const skyState=ship.atTau(fb.tau*next.u);
  const forward=SR.optics.aberrate([skyState.phi,0,0],[1,0,0]).D;
  close(next.forward,forward);
- assert.equal(next.signedG,frame<=495||frame>=900?0:frame<705?1:-1);
+ assert.equal(next.signedG,frame<=495||frame>=945?0:frame<705?1:-1);
  if(frame===705){close(next.forward,Math.exp(peak));close(next.F.x,d/2)}
- if(frame>=681&&frame<=808)close(next.roll,0);
+ if(frame>=681&&frame<=780)close(next.roll,0);
  const parked=next['#ffb547'];
  const {top,bottom,pulse}=parked;
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -273,8 +273,8 @@ console.log('All four counters follow their own mirrors. Final intervals',finish
 close(widest.ratio,1);
 close(finish.passingPhase,7/gamma);
 close(catchUp.violetTime,(View.epoch+catchUp.F.t*SR.units.YEAR)/gamma,1e-5);
-console.log('All 1020 camera intervals checked. Largest clock-centre step (pixels)',maxStep);
-close(fb.t,28377.542209565876); close(fb.tau,19.92673672862867); close(Math.tanh(peak),Math.sqrt(1-fb.gammaPeak**-2));
+console.log('All 1179 camera intervals checked. Largest clock-centre step (pixels)',maxStep);
+close(fb.t,28377.54222537836); close(fb.tau,19.926736729708242); close(Math.tanh(peak),Math.sqrt(1-fb.gammaPeak**-2));
 let previous=-1;
 for(let i=0;i<=500;i++){
  const tau=fb.tau*i/500, f=analytic(tau), w=ship.atTau(tau);

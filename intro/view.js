@@ -1,7 +1,7 @@
 // The endpoint worldline and every sky boost run in the pinned SRKit Wasm build.
 (function(){
 'use strict';
-const S=globalThis.SRKit,P=globalThis.SRKitIntroPhysics;
+const S=globalThis.SRKit,P=globalThis.SRKitIntroPhysics,live=Orbit.live();
 function build(P,g){
 const leg=S.plan.line({t:0,tau:0,X:[0,0,0]},[P.distance,0,0],P.a,12);
 const ship=S.Worldline.from(leg.pieces.map(({g})=>g));
@@ -18,7 +18,8 @@ function flight(u){
 // All durations below are seconds unless marked by yr. No camera states enter.
 const comparison={tick:28/30,meet:104/30};
 const {tick,meet}=comparison,yr=S.units.YEAR,T=P.shipYears*yr;
-const ignition=16.5,arrival=30,sightStart=12.6;
+// After it stops, the ship rests beside the star for one turn of the star, 7.77 s at true speed.
+const ignition=16.5,arrival=31.5,film=39.3,sightStart=12.6;
 const lane=230*tick/120; // light-seconds
 const range=s=>Math.hypot(P.beta*s,lane);
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -37,7 +38,7 @@ const knots=[[ignition,0],[17,3.3],[17.4,75],[17.75,130000],
  [18.5,1.29*yr],[19.23,K-11000],[19.45,K-32],[19.7,K-4],
  [20.1,K-1.15],[20.57,K],[21.04,K+1.3],[21.3,K+9],[21.55,K+450],
  [22.43,6.22*yr],[23.5,T/2],[25.22,T-3.68*yr],[26.72,T-.66*yr],
- [27.9,T-.088*yr],[28.75,T-.003*yr],[29.25,T-100],[29.65,T-2],[arrival,T]];
+ [27.9,T-.088*yr],[28.75,T-.003*yr],[29.45,T-1600],[30.15,T-480],[30.75,T-150],[31.2,T-12],[arrival,T]];
 // Keep the same alignment, overtake, midpoint and arrival marks on the
 // film strip for alternative experiments, with positive proper-time rates.
 if(g!==1||P.beta!==.9){
@@ -55,13 +56,16 @@ function segment(i,t){
 }
 function elapsed(t){
  if(t<=ignition){const q=before(t);return {tau:q.tau-epoch,rate:q.rate}}
+ if(t>film){const o=live.at(t-film);return {tau:T+film-arrival+o.properSeconds,rate:o.rate,orbit:o}}
  if(t>=arrival)return {tau:T+t-arrival,rate:1};
  return segment(knots.findIndex(k=>k[0]>t)-1,t);
 }
 function timeAt(t){return clamp(elapsed(t).tau/T)}
 function clocks(t){
  const q=elapsed(t),u=clamp(q.tau/T),F=flight(u);
- const blue=epoch+q.tau,home=epoch+F.t*yr+Math.min(0,q.tau)+Math.max(0,q.tau-T);
+ const blue=epoch+q.tau,extra=q.orbit?q.orbit.coordinateSeconds-q.orbit.properSeconds:0;
+ // In the live orbit Earth's clock adds the star's coordinate time to the flat trip.
+ const rest=Math.max(0,q.tau-T)+extra,home=epoch+F.t*yr+Math.min(0,q.tau)+rest;
  const k=kAt(t),gap=P.beta*home-F.x*yr;
  const violet=home/P.gamma; // Earth-simultaneous Violet event
  const R=pastRay(gap,lane,0,P.beta)[3];
@@ -83,12 +87,12 @@ function clocks(t){
  }
  // A reference clock at the departure origin. Its light-cone coordinate
  // is t−x in years with c=1. Use expm1 for the high-rapidity cancellation.
- const earthSeen=epoch+Math.min(0,q.tau)+Math.max(0,q.tau-T)+yr*(
+ const earthSeen=epoch+Math.min(0,q.tau)+rest+yr*(
     u<=.5?-Math.expm1(-F.phi)/P.a:(P.homeYears-P.distance)+Math.expm1(-F.phi)/P.a);
- return {F,u,blue,home,violet,earthSeen,source,pulse,k,rate:q.rate,gap:gap/yr};
+ return {F,u,blue,home,violet,earthSeen,source,pulse,k,rate:q.rate,gap:gap/yr,orbit:q.orbit};
 }
 // Sandbox changes have their own SRKit worldline and clock law.
-const model={P,g,flight,timeAt,encounter,pastRay,comparison,clocks,lead,epoch,ignition,arrival,elapsed,knots,segment,lane,
+const model={P,g,flight,timeAt,encounter,pastRay,comparison,clocks,lead,epoch,ignition,arrival,film,elapsed,knots,segment,lane,
  dispose:()=>ship.free()};
 return model;
 }
@@ -109,5 +113,5 @@ function variant(beta=P.beta,g=1){
  active=build({...P,beta,gamma:1/Math.sqrt(1-beta**2),a,homeYears:fb.t,shipYears:fb.tau,peakBeta:Math.tanh(fb.phiPeak)},g);
  return active;
 }
-globalThis.View=Object.assign(original,{variant});
+globalThis.View=Object.assign(original,{variant,live});
 })();

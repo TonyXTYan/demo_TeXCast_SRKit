@@ -2,7 +2,7 @@
 
 Contains information from the SIMBAD database, operated at CDS, Strasbourg, France, which is made available under the ODbL.
 
-Every scene draws the same map: both panes of the opening, the turn into the cockpit, the flight and the arrival, in the film and in the live version. [`map.js`](map.js) holds it and [`sky.js`](sky.js) draws it. At each point of the flight the map gives
+Every scene draws the same map: both panes of the opening, the turn around the ship, the flight and the arrival, in the film and in the live version. [`map.js`](map.js) holds it and [`sky.js`](sky.js) draws it. At each point of the flight the map gives
 
 - **the brightest stars**, about 28,000 of them, each at a fixed place in space, and
 - **the glow**, the light of all the fainter stars, added up along each line of sight.
@@ -35,7 +35,7 @@ A model star is drawn from a random number that depends only on the cell of spac
 
 **The limit.** Near the Sun the map draws every star brighter than H = 4.5. Towards the centre stars crowd, so the limit rises to keep their number the same, as an exposure would. [`make-limits.cjs`](make-limits.cjs) computes it. What falls below the limit goes into the glow, so no light is lost or counted twice.
 
-**Infrared.** The map is what a camera at 1.65 µm, the H band, would record. In visible light the dust hides most of the way: there are about 26 magnitudes of it to the destination, and from there the whole sky would be an even brown. At 1.65 µm it is 4.5 magnitudes. A moving camera records light that left its star at D times that wavelength, with D the Doppler factor, so ahead of a fast ship the dust fades away.
+**Infrared.** The map is an illustrative brightness model based on the H band, 1.65 µm. It shows what a camera in that band would roughly record, and at speed it is not exact photometry. In visible light the dust hides most of the way: there are about 26 magnitudes of it to the destination, and from there the whole sky would be an even brown. At 1.65 µm it is 4.5 magnitudes. A moving camera records light that left its star at D times that wavelength, with D the Doppler factor, so ahead of a fast ship the dust fades away.
 
 ## Why it looks as it does
 

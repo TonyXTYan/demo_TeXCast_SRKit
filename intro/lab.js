@@ -3,14 +3,18 @@
 'use strict';
 const $=id=>document.getElementById(id),root=$('deck'),D=TeXCast.deck;
 const end=JSON.parse($('magnetar').dataset.tweens)[0].tracks.time.keys.at(-1).value;
+// `?bare` is the scene alone, for a page that shows it small and has buttons of its own.
+const bare=new URLSearchParams(location.search).has('bare');
+if(bare){document.documentElement.classList.add('bare');Milky.size(2)}
 $('stage').prepend(root);root.setAttribute('role','button');root.setAttribute('aria-describedby','description');root.tabIndex=0;
+const last=end+86400; // a link goes at most a day of screen time into the orbit
 const {tick,meet}=View.comparison,yr=SRKit.units.YEAR,fmt=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const kind=t=>t<=10.75?'clocks':t<16.5?'turn':t<30.6?'trip':'lens';
-const title={clocks:'Two frames',turn:'Into the cockpit',trip:'Acceleration and braking',lens:'Gravity corrections'};
+const kind=t=>t<=10.75?'clocks':t<16.5?'turn':t<View.arrival?'trip':'lens';
+const title={clocks:'Two frames',turn:'Around the ship',trip:'Acceleration and braking',lens:'With gravity'};
 const timeParam=new URLSearchParams(location.search).get('t');
-let time=clamp(timeParam!==null&&isFinite(+timeParam)?+timeParam:location.hash==='#magnetar.2'?end:0,0,end);
-let playing=false,experiments={},testTime=null,raf=0,origin=0,epoch=0,mark=false,queued=0;
+let time=clamp(timeParam!==null&&isFinite(+timeParam)?+timeParam:location.hash==='#magnetar.2'?end:0,0,last);
+let playing=false,shown=0,experiments={},testTime=null,raf=0,origin=0,epoch=0,mark=false,queued=0;
 let tracked='',expanded=false,angles=false;
 const edited=()=>Object.keys(experiments).length>0||testTime!==null||mark||angles;
 const model=()=>View.variant(experiments.beta,experiments.g);
@@ -56,7 +60,7 @@ function display(){
 // The slider covers only the recorded camera move. TeXCast time and the
 // clock worldlines continue together when the camera settles at the end.
 const filmTime=()=>Math.min(time,end);
-const playLabel=()=>playing?'Pause':time===end?'Run clocks':time>0?'Resume':'Play film';
+const playLabel=()=>playing?'Pause':time===end?'Go into orbit':time>0?'Resume':'Play film';
 const clockKeys=['home','blue','violet','earthSeen','source'];
 const yearText=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function readClocks(){
@@ -65,7 +69,9 @@ function readClocks(){
    const seconds=readings[key],label=yearText.format(seconds/yr);
    if($(key+'Years').textContent!==label)$(key+'Years').textContent=label;
    // Quantise before taking the remainder so 59.9999 never prints 60.00.
-   $(key+'Sec').textContent=((Math.floor(seconds*100)%6000)/100).toFixed(2).padStart(5,'0');
+   // In the orbit a screen second is about a millisecond, so show those.
+   const n=readings.orbit?1000:100;
+   $(key+'Sec').textContent=((Math.floor(seconds*n)%(60*n))/n).toFixed(n>100?3:2).padStart(n>100?6:5,'0');
  }
 }
 function transport(){
@@ -73,10 +79,10 @@ function transport(){
  $('stamp').value=tail&&playing?'Live':txt;
  $('seek').value=filmTime();$('seek').setAttribute('aria-valuetext',txt+' of '+end+' seconds');
  $('toggle').textContent=playLabel();
- root.setAttribute('aria-label',playing?'Pause to explore':tail?'Continue live clocks':'Play the original film from '+txt);
+ root.setAttribute('aria-label',playing?'Pause to explore':tail?'Continue the orbit':'Play the original film from '+txt);
  $('back').disabled=time<=0;$('forward').hidden=$('forward').disabled=tail;
  $('replay').hidden=!tail;
- $('chapter').textContent=tail&&playing?'Arrival clocks':title[kind(time)];
+ $('chapter').textContent=time>end?'In orbit':title[kind(time)];
  for(const b of $('markers').children){if(Math.abs(+b.dataset.time-time)<.01)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')}
  if(tail)readClocks();
  else if(playing){
@@ -101,7 +107,7 @@ function tools(){
    h=field('accel','Proper acceleration',.5,1.65,.05)+field('progress','Trip in Blue proper time',0,100,'any')+
      choices('readout','Trip readout',[['','Journey'],['angles','Star angles']]);
  }else{
-   h=field('distance','Camera radius',0,1,'any')+field('orbit','Camera azimuth',-180,180,'any')+
+   h=field('distance','Distance from the centre',0,1,'any')+field('orbit','Azimuth',-180,180,'any')+
    choices('images','Star images',[['all','All'],['primary','Direct'],['rear','Behind']])+
    '<button type="button" id="sample">Trace a rear ray at 100 km</button>';
  }
@@ -112,7 +118,7 @@ function show(id,value,label){
 }
 const row=(label,val,c='')=>'<div class="reading"><span>'+label+'</span><b class="'+c+'">'+val+'</b></div>';
 // Log radius with finer steps near the star.
-const near=82,far=Lens.maxKm,span=Math.log(far/near);
+const near=62,far=Lens.maxKm,span=Math.log(far/near);
 const radius=x=>clamp(near*Math.exp(span*(1-x)**2),near,far);
 const slide=r=>1-Math.sqrt(clamp(Math.log(r/near)/span,0,1));
 function describe(){
@@ -132,7 +138,7 @@ function describe(){
      const s=local-meet;
      show('phase',s,fmt(s)+' s');
      info=row('Local clock',fmt(s/tick)+' ticks','gold')+row('Passing clock',fmt(s/P.gamma/tick)+' ticks','gold')+row('Moving length',fmt(1/P.gamma,3)+' L');
-     hint='Compare equal local intervals. Negative readings precede alignment. The film counts completed crossings from zero.';
+     hint='Compare equal local intervals. Negative readings precede alignment. The film counts completed crossings from zero. The sky behind both ships is the one Blue sees.';
    }else{
      show('turn',local,fmt((local-10.75)/5.75*100,0)+'%');
      info=row('Blue ship',fmt(w.blue)+' s','blue')+row('Violet · Earth time slice',fmt(w.violet)+' s','violet')+row('Violet · displayed',fmt(w.source)+' s','violet');
@@ -159,10 +165,10 @@ function describe(){
  }else{
    const o=Optical.pose(local,experiments);
    show('distance',slide(o.r),o.r>1e6?fmt(o.r/far,3)+' au':fmt(o.r,1)+' km');
-   show('orbit',o.orbit,fmt(o.orbit,1)+'°');
+   const turn=((o.orbit+180)%360+360)%360-180;show('orbit',turn,fmt(turn,1)+'°');
    const count=Milky.last.rear;
    info=row('Angular radius',fmt(o.edge*180/Math.PI,3)+'°')+row('Stars from behind',fmt(count,0),'blue');
-   hint=mark?tracked:'Cyan marks secondary images from behind the camera. The nearby ship is a model. Blue’s trip ends 1 au from the star.';
+   hint=mark?tracked:'Cyan marks secondary images from behind the camera. '+(w.orbit&&!edited()?'At this point of its orbit Blue moves at '+fmt(w.orbit.beta,3)+' c.':'Move either slider to look from rest at another place. The ship is not to scale.');
  }
  $('facts').innerHTML=info;$('hint').textContent=hint;
 }
@@ -173,7 +179,7 @@ function panel(){
  $('liveTools').hidden=playing;$('playingTools').hidden=!playing||tail;$('policy').hidden=playing;
  $('arrival').hidden=!tail;$('arrivalNote').hidden=!playing;
  $('studio').classList.toggle('arrived',tail);
- $('mode').textContent=playing?(tail?'Live · 1×':'Playing · original'):'Paused · explore';
+ $('mode').textContent=playing?(tail?'Live · orbit':'Playing · original'):'Paused · explore';
  $('reset').disabled=true;
  if(!playing){tools();describe()}
  transport();
@@ -185,7 +191,7 @@ function pause(){
  panel();
 }
 function seek(t){
- cancel();playing=false;clear();time=clamp(t,0,end);
+ cancel();playing=false;clear();time=clamp(t,0,last);
  display();panel();
 }
 function frame(now){
@@ -196,7 +202,7 @@ function frame(now){
  const next=origin+Math.floor(dt*30+.00001)/30;
  if(next>time){
    const settled=time>=end;
-   time=next;display();
+   time=next;display();shown++;
    if(settled)readClocks();
    else if(time>=end)panel();
    else transport();
@@ -245,7 +251,7 @@ $('inputs').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||playing)return;
  mark=false;
  if(b.id==='sample'){
-  testTime=Math.max(end,time);experiments={radius:100,orbit:112,images:'all'};mark=true;
+  testTime=Math.max(end,time);experiments={radius:100,orbit:105,images:'all'};mark=true;
  }else if(b.dataset.key==='readout'){angles=b.dataset.v==='angles'}
  else if(b.dataset.key){experiments[b.dataset.key]=b.dataset.v}
  else return;
@@ -269,7 +275,7 @@ for(const b of $('markers').children)b.onclick=()=>seek(+b.dataset.time);
 $('guide').onclick=()=>{pause();$('notes').showModal()};
 $('closeGuide').onclick=()=>$('notes').close();
 $('dataDownload').onclick=()=>{
- const x=viewTime()>=30.6?Target[0]:model().clocks(viewTime()).F.x,here=Galactic.stars(x),rows=[];
+ const x=viewTime()>=Optical.start?Target[0]:model().clocks(viewTime()).F.x,here=Galactic.stars(x),rows=[];
  for(let i=0;i<here.n;i++){const q=here.data.subarray(7*i,7*i+7);rows.push([...q.subarray(0,3),q[3],q[4],Math.round(q[5]),q[6]].map(v=>+v.toPrecision(8)))}
  const data={
    frame:'Sun-centred, light years. +X towards SGR 1806−20, +Y along increasing Galactic longitude, +Z towards Galactic north in the tangent plane.',
@@ -313,4 +319,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',pause);
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches)pause()});
 seek(time);
+// Alone and large, the scene takes the finest sky that this computer draws in 24 ms at peak speed, the busiest
+// part. Four frames are drawn before anyone sees it, since the first ones are always slow.
+if(bare&&innerWidth>=700){
+ const start=time;
+ for(const k of [1,4/3,2]){
+  Milky.size(k);if(k===2)break;
+  let best=Infinity;
+  for(const t of [23,23.03,23.07,23.1]){const from=performance.now();seek(t);best=Math.min(best,performance.now()-from)}
+  if(best<=24)break;
+ }
+ seek(start);
+}
+// Shown on a page of the same site, the scene does what that page's buttons say.
+if(bare)globalThis.LiveScene={play,pause,seek,end,arrival:View.arrival,revolution:View.live.revolutionSeconds,
+ get time(){return time},get playing(){return playing},get frames(){return shown}};
 })();

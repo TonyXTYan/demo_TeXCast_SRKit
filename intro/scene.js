@@ -17,7 +17,7 @@ function line(x1,y1,x2,y2,stroke=C.grid,width=2,dash=''){put(`<line x1="${f(x1)}
 function poly(points,stroke=C.ink,width=2,fill='none'){put(`<path d="M${points.map(p=>p.map(f).join(' ')).join(' L')}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`)}
 function circle(x,y,r,fill=C.ink,stroke='none',w=2){put(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`)}
 function rect(x,y,w,h,stroke=C.grid,fill='none',r=8,sw=2){put(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`)}
-function text(x,y,s,size=32,color=C.ink,anchor='start',family='Latin Modern Sans, DejaVu Sans, sans-serif',weight=400){put(`<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${color}">${esc(s)}</text>`)}
+function text(x,y,s,size=32,color=C.ink,anchor='start',family='Latin Modern Sans, DejaVu Sans, sans-serif',weight=400,width=0){put(`<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${color}"${width?` textLength="${width}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(s)}</text>`)}
 const {sin,cos,PI}=Math, {home:G,ship:B,light:A,ink:I}=C;
 const label=(x,y,s,size=36,c=I)=>text(x,y,s,size,c,'middle','Latin Modern Roman, serif');
 const path=(d,c,w=2,fill='none',dash='')=>put(`<path d="${d}" ${dash?'stroke-dasharray="'+dash+'"':''} stroke="${c}" stroke-width="${w}" fill="${fill}" stroke-linejoin="round"/>`);
@@ -40,15 +40,19 @@ function svg(params,box={width:160,height:90},paint=null){
   const shutter=1/30,lo=View.clocks(now-shutter/2),hi=View.clocks(now+shutter/2);
   const span=key=>(hi[key]-lo[key])/tick;
   const reveal=e(10.9,13.25),settle=e(13.5,16.55);
-  const z=scale+(.78-scale)*reveal+.27*settle-.13*e(26,30.6);
-  const X=360-90*reveal+370*e(13.55,16.5)-322*e(26.95,30.6);
-  const Y=104+178*reveal+85*settle+33*e(26,28)-58*e(26.95,30.6);
+  const z=scale+(.78-scale)*reveal+.27*settle-.13*e(26,28.4);
+  const X=360-90*reveal+370*e(13.55,16.5)-322*e(26,28.4);
+  const Y=104+178*reveal+85*settle+33*e(26,28)-58*e(26,28.4);
   const p=Ck.blue/tick;
 
   // Forward ray from a stationary target. Sky colours are an illustrative
   // warm to white to blue ramp, keyed to the observed frequency ratio.
   const forward=SRKit.optics.aberrate([F.phi,0,0],[1,0,0]).D;
   const signedG=u<=0||u>=1?0:u<.5?1:-1;
+  // The exhaust points against the thrust. Its length, width and glow are exaggerated.
+  const turned=u>=.5&&u<1,live=Ck.orbit,burning=live?.phase==='insertion';
+  const fire=signedG?ease((t-(turned?23.5:16.5))/.35)*(1-e(31.25,31.5)):burning&&params.radius==null&&params.orbit==null?
+    ease((now-View.film-View.live.turnSeconds)/.35)*(1-ease((now-View.film-View.live.end+.25)/.25)):0;
   const tint=(rgb,to,q)=>'rgb('+rgb.map((c,i)=>Math.round(mix(c,to[i],clamp(q)))).join(',')+')';
   const shift=(warm,cool)=>forward<2?tint(warm,[247,242,235],forward-1):tint([247,242,235],cool,(forward-2)/2.6);
   const hue=shift([255,116,85],[73,160,255]),shine=shift([255,206,145],[210,248,255]);
@@ -57,37 +61,37 @@ function svg(params,box={width:160,height:90},paint=null){
     <stop stop-color="#08090b"/><stop offset=".66" stop-color="#08090b" stop-opacity=".86"/><stop offset="1" stop-color="#08090b" stop-opacity="0"/></linearGradient>
     <linearGradient id="skin" x2="0%" y2="100%"><stop stop-color="#27607a"/><stop offset=".3" stop-color="#194259"/><stop offset="1" stop-color="#164055"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#ffd367" stop-opacity=".7"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dim"><stop stop-color="#08090b" stop-opacity=".85"/><stop offset=".55" stop-color="#08090b" stop-opacity=".7"/><stop offset="1" stop-color="#08090b" stop-opacity="0"/></radialGradient>
     <radialGradient id="sun"><stop stop-color="${shine}"/><stop offset=".29" stop-color="${hue}"/><stop offset=".32" stop-color="${hue}" stop-opacity=".35"/><stop offset="1" stop-color="${hue}" stop-opacity="0"/></radialGradient>
   </defs>`);
-  const enter=e(13.95,16.95),leave=e(26,30.6),inside=enter-leave;
-  const orbit=.43*reveal+.57*e(13.45,16.65),away=e(26.95,30.6);
+  const enter=e(17.3,19.2),leave=e(26,28.4),inside=enter-leave;
+  const orbit=.43*reveal+.57*e(16.8,18.6),away=e(26,28.4);
   const perspective=e(10.9,12.85);
   const yaw=PI/2*orbit-.78*away;
   const pitch=-.15*reveal*(1-e(13.6,16.6))+.21*sin(PI*away);
   const roll=.10*sin(PI*orbit)-.035*sin(PI*away);
-  const focal=3000-1380*reveal-890*settle-224*enter+196*leave;
+  // After the first reveal the angular scale stays fixed to the arrival. The camera
+  // moves and turns but doesn't zoom, so only speed changes the size of the sky.
+  const focal=3000-2298*reveal;
   const distance=mix(focal/z,48,inside);
-  // Bank into the cockpit before ignition. The flight itself stays level.
-  const bank=1.39*(e(13.45,16.8)-e(27.05,30.35));
+  // The launch is seen from outside. Then the camera banks into the cockpit.
+  const bank=1.39*(e(16.8,18.6)-e(26,28.4));
   function basis(a,vertical,lateral){
     const b=vertical*cos(bank)-lateral*sin(bank),c=vertical*sin(bank)+lateral*cos(bank);
     const l=a*cos(yaw)-c*sin(yaw),w=a*sin(yaw)+c*cos(yaw);
     const h=b*cos(pitch)+w*sin(pitch);
     return [l*cos(roll)-h*sin(roll),h*cos(roll)+l*sin(roll),w*cos(pitch)-b*sin(pitch)];
   }
-  const optics=Optical.pose(t,params),local=Optical.model(optics),stereo=e(27.9,30.6);
+  const optics=Optical.pose(now,params),local=Optical.model(optics),stereo=e(26.7,28.4);
   function project(point){
     if(optics.probe)return local.project(point);
     const [a,b,c]=basis(point[0],point[1],point[2]+64*(1-shell)),d=distance+c,k=focal/Math.max(14,mix(d,(d+Math.hypot(a,b,d))/2,stereo));
     return [X+k*a,Y+k*b];
   }
-  const wide=e(13.85,16.85);
-  const windowScale=1-.32*(e(14.65,16.9)-e(21.3,22.65));
-  // Track the compressed forward cone with a continuous optical zoom.
-  const lens=focal*windowScale*Math.exp(Math.max(0,F.phi-0.82)*e(21.65,23.45)*(1-e(24.4,26.25)));
+  const wide=reveal;
   const ray=(point)=>{
     const [a,b,c]=basis(...point),depth=c+wide*(1-c)/2;
-    return depth>.0001?[X+lens*a/depth,Y+lens*b/depth]:null;
+    return depth>.0001?[X+focal*a/depth,Y+focal*b/depth]:null;
   };
   const star=ray([1,0,0]);
   const divider=360+365*e(10.75,12.35);
@@ -97,14 +101,14 @@ function svg(params,box={width:160,height:90},paint=null){
   // sees, which stays with Blue. Violet's own view would be aberrated against it.
   let bg='<rect width="1280" height="720" fill="#08090b"/>';
   if(paint!==false){
-    const turned=e(10.9,14.6);
-    const view={state:F,cam:{cx:X,cy:Y,lens,wide,R:basis(1,0,0),U:basis(0,1,0),V:basis(0,0,1)},optics,amount:.42+.58*turned,edge:turned};
+    const shown=e(10.9,14.6);
+    const view={state:F,cam:{cx:X,cy:Y,lens:focal,wide,R:basis(1,0,0),U:basis(0,1,0),V:basis(0,0,1)},optics,amount:.42+.58*shown,edge:shown};
     const data=paint?.cached?null:Milky.render(view);
     if(paint){paint(data);bg=''}
     else bg='<image width="1280" height="720" href="'+Milky.png()+'"/>';
   }
   if(star&&star[0]>-380&&star[0]<1660){
-    const [sx,sy]=optics.probe?[optics.ax,optics.cy]:star;
+    const [sx,sy]=optics.probe?[optics.sx,optics.sy]:star;
     const spin=2*PI*((Ck.home-View.epoch-P.homeYears*year-F.remaining*year-3.85)/7.7703);
     group(()=>{
       circle(sx,sy,30,'url(#sun)');
@@ -146,7 +150,7 @@ function svg(params,box={width:160,height:90},paint=null){
     circle(...pos,4.1*radiusScale,'#fffde1');
     },1-beam);
   }
-  const shell=1,open=e(13.95,16.86)-e(27.2,30);
+  const shell=1,open=e(17.3,19.1)-e(26,28.3);
   const rail=(pts,c,w,fill)=>poly(pts.map(project),c,w,fill);
   // Parallel tracking rigs. Positions on each camera’s simultaneous slice.
   // The lower camera moves along +X and follows the parallel lane.
@@ -337,17 +341,14 @@ function svg(params,box={width:160,height:90},paint=null){
         rail([[-189-23*q,-29*m*q,h*mix(59,tip,q)],[98-244*q,-17*m*q,h*mix(62,tip,q)]],'#4386ac',1.6);
       }
       rail([[-210,-29*m,h*tip],[-146,-17*m,h*tip],[-120,-69*m,h*tip],[-210,-29*m,h*tip]],B,2.3,'#245675');
-      // Two swivelling thrusters reverse while the forward cabin keeps its heading.
-      const angle=coast?0:PI*e(22.65,24.35),fire=coast?0:e(16.5,17.05)*(1-e(22.6,23.2)+e(23.8,24.4))*(1-e(29.1,30));
+      // The two thrusters turn round at the midpoint while the cabin keeps its heading.
+      const angle=!coast&&turned?PI:0;
       const engine=(l,a,r)=>[-116+l*cos(angle)-r*sin(a)*sin(angle),-9+l*sin(angle)+r*sin(a)*cos(angle),h*160+r*cos(a)];
       const band=(l,r)=>repeat(25,j=>engine(l,j*PI/12,r));
       rail(band(48,19),B,2,'#214563');
       rail(band(-36,30),B,2,'#0a1922');
       repeat(12,j=>rail([engine(-36,j*PI/6,30),engine(48,j*PI/6,19)],B,1.8));
       rail(band(-48,25),A,3,'#6c3e1e');
-      group(()=>{
-        repeat(9,j=>rail([engine(-48,j*PI*2/9,19),engine(-48-112*fire,j*PI*2/9,2)],A,2.7));
-      },fire);
     }
   },coast?1:shell*ease((distance-250)/200));
   group(()=>{
@@ -382,7 +383,7 @@ function svg(params,box={width:160,height:90},paint=null){
   const optical=Ck.k;
   const violetRay=([a,b,c])=>View.pastRay(gapBlue*unit+a*ratio,b+vio[1],c,rel);
   const centre=violetRay([0,0,0]);
-  const imageScale=focal*windowScale*2/Math.max(.1,centre[3]+centre[0]);
+  const imageScale=focal*2/Math.max(.1,centre[3]+centre[0]);
   if(t>=10.9&&t<21.3&&(optical<1||imageScale>.002)){
     const [vx,vy,mag]=upper(vio);
     const violetProject=pt=>{
@@ -417,6 +418,32 @@ function svg(params,box={width:160,height:90},paint=null){
     },mix(1,ease((imageScale-.002)/.105),optical));
     group(()=>label(vx+(240*ratio+204)*mag,vy+8,betaText,32,violet),e(12.3,13.08)*(1-e(13.6,14.06)));
   }
+  // Two glowing plumes, wide and soft outside, narrow and white inside. From the cockpit
+  // they show only while braking, as they then reach out ahead of the ship.
+  function plume(h){
+    const d=turned?1:-1,from=turned?-68:-164,length=(turned?mix(980,1500,inside):burning?210:430)*fire,shape=[];
+    for(let j=0;j<=24;j++){
+      const q=j/24,l=from+d*length*q,c=project([l,-9,h*160]);
+      const depth=distance+basis(l,-9,h*160)[2];
+      if(!optics.probe&&depth<40)continue;
+      const edge=project([l,-9+10,h*160]),side=project([l,-9,h*160+10]);
+      const k=Math.max(Math.hypot(edge[0]-c[0],edge[1]-c[1]),Math.hypot(side[0]-c[0],side[1]-c[1]))/10;
+      shape.push([c,k*(1+(turned?.45:.1)*ease(q*4))*(21+13*q-26*q*q),q]);
+    }
+    if(shape.length<3)return;
+    // Fade along the part that is in the picture.
+    const seen=shape.find(([c])=>c[0]>-90&&c[0]<1370&&c[1]>-90&&c[1]<810)??shape[0];
+    const [a]=seen,[b]=shape.at(-1),id='plume'+(h>0?1:0);
+    const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
+    // Forty thin layers, so that no single edge shows.
+    repeat(40,j=>j/39).map(q=>[`rgb(255,${Math.round(110+140*q**1.3)},${Math.round(36+200*q**2.2)})`,2.5*(1-q)**1.25+.22,1-(.945-.3*q**2)**.3]).forEach(([colour,size,alpha],i)=>{
+      put(`<linearGradient id="${id+i}" gradientUnits="userSpaceOnUse" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"><stop stop-color="${colour}" stop-opacity="${alpha.toFixed(4)}"/><stop offset=".5" stop-color="${colour}" stop-opacity="${(alpha*.7).toFixed(4)}"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></linearGradient>`);
+      // The soft outer layers spread from the nozzle.
+      const rim=e=>shape.map(([c,w,q])=>{const v=e*w*(size<1?size:1+(size-1)*ease(q*4));return [c[0]+v*nx,c[1]+v*ny]});
+      poly([...rim(1),...rim(-1).reverse()],'none',0,`url(#${id+i})`);
+    });
+  }
+  if(fire>0)group(()=>{plume(-1);plume(1)},mix(1,.55,inside));
   hull(rail,B,false);
   const clockX=optics.probe?local.shipx:X,clockY=optics.probe?local.shipy:Y+inside*144-25*sin(PI*enter)+25*sin(PI*leave);
   const gauge=optics.probe?local.gauge:mix(z,.68,inside);
@@ -452,12 +479,12 @@ function svg(params,box={width:160,height:90},paint=null){
     v<year/12?num(v/86400,2)+' d':v<year?num(12*v/year,2)+' mo':num(v/year,2)+' yr';
   const rem=remaining<.000001?num(remaining*year*299792.458,0)+' km':
     remaining<.01?num(remaining/SRKit.units.AU_LY,2)+' au':num(remaining,remaining>10?1:3)+' ly';
-  const pending=e(12.47,13.13),hud=e(15.5,16.42),done=e(29.98,30.65);
+  const pending=e(12.47,13.13),hud=e(15.5,16.42),done=e(31.48,32.15);
   const rate=Ck.rate;
-  const rateLabel=rate<90?num(rate,2)+' s':rate<7200?num(rate/60,1)+' min':
+  const rateLabel=rate<.1?num(rate*1000,2)+' ms':rate<90?num(rate,2)+' s':rate<7200?num(rate/60,1)+' min':
      rate<86400?num(rate/3600,1)+' h':rate<year*.2?num(rate/86400,1)+' d':num(rate/year,2)+' yr';
   // Disjoint from all physical clock signals. This is the playback law.
-  const movingLabel=e(10.55,11.4),dock=e(30.45,31.44),clear=1-e(30.02,30.45);
+  const movingLabel=e(10.55,11.4),dock=e(31.95,32.94),clear=1-e(31.52,31.95);
   const tickRate=rate/tick;
   const short=n=>n>=1e6?num(n/1e6,n>=1e8?1:2)+'M':n>=1e4?num(n/1000,1)+'k':num(n,n>=100?0:2);
   const row=1-dock;
@@ -479,7 +506,7 @@ function svg(params,box={width:160,height:90},paint=null){
         label(x,214,duration(val),39,c);
       }
     },clear*e(16.5,16.85));
-    group(()=>label(640,60,'Playback',33,'#e1d4c2'),e(31.2,31.72));
+    group(()=>label(640,60,'Playback',33,'#e1d4c2'),e(32.4,32.92));
     group(()=>{
       for(const [cx,name,value] of [[253,'Distance remaining',rem],[1027,'Speed',F.v.toFixed(10)+' c']]){
         label(cx,615,name,36,'#c1d1e2');
@@ -490,32 +517,56 @@ function svg(params,box={width:160,height:90},paint=null){
     },hud*(1-done));
   },pending);
   group(()=>{
-    label(610,599,'SRKit',105);
-    text(610,669,'https://github.com/TonyXTYan/SRKit',36,'#c4d9ed','middle');
-  },e(30.68,31.53));
+    // The widths are those of Latin Modern, so that a wider serif in its place can't make the words touch.
+    // SRKit and the address stand on the middle line of the picture.
+    text(640,611,'SRKit',105,I,'middle','Latin Modern Roman, serif',400,287.4);
+    text(798,611,'with gravity',46,'#efe6d3','start','Latin Modern Roman, serif',400,248.1);
+    text(640,676,'https://github.com/TonyXTYan/SRKit',33,'#c4d9ed','middle');
+  },e(32.1,32.95));
   if(star)group(()=>{
-    label(555,217,'Neutron star',46,'#cdefff');
-    label(555,254,'SGR 1806−20',31,'#aeddef');
-    const x=optics.sx-.85*optics.radius,y=optics.cy-.30*optics.radius;
-    poly([[663,244],[711,244],[x,y]],'#bfe3f0',1.25);
-    circle(x,y,3.8,'#a9e9ff');
-    label(995,556,'Gravity corrections',34,'#efe6d3');
-    const r=optics.r,dist=r>1e7?(r/Lens.maxKm).toFixed(2)+' au':Math.round(r).toLocaleString('en-US')+' km';
-    label(995,593,dist+' view · model ship',25,'#bbcfdd');
-  },e(31.52,32.02));
+    // Level with the top of the title, above its second part.
+    text(1046,553,'Neutron star SGR 1806−20',20.2,'#cdefff','end','Latin Modern Roman, serif',400,244.7);
+    const x=optics.sx+.62*optics.radius,y=optics.sy+.78*optics.radius;
+    poly([[924,531],[924,512],[x,y]],'#bfe3f0',1.1);
+    circle(x,y,2.8,'#a9e9ff');
+  },.5*e(32.95,33.3));
+  // The orbit seen from above, to scale with the star. Only the live version gets here.
+  if(live&&params.radius==null&&params.orbit==null){
+    const o=View.live,{apoapsisKm:far}=o.orbit.elements,k=72/far,mx=104,my=584;
+    const spot=(r,a)=>[mx-k*r*cos(a),my-k*r*sin(a)];
+    group(()=>{
+      put('<ellipse cx="215" cy="586" rx="250" ry="105" fill="url(#dim)"/>');
+      const past=now-View.film-o.turnSeconds,steps=96,trail=repeat(steps+1,j=>{
+        const q=o.at(o.turnSeconds+Math.max(0,past-(1-j/steps)*.97*o.revolutionSeconds));
+        return spot(q.radiusKm,q.azimuthRad);
+      });
+      // One turn ahead, until the ellipse has been drawn once.
+      const base=o.at(o.end).azimuthRad,ahead=repeat(121,j=>{
+        const q=o.orbit.atAnomaly(PI*(j<=60?1-j/60:j/60-1),j>60);return spot(q.radiusKm,base+q.azimuthRad);
+      });
+      group(()=>poly(ahead,'#9aa6b8',1.2),.6*(1-ease((past-.6*o.revolutionSeconds)/(.4*o.revolutionSeconds))));
+      for(let j=0;j<steps;j+=8)group(()=>poly(trail.slice(j,j+9),B,2),.12+.88*((j+8)/steps)**1.5);
+      circle(mx,my,12*k,'#103757','#a9e9ff',1.4);
+      circle(...spot(live.radiusKm,live.azimuthRad),4.6,'#f3ede2',B,2);
+      const v=live.beta,words=live.phase==='orbit'?'Elliptical orbit':live.phase==='insertion'?'Orbit insertion':'Parked';
+      text(196,564,words,27,'#c2ced8','start','Latin Modern Roman, serif');
+      text(196,594,num(live.radiusKm,0)+' km from the centre',22,'#9aa6b8','start','Latin Modern Roman, serif');
+      text(196,621,burning?num(o.burnG/1e9,1)+' billion g':num(v,3)+' c, coasting',22,burning?A:'#9aa6b8','start','Latin Modern Roman, serif');
+    },ease((now-View.film-.4)/1.2));
+  }
   group(()=>{
     group(()=>rect(523,22,381,83,'none','#08090b',12),.86);
       },1-movingLabel);
     group(()=>{
       label(640,172,'Per screen second',27,'#e1d4c2');
       label(640,212,rateLabel+'  ·  '+short(tickRate)+' ticks',31,'#ffcb81');
-    },e(12.16,12.52)*(1-e(31.28,31.55)));
+    },e(12.16,12.52)*(1-e(32.78,33.05)));
   const rateX=mix(714,640,movingLabel),rateY=mix(56,106,movingLabel);
   group(()=>{
     label(rateX,rateY,'1 screen s = '+(rate===1?'1.0 s':rateLabel),32,'#f1dcba');
     group(()=>label(rateX,rateY+34,'in each ship’s frame',27,'#c6cbd1'),1-e(10.63,10.96));
     group(()=>label(rateX,rateY+34,'aboard the Blue ship',28,'#e2d6c3'),e(10.96,11.25));
-  },1-e(12.16,12.52)+e(31.28,31.55));
+  },1-e(12.16,12.52)+e(32.78,33.05));
   if(params.focus && t<=10.75) {
     const upper=params.focus==='blue';
     const content=shapes.join('');
@@ -529,14 +580,14 @@ function svg(params,box={width:160,height:90},paint=null){
 
 const component={svg,mount(el,params,box){
  const canvas=document.createElement('canvas'),layer=document.createElement('div');
- canvas.width=1280;canvas.height=720;
  canvas.style.cssText=layer.style.cssText='position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none';
  el.replaceChildren(canvas,layer);
  const ctx=canvas.getContext('2d',{alpha:false});
  let skyKey=null,counts=null;
  function update(p){
-   const key=p.time>=34?[p.radius,p.orbit,p.images].join('|'):null;
-   const paint=data=>{if(data){ctx.putImageData(new ImageData(data,1280,720),0,0);counts=Milky.last}else Milky.last=counts};
+   const key=p.time>=View.film?[p.time,p.radius,p.orbit,p.images].join('|'):null;
+   const {width:w,height:h}=Milky;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;skyKey=null}
+   const paint=data=>{if(data){ctx.putImageData(new ImageData(data,w,h),0,0);counts=Milky.last}else Milky.last=counts};
    paint.cached=key!==null&&key===skyKey;
    skyKey=key;
    layer.innerHTML=svg(p,box,paint);

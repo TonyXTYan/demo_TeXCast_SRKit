@@ -7,7 +7,7 @@ movie=Path(sys.argv[2]) if len(sys.argv)>2 else src.with_suffix('.mp4')
 linked='--linked' in sys.argv
 dest=src.with_name('SRKit-Watch-Linked.html' if linked else 'SRKit-Watch.html')
 streams=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(movie)]))['streams']
-assert len(streams)==1 and streams[0]['nb_frames']=='1022' and streams[0]['r_frame_rate']=='30/1'
+assert len(streams)==1 and streams[0]['nb_frames']=='1181' and streams[0]['r_frame_rate']=='30/1'
 s=src.read_text()
 code=(folder/'watch.js').read_text()
 data='./'+movie.name if linked else 'data:video/mp4;base64,'+base64.b64encode(movie.read_bytes()).decode()

@@ -1,6 +1,6 @@
 # Surface rays at a finite camera distance
 
-The close-up uses an ideal static camera in a Schwarzschild exterior. The illustrative neutron star has a mass of 1.4 solar masses and an opaque spherical surface of areal radius 12 km. Camera radius means Schwarzschild areal radius from the centre. The final 100 km view places the camera 88 km above the surface in that coordinate. The rendering assumes a supported camera. Such a camera would need extreme proper acceleration. Its radius is a separate optical parameter from the SR ship’s stopping point. The image ignores rotational distortion, differential time delays, atmosphere, gravity-dependent brightness and magnetic beaming.
+The close-up uses an ideal static camera in a Schwarzschild exterior. The illustrative neutron star has a mass of 1.4 solar masses and an opaque spherical surface of areal radius 12 km. Camera radius means Schwarzschild areal radius from the centre. The film ends 180 km from the centre, 168 km above the surface in that coordinate. An observer at rest there would need extreme proper acceleration. In the live orbit the disk is drawn for the observer at rest at the ship’s place and then aberrated by the ship’s speed. The image ignores rotational distortion, differential time delays, atmosphere, gravity-dependent brightness and magnetic beaming.
 
 ## Finite-distance geometry
 
@@ -12,7 +12,7 @@ Let R be the stellar radius, r the camera radius, U = rₛ/R the surface compact
 
 The grazing ray α = π/2 sets the angular limb θₗ and maximum visible surface angle ψₗ. The visible fraction of the sphere is (1−cos ψₗ)/2. At 100 km the limb is at 8.3445°, the visible surface extends 112.1119° around the star and the camera sees 68.8208% of the sphere. At 200 km these values become 4.2059°, 116.3847° and 72.2198%. The smaller angular disk at greater distance can show more of the far side.
 
-The code reuses the regularized infinity integral described in [MAGNETAR.md](MAGNETAR.md) and subtracts its smooth interval from 0 to x with an eight-node Gauss–Legendre rule. It caches eight 1,025-point tables by exact radius. The surface routine accepts radii from 50 km, keeping x ≤ 0.24. The background ray table starts at 60 km and the sandbox starts at 82 km.
+The code reuses the regularized infinity integral described in [MAGNETAR.md](MAGNETAR.md) and subtracts its smooth interval from 0 to x with an eight-node Gauss–Legendre rule. It caches eight 1,025-point tables by exact radius. The surface routine accepts radii from 50 km, keeping x ≤ 0.24. The background ray table starts at 60 km and the sandbox starts at 62 km.
 
 ## Sharing the sky camera
 

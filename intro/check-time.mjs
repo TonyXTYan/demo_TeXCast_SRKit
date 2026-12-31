@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import './srkit.js';
 import './physics.js';
 import './galaxy.js';
+import './orbit.js';
 import './view.js';
 const {year=SRKit.units.YEAR,beta,gamma,shipYears}=SRKitIntroPhysics;
 const {knots,segment,elapsed,clocks,comparison,epoch,ignition,arrival,lane}=View;
@@ -13,7 +14,7 @@ const times=new Set([0,meet,10,10.43,10.74,10.75,10.8,10.9,11.13,12.05,12.28,
  12.35,12.6,12.85,13.25,13.4,13.45,13.5,13.55,13.72,13.85,13.95,14.65,15.5,16.42,
  16.55,16.6,16.65,16.78,16.8,16.85,16.86,16.9,16.95,18.57510680775,21.25,21.58,
  21.65,22.65,23.45,24.4,26,26.25,26.95,27.05,27.2,28,28.95,29.68,29.92,
- 29.98,30.1,30.35,30.6,30.65,30.68,30.71,30.96,31.53,34]);
+ 28.75,29.98,30.1,31.25,31.48,31.52,31.95,32.1,32.4,32.95,33.3,33.99,36,39.29]);
 let min=Infinity,max=0;
 for(let i=0;i<knots.length;i++){
  const [t,s]=knots[i];times.add(t);
