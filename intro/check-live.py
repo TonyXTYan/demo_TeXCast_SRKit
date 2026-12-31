@@ -134,7 +134,7 @@ with sync_playwright() as p:
     hint=page.locator('#hint').inner_text()
     assert page.locator('#picked').count()==1 and all(part in hint for part in
         ['OGLE-BLG-LPV-221456','100.16°','46.14°','0.98 km']),hint
-    assert page.evaluate('Milky.last.rear')==6796,page.evaluate('Milky.last')
+    assert page.evaluate('Milky.last.rear')==756,page.evaluate('Milky.last')
     assert page.evaluate("""()=>{const p=document.querySelector('#picked circle');
       return Math.abs(+p.getAttribute('cx')-830.29)<.01&&Math.abs(+p.getAttribute('cy')-339.282)<.01}""")
     action('#reset');assert equal(page)
@@ -142,9 +142,7 @@ with sync_playwright() as p:
     if not mobile:
         with page.expect_download() as receipt:action('#dataDownload')
         catalog=json.loads(receipt.value.path().read_text())
-        assert len(catalog['navigator']['rows'])==9715
-        assert len(catalog['ogle']['rows'])==62680
-        assert catalog['ogle']['rows'][5962][-1]==11.793
+        assert len(catalog['measured']['rows'])==9715 and len(catalog['map']['rows'])>25000
     page.keyboard.press('Escape')
     assert not page.locator('#notes').is_visible()
     print(w,'frames, signal, burn, parallax, gravity, enlarge, exact reset and resume passed',flush=True)

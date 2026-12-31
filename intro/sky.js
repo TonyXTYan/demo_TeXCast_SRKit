@@ -1,82 +1,72 @@
-/* Milky Way density from actual stellar positions. No stored panorama or trails.
-   XYZ in light years, consistent with Navigator 38ed458 and GALAXY.md. */
+/* The sky of every scene. One list of stars and the glow of all the fainter ones, both
+   from map.js, go through SRKit's aberration, the scene's camera and one exposure.
+   See GALAXY.md. MIT code. */
 (function(M){
 'use strict';
-const {PI,exp,cos,sin,hypot,sqrt,atan2,acos,asin,min,max,abs,floor,round,log10}=Math;
-const xyz=M.xyz,N=xyz.length/4,dirs=new Float64Array(3*N),r2=new Float64Array(N),absI=new Float64Array(N);
-for(let j=0;j<N;j++){
- const k=4*j;
- absI[j]=xyz[k+3]-5*log10(hypot(xyz[k],xyz[k+1],xyz[k+2]));
-}
-let prevX,prevPhi,batch,atlas;
-function field(x,phi){
- if(prevX!==x){
-   for(let j=0;j<N;j++){
-     const k=4*j,p=3*j,a=xyz[k]-x,b=xyz[k+1],c=xyz[k+2],R=a*a+b*b+c*c,s=1/sqrt(R);
-     dirs[p]=a*s;dirs[p+1]=-c*s;dirs[p+2]=b*s;r2[j]=R;
-   }
-   prevX=x;prevPhi=null;atlas=null;
- }
- if(prevPhi!==phi){batch=SRKit.optics.aberrateMany([phi,0,0],dirs);prevPhi=phi}
- return {rays:batch,r2};
-}
-// Deposit rest-frame source directions anew at the actual camera position.
-// Gaussian density estimate by three sliding boxes, longitude scaled by sec b.
-const W=512,H=W/2,S=W*H,C=1/(2*PI),A=new Float32Array(S),B=new Float32Array(S),
-  P=new Float32Array(S),Q=new Float32Array(S),sum=new Float32Array(S);
-const lat=Float64Array.from({length:H},(_,i)=>cos(PI*((i+.5)/H-.5)));
+const {PI,exp,cos,sin,sqrt,atan2,acos,asin,min,max,abs,floor}=Math;
+const G=globalThis.Galactic,{GW,GH,GS}=G;
 const clamp=x=>min(1,max(0,x));
-function blur(src,dst,sig){
-  // Approximate isotropic angular smoothing. Reflect across the poles.
-  const r=max(0,round(sqrt(sig*sig+.25)-.5)),norm=1/(2*r+1);
-  for(let i=0;i<W;i++){
-    let total=0;
-    for(let j=-r;j<=r;j++)total+=src[j<0?(-j-1)*W+(i+H)%W:j*W+i];
-    for(let j=0;j<H;j++){
-      dst[j*W+i]=total*norm;
-      const y=j-r,z=j+r+1;
-      total+=src[z<H?z*W+i:(2*H-1-z)*W+(i+H)%W]-src[y>=0?y*W+i:(-y-1)*W+(i+H)%W];
-    }
-  }
-  for(let j=0;j<H;j++){
-    const base=j*W,r=min(H-1,round(sqrt((sig/lat[j])**2+.25)-.5)),norm=1/(2*r+1);
-    let total=0;
-    for(let i=-r;i<=r;i++)total+=dst[base+(i+W)%W];
-    for(let i=0;i<W;i++){
-      src[base+i]=total*norm;
-      total+=dst[base+(i+r+1)%W]-dst[base+(i-r+W)%W];
-    }
-  }
-}
-function density(){
- if(atlas)return atlas;
- A.fill(0);sum.fill(0);
- for(let j=0;j<3*N;j+=3){
-   const u=W*(.5+atan2(dirs[j+2],dirs[j])*C)-.5,v=H*(.5+asin(dirs[j+1])/PI)-.5;
-   const i=floor(u),k=floor(v),x=u-i,y=v-k,l=(i+W)%W,r=(l+1)%W,a=max(0,k)*W,b=min(H-1,k+1)*W;
-   A[a+l]+=(1-x)*(1-y);A[a+r]+=x*(1-y);A[b+l]+=(1-x)*y;A[b+r]+=x*y;
+
+// ---- Stars. Directions from the observer's actual place, then SRKit's boost.
+let latest=[];
+function field(x,phi){
+ const old=latest.find(q=>q.x===x&&q.phi===phi);
+ if(old)return old;
+ const stars=G.stars(x),{n,data}=stars,dirs=new Float64Array(3*n),flux=new Float64Array(n);
+ for(let j=0,k=0;j<n;j++,k+=7){
+  const a=data[k]-x,b=data[k+1],c=data[k+2],R=a*a+b*b+c*c,s=1/sqrt(R);
+  dirs[3*j]=a*s;dirs[3*j+1]=-c*s;dirs[3*j+2]=b*s;
+  flux[j]=10**(-.4*data[k+3])*G.TEN*G.TEN/R; // before dust, in units of H = 0
  }
- for(let i=0;i<S;i++)A[i]/=lat[i>>9];
- for(const [scale,coef] of [[.62,.46],[2.1,.34],[6.5,.20]]){
-   P.set(A);
-   for(let i=0;i<(scale<1?1:3);i++)blur(P,B,scale*W/360);
-   for(let i=0;i<S;i++)sum[i]+=P[i]*coef;
- }
- // Log histogram for the upper 0.1% of angular density. Adapt exposure
- // gradually by interpolating within each bin, independent of play history.
- const hist=new Uint32Array(2048);
- for(let i=0;i<S;i++)hist[min(2047,floor(Math.log1p(max(0,sum[i]))*180))]++;
- let n=0,j=2047;
- while(j>0&&n+hist[j]<S*.001)n+=hist[j--];
- const peak=Math.expm1((j+1-(S*.001-n)/max(1,hist[j]))/180);
- const gain=1/max(.00001,peak*.055),div=1/Math.asinh(1/.055);
- for(let i=0;i<S;i++)Q[i]=clamp(Math.asinh(sum[i]*gain)*div);
- atlas=Q;return Q;
+ const q={x,phi,stars,dirs,flux,rays:SRKit.optics.aberrateMany([phi,0,0],dirs)};
+ latest=[q,...latest].slice(0,2);
+ return q;
 }
-function read(d,x,y,z){
- const u=W*(.5+atan2(y,x)*C)-.5,v=min(H-1.00001,max(0,H*(.5-asin(min(1,max(-1,z)))/PI)-.5));
- const i=floor(u),j=v|0,p=u-i,q=v-j,a=(i+W)%W+j*W,b=(i+W+1)%W+j*W;
- return ((1-p)*d[a]+p*d[b])*(1-q)+((1-p)*d[a+W]+p*d[b+W])*q;
+
+// ---- Colours. A black body's hue on a restrained palette, with its brightest channel 1.
+const hues=[[800,[233,116,78]],[2700,[255,180,130]],[5300,[255,232,200]],[6800,[248,248,255]],[12000,[188,222,255]],[40000,[116,181,255]]]
+ .map(([T,c])=>[Math.log(T),c.map(v=>v/255)]);
+const tones=new Float32Array(3*1024),T0=hues[0][0],T1=hues[5][0];
+for(let i=0,j=1;i<1024;i++){
+ const t=T0+(T1-T0)*i/1023;while(j<5&&t>hues[j][0])j++;
+ const [a,A]=hues[j-1],[b,B]=hues[j];
+ for(let c=0;c<3;c++)tones[3*i+c]=A[c]+(B[c]-A[c])*(t-a)/(b-a);
+}
+const tone=T=>3*(1023*clamp((Math.log(T)-T0)/(T1-T0))|0);
+const DIM=.4*Math.LN10; // from magnitudes to a natural logarithm
+const RGB=[.85,1,1.25]; // dust a little to either side of the band, for the hue
+
+// ---- The glow in each rest-frame direction, at the wavelengths that this speed makes visible.
+let baked=null;
+const T_YOUNG=12000,T_OLD=4900;
+function glow(x,phi){
+ const lines=G.sightlines(x);
+ if(baked&&baked.lines===lines&&baked.phi===phi)return baked.map;
+ const map=new Float32Array(GW*GH*3),c=Math.cosh(phi),s=Math.sinh(phi),{data}=lines;
+ for(let j=0,k=0,m=0;j<GH;j++){
+  const b=G.latitude(2*j/(GH-1)-1),cb=cos(b),sb=sin(b);
+  for(let i=0;i<GW;i++,m+=3){
+   const l=2*PI*i/GW,D=c+s*G.toFlight(cb*cos(l),cb*sin(l),sb)[0],v=G.veil(D)*DIM;
+   const y=tone(T_YOUNG*D),o=tone(T_OLD*D);
+   for(let n=0;n<GS;n++,k+=3){
+    const a=data[k],e=data[k+1];
+    if(a+e===0)continue;
+    const g=exp(-v*data[k+2]),r=exp(-v*RGB[0]*data[k+2]),u=exp(-v*RGB[2]*data[k+2]);
+    map[m]+=r*(a*tones[y]+e*tones[o]);map[m+1]+=g*(a*tones[y+1]+e*tones[o+1]);map[m+2]+=u*(a*tones[y+2]+e*tones[o+2]);
+   }
+  }
+ }
+ baked={lines,phi,map};return map;
+}
+const got=[0,0,0];
+// Look up a direction given on the flight axes: X forward, Y left, Z up.
+function read(map,x,y,z){
+ const [a,b,c]=G.toGal(x,y,z);
+ let u=GW*atan2(b,a)/(2*PI);if(u<0)u+=GW;
+ const v=min(GH-1.0001,max(0,(G.row(asin(min(1,max(-1,c))))+1)/2*(GH-1)));
+ const i=floor(u)%GW,j=v|0,p=u-floor(u),q=v-j,h=(i+1)%GW,A=3*(j*GW+i),B=3*(j*GW+h),n=3*GW;
+ for(let k=0;k<3;k++)got[k]=(1-q)*((1-p)*map[A+k]+p*map[B+k])+q*((1-p)*map[A+n+k]+p*map[B+n+k]);
+ return got;
 }
 // Invert the two monotone GRKit image branches, keeping the sign of beta
 // when crossing the Einstein ring. The star occults all interior pixels.
@@ -98,115 +88,172 @@ function inverse(r){
  inv=theta=>{const p=L*sqrt(sqrt(max(0,theta-limb)/(PI-limb))),i=p|0;return a[i]+(p-i)*(a[i+1]-a[i])};
  return inv;
 }
-const stops=[0,.035,.14,.27,.4,.55,.71,.86,1],pal=[[8,9,11],[11,14,21],[20,29,46],[35,47,69],[49,68,99],[87,99,134],[146,129,151],[199,158,140],[255,218,164]];
-const colors=new Float32Array(1024*3);
-for(let j=0,k=1;j<1024;j++){
- const t=j/1023;
- while(t>stops[k])k++;
- const a=(t-stops[k-1])/(stops[k]-stops[k-1]);
- for(let i=0;i<3;i++)colors[j*3+i]=pal[k-1][i]*(1-a)+pal[k][i]*a-pal[0][i];
-}
-const w=1280,h=720,div=4,sw=w/div,sh=h/div,small=new Uint8ClampedArray(sw*sh*4),
- pixels=new Uint8ClampedArray(w*h*4),whole=new Uint32Array(pixels.buffer);
+
+const w=1280,h=720,div=4,sw=w/div,sh=h/div,pixels=new Uint8ClampedArray(w*h*4),
+ light=new Float32Array(w*h*3),small=new Float32Array(sw*sh*3);
+// Darker behind the labels. The same for stars and glow, for legibility only.
 const mask=(x,y,sx,sy,a,b)=>{const u=(x-sx)/a,v=(y-sy)/b;return abs(u)>2||abs(v)>2?0:exp(-(u*u*u*u+v*v*v*v))};
 const shading=Float32Array.from({length:sw*sh},(_,j)=>{
  const x=(j%sw+.5)*div,y=(floor(j/sw)+.5)*div;
- return (1-.54*mask(x,y,990,567,210,60)-.48*mask(x,y,543,215,175,63))*(1-.46*mask(x,y,614,560,207,70));
+ return (1-.72*mask(x,y,990,567,210,60)-.66*mask(x,y,543,215,175,63))*(1-.62*mask(x,y,614,560,207,70));
 });
-function backdrop(o,cam,phi,amount){
- const d=density(),g=o.probe,invert=g?inverse(o.r):null;
- const {cx,cy,lens,wide,R,U,V}=cam,ep=exp(phi),em=1/ep,K=wide/2,J=1-K;
- const fade=o.blend,zoom=g?o.f:lens;
- const X=g?o.cx:cx,Y=g?o.cy:cy;
- const lamp=amount*(.62+.38*fade);
+// The glow is turned down against the stars, so that points carry the picture. A choice
+// of style: at 1 the frame holds all the light.
+const GLOW=.03;
+// Surface brightness seen by the camera, times the solid angle of one pixel.
+function surface({state,cam,optics:o}){
+ const g=o.probe,map=glow(g?Target[0]:state.x,g?0:state.phi),invert=g?inverse(o.r):null;
+ const {lens,wide,R,U,V}=cam,ep=exp(state.phi),em=1/ep,K=wide/2,J=1-K,zoom=g?o.f:lens;
+ const cx=g?o.cx:cam.cx,cy=g?o.cy:cam.cy;
  for(let j=0;j<sh;j++){
-   const py=(j+.5)*div,b=(py-Y)/zoom,shade=lamp*(.23+.77*clamp(min((py-85)/130,(690-py)/154)));
-   for(let i=0;i<sw;i++){
-     const a=((i+.5)*div-X)/zoom,rr=a*a+b*b;
-     let val=0;
-     if(g){
-       const scale=1/(1+.25*rr),mx=a*scale,my=b*scale,mz=2*scale-1;
-       const mu=mx*o.sa+mz*o.ca,rt=mx*o.ca-mz*o.sa;
-       const theta=acos(max(-1,min(1,mu)));
-       if(theta>=o.edge){
-         const beta=invert(theta),k=sin(beta)/max(1e-14,sqrt(1-mu*mu));
-         const c=cos(beta),p=k*(rt*o.ci-my*o.si),z=-k*(rt*o.si+my*o.ci);
-         const x=c*o.cq-p*o.sq,y=-c*o.sq-p*o.cq;
-         const front=c*o.ca-k*rt*o.sa;
-         if(o.inspect==='all'||(o.inspect==='primary'?beta>=0:beta<0&&front<0&&mz>0))val=read(d,x,y,z);
-       }
-     }else{
-       const z=(sqrt(1+rr*(J-K))-rr*J*K)/(1+rr*J*J),p=J*z+K,u=p*a,v=p*b;
-       const x=R[0]*u+R[1]*v+R[2]*z,y=V[0]*u+V[1]*v+V[2]*z,bz=-(U[0]*u+U[1]*v+U[2]*z);
-       const plus=em*(1+x),minus=ep*(x>.9?(y*y+bz*bz)/(1+x):1-x),m=1/(plus+minus);
-       val=read(d,(plus-minus)*m,2*y*m,2*bz*m);
-     }
-     const j0=j*sw+i,t=(val*1023+.5)|0,l=shade*(1+fade*(shading[j0]-1));
-     for(let c=0;c<3;c++)small[j0*4+c]=pal[0][c]+l*colors[t*3+c];
-     small[j0*4+3]=255;
-   }
- }
- // Bilinear reconstruction of the diffuse star-count layer only.
- for(let j=0;j<h;j++){
-   const v=max(0,min(sh-1,(j+.5)/div-.5)),y=v|0,b=v-y,y0=y*sw,y1=min(y+1,sh-1)*sw;
-   for(let i=0;i<w;i++){
-     const u=max(0,min(sw-1,(i+.5)/div-.5)),x=u|0,a=u-x,x1=min(x+1,sw-1);
-     const m=4*(j*w+i);
-     for(let c=0;c<3;c++)pixels[m+c]=((1-a)*small[4*(x+y0)+c]+a*small[4*(x1+y0)+c])*(1-b)+((1-a)*small[4*(x+y1)+c]+a*small[4*(x1+y1)+c])*b;
-     pixels[m+3]=255;
-   }
- }
-}
-// Subpixel point samples at the current instant. No exposure trails.
-const warm=[255,231,207],cool=[218,237,252],hot=[173,213,255],red=[255,165,112],
-  gold=[255,203,147],rear=[158,225,251];
-function dot(i,k,color,alpha){
- const n=4*(i+w*k);
- pixels[n]+=(color[0]-pixels[n])*alpha;
- pixels[n+1]+=(color[1]-pixels[n+1])*alpha;
- pixels[n+2]+=(color[2]-pixels[n+2])*alpha;
-}
-function render(state,cam,o,amount){
- const g=o.probe,fade=o.blend;
- const {rays}=field(g?Target[0]:state.x,state.phi);
- backdrop(o,cam,state.phi,amount);
- let primary=0,secondary=0,behind=0;
- const {cx,cy,lens,wide,R,U,V}=cam;
- const zoom=clamp(lens/(400*exp(state.phi)));
- const strength=amount*(1+(1-fade)*(-.78+1.16*zoom));
- const pose=[0,0,0];
- function point(u,v,alt,b,j,D){
-   if(u<0||v<0||u>=w||v>=h)return;
-   if(alt){secondary++;if(b)behind++}else primary++;
-   if(g&&(o.inspect==='primary'&&alt||o.inspect==='rear'&&(!alt||!b)))return;
-   const I=absI[j]+2.5*log10(r2[j]),id=clamp((13.8-I)/4.65)*3;
-   let alpha=(.08+.15*id)*strength*min(1,max(.1,(v-80)/140),max(.12,(660-v)/145));
-   if(fade)alpha*=max(0,1-fade*(.90*mask(u,v,548,218,173,61)+.94*mask(u,v,990,573,205,54)+.95*mask(u,v,610,562,202,66)));
-   if(alpha<.009)return;
-   const base=id>1.5?warm:cool,shift=clamp(abs(Math.log(D))*.75),to=D>=1?hot:red;
-   const color=b?rear:alt?gold:shift===0?base:shift===1?to:[base[0]+shift*(to[0]-base[0]),base[1]+shift*(to[1]-base[1]),base[2]+shift*(to[2]-base[2])];
-   const x=u-.5,y=v-.5,i=floor(x),k=floor(y),p=x-i,q=y-k;
-   const l=alpha*((alt?.63:.67)+id*.32+.53*(1-fade))**2*.79;
-   if(i<0||k<0||i>=w-1||k>=h-1)return;
-   dot(i,k,color,min(.95,l*(1-p)*(1-q)));dot(i+1,k,color,min(.95,l*p*(1-q)));
-   dot(i,k+1,color,min(.95,l*(1-p)*q));dot(i+1,k+1,color,min(.95,l*p*q));
- }
- for(let j=0;j<N;j++){
-   const k=j*4,x=rays[k],y=rays[k+1],z=rays[k+2],D=rays[k+3];
-   if(!g){
-     const den=(1-wide*.5)*(x*R[2]+y*U[2]+z*V[2])+wide*.5;
-     if(den<=1e-8)continue;
-     const m=lens/den;
-     point(cx+m*(x*R[0]+y*U[0]+z*V[0]),cy+m*(x*R[1]+y*U[1]+z*V[1]),false,false,j,D);
+  const b=((j+.5)*div-cy)/zoom;
+  for(let i=0;i<sw;i++){
+   const a=((i+.5)*div-cx)/zoom,rr=a*a+b*b,k=3*(j*sw+i);
+   small[k]=small[k+1]=small[k+2]=0;
+   let size,X,Y,Z;
+   if(g){
+    const scale=1/(1+.25*rr),mx=a*scale,my=b*scale,mz=2*scale-1;
+    const mu=mx*o.sa+mz*o.ca,rt=mx*o.ca-mz*o.sa,theta=acos(max(-1,min(1,mu)));
+    if(theta<o.edge)continue;
+    const beta=invert(theta),q=sin(beta)/max(1e-14,sqrt(1-mu*mu));
+    const c=cos(beta),p=q*(rt*o.ci-my*o.si),z=-q*(rt*o.si+my*o.ci),front=c*o.ca-q*rt*o.sa;
+    if(!(o.inspect==='all'||(o.inspect==='primary'?beta>=0:beta<0&&front<0&&mz>0)))continue;
+    X=c*o.cq-p*o.sq;Y=-c*o.sq-p*o.cq;Z=z;size=scale*scale;
    }else{
-     pose[0]=x;pose[1]=y;pose[2]=z;
-     const {primary:a,secondary:s,behind:b}=Optical.map(o,pose);
-     if(a)point(a[0],a[1],false,false,j,D);
-     if(s)point(s[0],s[1],true,b&&s[2]>0,j,D);
+    const root=1+rr*(J-K);if(root<0)continue;
+    const z=(sqrt(root)-rr*J*K)/(1+rr*J*J),p=J*z+K,u=p*a,v=p*b;
+    const x=R[0]*u+R[1]*v+R[2]*z,y=V[0]*u+V[1]*v+V[2]*z,d=-(U[0]*u+U[1]*v+U[2]*z);
+    // SRKit's boost, inverted: 1/D = gamma (1 - beta cos), written without cancellation.
+    const plus=em*(1+x),minus=ep*(x>.9?(y*y+d*d)/(1+x):1-x),m=1/(plus+minus),D=2*m;
+    X=(plus-minus)*m;Y=2*y*m;Z=2*d*m;size=p*p*p/(J+K*z)*D**4;
    }
+   const c=read(map,X,Y,Z),s=GLOW*size/(zoom*zoom);
+   // fourth roots, which stay smooth between samples where speed squeezes the sky
+   small[k]=sqrt(sqrt(c[0]*s));small[k+1]=sqrt(sqrt(c[1]*s));small[k+2]=sqrt(sqrt(c[2]*s));
+  }
  }
- M.last={primary,secondary,rear:behind};
- return pixels;
+}
+// One exposure for the frame, from its glow alone, so it doesn't depend on how the film
+// got here. The reference is the brightness that splits the glow's light in half. Where
+// speed gathers the light into a small spot, it moves towards the brightest 3% of the
+// frame. It stops at the level of the whole sky, so a dark field stays dark.
+// Then one logarithmic curve, like the eye's, for stars and glow alike.
+const DARK=[8,9,11],REF=6,FULL=Math.log2(1+80);
+const curve=new Float32Array(1<<16),bits=new Float32Array(1),word=new Uint32Array(bits.buffer);
+for(let i=0;i<curve.length;i++){word[0]=i<<15;const v=bits[0],x=v>=0&&v<1e36?(Math.log2(1+v)/FULL)**1.3:9;curve[i]=x/(1+x**4)**.25}
+const toned=new Float32Array(sw*sh*3),out=[0,0,0];
+// Light to colour, from 0 to 1. Faint light loses its hue to the night's blue, and
+// strong light to white.
+function tint(R,N,L,gain){
+ const top=max(R,N,L);
+ if(!(top>0)){out[0]=out[1]=out[2]=0;return out}
+ bits[0]=top*gain;
+ const t=curve[word[0]>>>15],f=min(1,t*2.2),u=t>.8?min(1,(t-.8)*3.2):0,z=t*f*(1-u)/top,e=t*(1-f);
+ out[0]=R*z+t*f*u+.55*e;out[1]=N*z+t*f*u+.72*e;out[2]=L*z+t*f*u+e;
+ return out;
+}
+const bin=v=>max(0,min(1023,(Math.log2(v)+100)*8|0)),level=j=>2**(j/8-100);
+function split(hist,part){
+ let sum=0,m=0,j=1023;for(const v of hist)sum+=v;
+ while(j>0&&m+hist[j]<part*sum)m+=hist[j--];
+ return level(j+1-(part*sum-m)/max(1e-300,hist[j]));
+}
+let whole=null;
+function wholeSky(map){
+ if(whole&&whole.map===map)return whole.level;
+ const hist=new Float64Array(1024);
+ for(let j=0,k=1;j<GH;j++){
+  const v=2*j/(GH-1)-1,b=G.latitude(v),area=cos(b)*(G.latitude(v+.01)-G.latitude(v-.01));
+  for(let i=0;i<GW;i++,k+=3)if(map[k]>0)hist[bin(map[k])]+=map[k]*area;
+ }
+ whole={map,level:split(hist,.5)};return whole.level;
+}
+function expose({state,cam,optics:o}){
+ const lit=new Float64Array(1024),area=new Float64Array(1024);
+ for(let j=0;j<sh;j++)for(let i=0;i<sw;i++){
+  const v=small[3*(j*sw+i)+1]**4/GLOW;
+  if(v>0){const k=bin(v);lit[k]+=v;area[k]++}
+ }
+ const half=split(lit,.5),most=split(area,.03),zoom=o.probe?o.f:cam.lens;
+ const sky=wholeSky(glow(o.probe?Target[0]:state.x,o.probe?0:state.phi))/(zoom*zoom);
+ return REF/max(sky,half>most?half**.4*most**.6:half);
+}
+const gold=[1,.8,.58],rear=[.51,.95,1];
+function points(view,gain,out){
+ const {state,cam,optics:o}=view,g=o.probe;
+ const {stars,rays,flux}=field(g?Target[0]:state.x,g?0:state.phi),{n,data}=stars;
+ const {cx,cy,lens,wide,R,U,V}=cam,pose=[0,0,0];
+ function point(u,v,f,col,k){
+  if(!(u>-3&&v>-3&&u<w+3&&v<h+3))return;
+  const c=f*gain;if(c<.02)return;
+  const r=c<30?1:c<3000?2:3,i0=floor(u),j0=floor(v);
+  for(let j=max(0,j0-r);j<=min(h-1,j0+r);j++)for(let i=max(0,i0-r);i<=min(w-1,i0+r);i++){
+   const a=i+.5-u,b=j+.5-v,q=f*.36*exp(-1.13*(a*a+b*b)),m=3*(j*w+i);
+   light[m]+=q*col[k];light[m+1]+=q*col[k+1];light[m+2]+=q*col[k+2];
+  }
+ }
+ for(let j=0;j<n;j++){
+  const k=4*j,x=rays[k],y=rays[k+1],z=rays[k+2],D=rays[k+3];
+  const f=flux[j]*D*D*exp(-DIM*G.veil(D)*data[7*j+4]),c=tone(data[7*j+5]*D);
+  if(!g){
+   const den=(1-wide*.5)*(x*R[2]+y*U[2]+z*V[2])+wide*.5;
+   if(den<=1e-8)continue;
+   const m=lens/den;
+   out.primary++;
+   point(cx+m*(x*R[0]+y*U[0]+z*V[0]),cy+m*(x*R[1]+y*U[1]+z*V[1]),f,tones,c);
+  }else{
+   pose[0]=x;pose[1]=y;pose[2]=z;
+   const {primary:a,secondary:s,behind:b,other}=Optical.map(o,pose),inside=p=>p[0]>=0&&p[1]>=0&&p[0]<w&&p[1]<h;
+   if(a){if(inside(a))out.primary++;if(o.inspect!=='rear')point(a[0],a[1],f,tones,c)}
+   if(s){
+    const back=b&&s[2]>0;
+    if(inside(s)){out.secondary++;if(back)out.rear++}
+    if(o.inspect!=='primary'&&(back||o.inspect!=='rear'))
+     point(s[0],s[1],f*o.blend*clamp((other-o.edge)*o.f/1.8),back?rear:gold,0);
+   }
+  }
+ }
+}
+// Nothing to do again where neither the camera nor the ship has moved. In the opening
+// they move by light-seconds, which no star shows: 1e-3 ly is 0.01 degrees at 4 ly.
+let done='';
+function render(view){
+ const {state,cam,optics:o,amount,edge}=view,{blend}=o;
+ const key=JSON.stringify([Math.round(state.x*1000),state.phi,cam,o.probe?o:0,amount,edge]);
+ if(key===done)return pixels;
+ done=key;
+ light.fill(0);small.fill(0);
+ const seen={primary:0,secondary:0,rear:0};
+ surface(view);
+ const gain=expose(view);
+ points(view,gain,seen);
+ const n=3*sw-3;
+ // The glow alone, at a quarter of the resolution. Pixels with a star are done in full.
+ for(let k=0;k<3*sw*sh;k+=3){
+  const d=tint(small[k]**4,small[k+1]**4,small[k+2]**4,gain);
+  for(let c=0;c<3;c++)toned[k+c]=d[c];
+ }
+ for(let j=0;j<h;j++){
+  const v=max(0,min(sh-1,(j+.5)/div-.5)),y=v|0,b=v-y,y0=3*y*sw,y1=3*min(y+1,sh-1)*sw;
+  const fade=255*amount*(1-.7*edge*(1-clamp(min((j-60)/150,(700-j)/150))));
+  for(let i=0;i<w;i++){
+   const u=max(0,min(sw-1,(i+.5)/div-.5)),x=u|0,a=u-x,x0=3*x,x1=min(x0+3,n),m=3*(j*w+i),q4=4*(j*w+i);
+   const e=(1-a)*(1-b),f=a*(1-b),g=(1-a)*b,h=a*b,p=y0+x0,q=y0+x1,r=y1+x0,s=y1+x1;
+   const z=blend?fade*(1+blend*(shading[(j>>2)*sw+(i>>2)]-1)):fade;
+   if(light[m+1]===0){
+    pixels[q4]=DARK[0]+z*(e*toned[p]+f*toned[q]+g*toned[r]+h*toned[s]);
+    pixels[q4+1]=DARK[1]+z*(e*toned[p+1]+f*toned[q+1]+g*toned[r+1]+h*toned[s+1]);
+    pixels[q4+2]=DARK[2]+z*(e*toned[p+2]+f*toned[q+2]+g*toned[r+2]+h*toned[s+2]);
+   }else{
+    const P=(e*small[p]+f*small[q]+g*small[r]+h*small[s])**2,Q=(e*small[p+1]+f*small[q+1]+g*small[r+1]+h*small[s+1])**2,
+     S=(e*small[p+2]+f*small[q+2]+g*small[r+2]+h*small[s+2])**2;
+    const d=tint(light[m]+P*P,light[m+1]+Q*Q,light[m+2]+S*S,gain);
+    pixels[q4]=DARK[0]+z*d[0];pixels[q4+1]=DARK[1]+z*d[1];pixels[q4+2]=DARK[2]+z*d[2];
+   }
+   pixels[q4+3]=255;
+  }
+ }
+ M.last=seen;return pixels;
 }
 // The TeXCast headless SVG and PDF path has no DOM. Pack its RGB raster
 // as a dependency-free PNG with stored DEFLATE blocks. HTML uses a canvas.
@@ -246,5 +293,5 @@ function png(){
  }
  return 'data:image/png;base64,'+raw.join('')+part;
 }
-Object.assign(M,{field,render,inverse,png});
-})(globalThis.Milky);
+Object.assign(M,{field,glow,read,surface,render,inverse,png,small,sw,sh});
+})(globalThis.Milky={});

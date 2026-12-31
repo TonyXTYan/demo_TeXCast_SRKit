@@ -10,9 +10,9 @@ for(const f of read('intro.tex').match(/script=\{([^}]+)\}/)[1].split(',')){
    new Function(src)();
  }else if(f==='sky.js'){
    const src=read(f)
-    .replace('let val=0;', 'let val=0;globalThis.ij=(i+j*sw);')
-    .replace('function read(d,x,y,z){','function read(d,x,y,z){if(globalThis.ij%43===0)globalThis.skyDirs.push([globalThis.ij,x,y,z]);');
-   new Function(src)();
+    .replace('let size,X,Y,Z;', 'let size,X,Y,Z;globalThis.ij=i+j*sw;')
+    .replace('function read(map,x,y,z){','function read(map,x,y,z){if(globalThis.ij%43===0)globalThis.skyDirs.push([globalThis.ij,x,y,z]);');
+   assert(src!==read(f)&&src.includes('skyDirs')&&src.includes('ij='));new Function(src)();
  }else require(path.join(root,f));
 }
 function run(t,full=false,settings={}){
@@ -40,7 +40,7 @@ assert(around<1e-5&&jump<10);
 let maxSr=0,maxGr=0,sr=0,gr=0,norm=0,where;
 for(const t of [11,12,13,14,15,16,16.5,17.8,18.5,19,20.6,21,21.8,22.6,22.9,23.3,23.5,24,24.5,25.3,26,27,28,29.8,30.599,30.6,30.7,31,31.5,31.9,32.4,33,33.5,34]){
  const joint=run(t,true),{F,optics,ray}=joint;
- assert(skyDirs.length>1150);
+ assert(skyDirs.length>600);
  for(const [ij,x,y,z] of skyDirs){
    const px=(ij%320)*4+2,py=Math.floor(ij/320)*4+2;
    norm=max(norm,abs(hypot(x,y,z)-1));

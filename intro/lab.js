@@ -22,13 +22,14 @@ function formatRate(rate){
  if(rate>=90)return fmt(rate/60,1)+' min';
  return fmt(rate,1)+' s';
 }
-// OGLE-BLG-LPV-221456 is row 5962 in the filtered, zero-based Mira table.
+// OGLE-BLG-LPV-221456, a measured star far down the flight: 7,416 +- 387 pc from the Sun
+// (Iwanek et al. 2023). Its place in light-years on the flight axes. It marks a direction only.
 // Evaluate the two angles from the same camera as the main image, then
 // invert b = r_min / sqrt(1-2M/r_min) on the outer Schwarzschild branch.
-const mira=5962*4;
+const mira=[24073.63516205237,-1988.686795123877,-1246.1148528002716];
 function annotate(svg){
- const o=Optical.pose(viewTime(),experiments),j=mira,D=o.r/9.4607304725808e12;
- const x=Milky.xyz[j]-Target[0]+o.cq*D,y=Milky.xyz[j+1]-o.sq*D,z=Milky.xyz[j+2];
+ const o=Optical.pose(viewTime(),experiments),D=o.r/9.4607304725808e12;
+ const x=mira[0]-Target[0]+o.cq*D,y=mira[1]-o.sq*D,z=mira[2];
  const r=Math.hypot(x,y,z),m=Optical.map(o,[x/r,-z/r,y/r]);
  if(!m.behind||!m.secondary||m.secondary[2]<=0)throw Error('Rear example outside selected geometry');
  const [a,b,front]=m.secondary,angle=u=>fmt(Math.acos(clamp(u,-1,1))*180/Math.PI)+'°';
@@ -44,7 +45,7 @@ function annotate(svg){
  const leader='M'+(a-8)+' '+b+' L743 407 H523';
  svg.insertAdjacentHTML('beforeend','<g id="picked" fill="none" stroke-linejoin="round" stroke-linecap="round">'+
    '<g stroke="#081321" stroke-width="5"><path d="'+leader+'"/><circle cx="'+a+'" cy="'+b+'" r="8"/></g>'+
-   '<g stroke="#99fbff" stroke-width="2"><path d="'+leader+'"/><circle cx="'+a+'" cy="'+b+'" r="8"/></g>'+
+   '<g stroke="#99fbff" stroke-width="2"><path d="'+leader+'"/><circle cx="'+a+'" cy="'+b+'" r="8"/><circle cx="'+a+'" cy="'+b+'" r="1.6" fill="#99fbff"/></g>'+
    '<text x="522" y="392" fill="#bbfdff" stroke="#081321" stroke-width="6" paint-order="stroke" font-size="31" font-family="Georgia,serif">'+source+' → '+image+'</text></g>');
 }
 function display(){
@@ -143,7 +144,7 @@ function describe(){
    if(angles){
      // Same event, two velocities. Parallax moves the unboosted direction,
      // then the instantaneous Blue-frame boost applies aberration.
-     const x=Milky.xyz[mira]-w.F.x,y=Milky.xyz[mira+1],z=Milky.xyz[mira+2],r=Math.hypot(x,y,z);
+     const x=mira[0]-w.F.x,y=mira[1],z=mira[2],r=Math.hypot(x,y,z);
      const n=[x/r,-z/r,y/r],observed=SRKit.optics.aberrate([w.F.phi,0,0],n).n;
      const angle=a=>{
        const d=Math.atan2(Math.hypot(a[1],a[2]),a[0])*180/Math.PI;
@@ -160,7 +161,7 @@ function describe(){
    show('distance',slide(o.r),o.r>1e6?fmt(o.r/far,3)+' au':fmt(o.r,1)+' km');
    show('orbit',o.orbit,fmt(o.orbit,1)+'°');
    const count=Milky.last.rear;
-   info=row('Angular radius',fmt(o.edge*180/Math.PI,3)+'°')+row('Rear Mira images',fmt(count,0),'blue');
+   info=row('Angular radius',fmt(o.edge*180/Math.PI,3)+'°')+row('Stars from behind',fmt(count,0),'blue');
    hint=mark?tracked:'Cyan marks secondary images from behind the camera. The nearby ship is a model. Blue’s trip ends 1 au from the star.';
  }
  $('facts').innerHTML=info;$('hint').textContent=hint;
@@ -268,23 +269,23 @@ for(const b of $('markers').children)b.onclick=()=>seek(+b.dataset.time);
 $('guide').onclick=()=>{pause();$('notes').showModal()};
 $('closeGuide').onclick=()=>$('notes').close();
 $('dataDownload').onclick=()=>{
- const ogle=[];
- for(let i=0;i<Milky.xyz.length;i+=4)ogle.push(Array.from(Milky.xyz.subarray(i,i+4)));
+ const x=viewTime()>=30.6?Target[0]:model().clocks(viewTime()).F.x,here=Galactic.stars(x),rows=[];
+ for(let i=0;i<here.n;i++){const q=here.data.subarray(7*i,7*i+7);rows.push([...q.subarray(0,3),q[3],q[4],Math.round(q[5]),q[6]].map(v=>+v.toPrecision(8)))}
  const data={
    frame:'Sun-centred, light years. +X towards SGR 1806−20, +Y along increasing Galactic longitude, +Z towards Galactic north in the tangent plane.',
    target:{distance_ly:Target[0],l_deg:Target[1],b_deg:Target[2]},
-   navigator:{
+   measured:{
      notice:'Contains information from the SIMBAD database, operated at CDS, Strasbourg, France, which is made available under the ODbL.',
      licence:'https://opendatacommons.org/licenses/odbl/1-0/',
      source:'https://github.com/TonyXTYan/demo_SRKit_Navigator/blob/38ed45894b5bae9ac892215fe1f9cecbafc0c7e4/STAR-DATA.md',
      changes:'Rotated Galactic longitude, latitude and distance into XYZ. Omitted designations.',
-     columns:['X_ly','Y_ly','Z_ly','magnitude','B-V'],rows:Galaxy.slice(0,9715)
+     columns:['X_ly','Y_ly','Z_ly','magnitude','B-V'],rows:Galaxy
    },
-   ogle:{
-     credit:'OGLE, University of Warsaw. Iwanek et al. (2023), Table 1.',
-     source:'https://doi.org/10.5281/zenodo.7472598',licence:'https://creativecommons.org/licenses/by/4.0/',
-     changes:'Selected positive distance estimates with positive formal uncertainty below 15%. Rotated into XYZ and retained mean I magnitude.',
-     columns:['X_ly','Y_ly','Z_ly','I'],rows:ogle
+   map:{
+     notice:'The stars drawn at this point of the flight. Rows with index -1 come from the model in map.js, and the others are measured stars, by their row above. Measured rows are derived from the same database, under the same licence.',
+     licence:'https://opendatacommons.org/licenses/odbl/1-0/',
+     observer_X_ly:x,limit_H:here.H,
+     columns:['X_ly','Y_ly','Z_ly','M_H','A_V','temperature_K','index'],rows
    }
  };
  const a=document.createElement('a');a.download='SRKit-sky.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);

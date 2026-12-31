@@ -40,7 +40,6 @@ env.testBatch=(phi,dirs,seen)=>{
 for(const f of files){
  if(f==='srkit.js')continue;
  let code=read(f);
- if(f==='view.js')code=code.replace('S.optics.aberrateMany(w,directions);','$& testBatch(state.phi,directions,batch);');
  if(f==='scene.js')code=code
   .replace('  shapes=[];', '  shapes=[]; globalThis.pose={};')
   .replace('const pos=map([0,y,0]);','const pos=map([0,y,0]); globalThis.pose[color]={top:map([0,-60,0]),bottom:map([0,60,0]),pulse:pos,axis};')
@@ -51,7 +50,7 @@ for(const f of files){
       'globalThis.pose[direction===1?"upperEnd":"lowerEnd"]=point(h);poly([...pts,point(h)],A,2.6);')
   .replace("  instrument(p,A,mount,gauge,span('blue'));",`  instrument(p,A,mount,gauge,span('blue'));
    Object.assign(globalThis.pose,{X:clockX,Y:clockY,z:gauge,yaw,pitch,roll,forward,signedG,earthX,
-    u,p,Ck,travel,gap,lead,passWorld,bank,ray,unit,centre,rel,gapBlue,violetRay,optical,ratio,lowerBluePhase,lowerVioletPhase,lowerState,passingPhase,violetTime,passingX,passingY,divider,lower,upper,vio,blue,earth,luna,phase,F});`);
+    u,p,Ck,travel,gap,lead,passWorld,bank,ray,unit,centre,rel,gapBlue,violetRay,optical,ratio,lowerBluePhase,lowerVioletPhase,passingPhase,violetTime,passingX,passingY,divider,lower,upper,vio,blue,earth,luna,phase,F});`);
  runInThisContext(code,{filename:f});
 }
 env.sample=View.flight;
@@ -79,7 +78,7 @@ function pose(t){
  return env.pose;
 }
 const beta=.9,gamma=1/Math.sqrt(1-beta*beta);
-close(Target[0],8700*SR.units.PC_LY); assert.equal(Galaxy.length,15061);
+close(Target[0],8700*SR.units.PC_LY); assert.equal(Galaxy.length,9715);
 const start=pose(104/30),finish=pose(10);
 close(finish.travel-start.travel,756);close(finish.p-start.p,7);
 const cross=start;
@@ -158,7 +157,7 @@ for(let frame=1;frame<=1020;frame++){
    const seconds=(frame-104)/30;
    close(next.lowerVioletPhase,(frame-104)/28);
    close(next.lowerBluePhase,(frame-104)/(28*gamma));
-   close(next.lowerState.x*SR.units.YEAR,gamma*seconds*beta);
+   close(next.passWorld*28/30/120,seconds*beta);
    close(next.lower(next.blue)[0]-next.passingX,-(next.upper(next.vio)[0]-next.X));
    close(next.passingPhase,(frame-104)/(28*gamma));
    for(const camera of [next.upper,next.lower]){
@@ -203,6 +202,9 @@ for(let frame=1;frame<=1020;frame++){
      const y=View.lane+(k==='pulse'?View.comparison.tick*(Math.abs((emission/View.comparison.tick+100)%2-1)-.5):0);
      close(next.Ck.home-gamma*emission,Math.hypot(x,y),.002);
    }
+ }
+ if(frame%6===0){ // every star that this frame draws, through SRKit and through the closed form
+   const q=Milky.field(next.F.x,next.F.phi);testBatch(q.phi,q.dirs,q.rays);
  }
  const skyState=ship.atTau(fb.tau*next.u);
  const forward=SR.optics.aberrate([skyState.phi,0,0],[1,0,0]).D;
@@ -254,7 +256,7 @@ console.log('Independent past-cone rays',hullChecks,'maximum directional error',
 assert.ok(hullChecks>900&&rayError<1e-9);
 const rayTotal=rayCount;
 console.log('Checked',rayTotal,'SRKit rays, max Cartesian error',err,'max D error',maxD);
-assert.ok(rayTotal>6000000&&err<3e-7&&maxD<1e-8);
+assert.ok(rayTotal>4000000&&err<3e-7&&maxD<1e-8);
 // Check the exact non-integer-frame reflection times and counter changes.
 for(const [keys,interval,total] of [[['away','toward'],28*gamma,3],[['#ffb547','#ffb548'],28,7]]){
  for(let j=0;j<=total;j++){

@@ -19,12 +19,10 @@ const diff=(a,b)=>hypot(...lin(a,b,1,-1));
 const angle=(a,b)=>atan2(hypot(...cross(a,b)),dot(a,b));
 const turn=(a,b,t)=>lin(a,b,cos(t),sin(t));
 const M=1.4*1.3271244e20/(299792458**2*1000),R=12;
-const field=Galaxy.slice(0,9715).map(([x,y,z])=>unit([x-Target[0],y,z]));
-for(let k=0;k<Milky.xyz.length;k+=4){
-  const p=Milky.xyz;
-  field.push(unit([p[k]-Target[0],p[k+1],p[k+2]]));
-}
-assert.equal(field.length,72395);
+// The measured stars, wherever they are, and every star that the map draws at arrival.
+const field=Galaxy.map(([x,y,z])=>unit([x-Target[0],y,z])),drawn=Galactic.stars(Target[0]);
+const measured=field.length;assert.equal(measured,9715);
+for(let k=0;k<7*drawn.n;k+=7)field.push(unit([drawn.data[k]-Target[0],drawn.data[k+1],drawn.data[k+2]]));
 let poses=0,rays=0,worst=0,limbError=0,inverted=0,inverseError=0,joinPx=0,hullError=0;
 function verify(t,params={},stride=37){
   const o=Optical.pose(t,params);
@@ -52,7 +50,8 @@ function verify(t,params={},stride=37){
     const expected=centre.map((v,j)=>v*dist+x*bow[j]+y*keel[j]+z*port[j]);
     hullError=max(hullError,angle(expected,recover(...model.project([x,y,z]))));
   }
-  const counts={primary:0,secondary:0,rear:0};
+  const counts={primary:0,secondary:0,rear:0},inMap={primary:0,secondary:0,rear:0};
+  const add=(k,j)=>{counts[k]++;if(j>=measured)inMap[k]++};
   for(let j=0;j<field.length;j+=stride){
     const n=field[j],mu=dot(n,axis),front=dot(n,forward);
     const s=Optical.map(o,[n[0],-n[2],n[1]]);
@@ -69,8 +68,8 @@ function verify(t,params={},stride=37){
       assert(hypot(p[0]-o.sx,p[1]-o.cy)+1e-6>=o.radius);
       rays++;
       if(p[0]<0||p[0]>1280||p[1]<0||p[1]>720)continue;
-      counts[k?'secondary':'primary']++;
-      if(k&&front<0&&dot(received,forward)>0)counts.rear++;
+      add(k?'secondary':'primary',j);
+      if(k&&front<0&&dot(received,forward)>0)add('rear',j);
       if(gr){
         const theta=angle(axis,received),u=unit(lin(received,axis,1,-dot(received,axis)));
         const inv=turn(axis,u,gr.gr_beta(o.r/M,theta));
@@ -84,7 +83,7 @@ function verify(t,params={},stride=37){
       }
     }
   }
-  poses++;return counts;
+  poses++;return {counts,inMap};
 }
 const first=Optical.pose(30.6),last=Optical.pose(34);
 assert(first.probe&&first.blend===0&&abs(first.f-702)<1e-8&&first.r===Lens.maxKm);
@@ -103,10 +102,10 @@ for(const radius of [82,100,260,600,1e4,1e6,Lens.maxKm]){
   for(const orbit of [-180,-87,0,112,180])verify(34,{radius,orbit});
 }
 const finale=verify(34,{},1);
-console.log({poses,rays,worst,limbError,hullError,joinPx,peakTurnDeg,peakGrowthPx,finale});
+console.log({poses,rays,worst,limbError,hullError,joinPx,peakTurnDeg,peakGrowthPx},finale);
 assert(worst<5e-9&&limbError<1e-12&&hullError<1e-12);
 assert(peakTurnDeg<2.5&&peakGrowthPx<4&&joinPx<.3);
-assert.deepEqual(finale,{primary:32396,secondary:36385,rear:6812});
+assert(finale.inMap.rear>500);
 if(gr)assert(inverted>0&&inverseError<1e-7);
 
 // The diffuse field uses an inverse angular lookup for every sky sample.
@@ -134,11 +133,9 @@ for(const r of [82,100,260,600,3000,1e4,1e5,1e6,1e7,Lens.maxKm]){
 console.log(gr?{inverted,inverseError,densityRays,peakDensity,peakClose,peakResolved}:
   {densityRays,geodesicCrosscheck:'Supply grkit.wasm as the second argument to enable'});
 if(gr)assert(peakClose<1e-7&&peakResolved<1e-6&&peakDensity<2e-5);
-// Confirm the rendered layer counts the same geometric images before
-// display thresholds, without accidentally counting the legacy V/I subset.
-const dummy={lens:last.f,cx:last.cx,cy:last.cy,wide:1};
-Milky.render({phi:0,x:Target[0]},dummy,last,1);
-assert.deepEqual(Milky.last,{primary:32391,secondary:36365,rear:6796});
+// Confirm the rendered layer counts the same geometric images before display thresholds.
+scene.svg({time:34},undefined,()=>{});
+assert.deepEqual(Milky.last,finale.inMap);
 
 // The camera move must carry the existing hull, mirrors and bench through
 // the change from the flight's projection to the local observer geometry.

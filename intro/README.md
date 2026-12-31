@@ -19,15 +19,15 @@ The HTML clock display keeps running after the film ends, at one Blue second per
 
 **Reset edits** restores the paused instant. **Resume** restores that instant and continues the original take. Moving the film slider or choosing a bookmark clears edits and pauses at the selected time. With the scene focused, Space toggles playback, the left and right arrows step by 1/30 s, and Home and End jump to the first and last instants.
 
-Choose **Enlarge film** for a closer look. Select **Sandbox** or press Escape to return. The scene starts paused. For reduced motion, use the bookmarks, the two-page PDF, the [visual transcript](transcript.md) or the arrival poster. Under **How it works**, **Save the sky catalogue** downloads both source samples as JSON with their terms.
+Choose **Enlarge film** for a closer look. Select **Sandbox** or press Escape to return. The scene starts paused. For reduced motion, use the bookmarks, the two-page PDF, the [visual transcript](transcript.md) or the arrival poster. Under **How it works**, **Save the stars of this moment** downloads the measured stars and those drawn at that point of the flight as JSON with their terms.
 
 The HTML runs the TeXCast component locally. The recorded MP4 has a fixed timeline and no sandbox controls. See the [review guide](REVIEW.md) for a short caption and viewing instructions.
 
 ## Build the film
 
-Use the `intro` directory in [demo_TeXCast_SRKit](https://github.com/TonyXTYan/demo_TeXCast_SRKit). This revision builds on the Magnetar review at `91518f37af94b96a1b6f558c107d6fb99f03d8c1`, Two Clocks at `32b2d702106f6e31fb03922a074e23e030a7cc55` and the earlier Proxima study at `f3ebed2b0eb49c375c991cc4294e62c7202fb9e1`. Use [TeXCast at `b253f0e6ea4f94a457e3460a4bcb55aa1086287d`](https://github.com/TonyXTYan/TeXCast/tree/b253f0e6ea4f94a457e3460a4bcb55aa1086287d).
+Use the `intro` directory in [demo_TeXCast_SRKit](https://github.com/TonyXTYan/demo_TeXCast_SRKit). This revision draws one map of the Milky Way in place of two star lists, on the film at `55ca5ae2cd3696a5b4b135a8884d92235f905631`. That one builds on the Magnetar review at `91518f37af94b96a1b6f558c107d6fb99f03d8c1`, Two Clocks at `32b2d702106f6e31fb03922a074e23e030a7cc55` and the earlier Proxima study at `f3ebed2b0eb49c375c991cc4294e62c7202fb9e1`. Use [TeXCast at `b253f0e6ea4f94a457e3460a4bcb55aa1086287d`](https://github.com/TonyXTYan/TeXCast/tree/b253f0e6ea4f94a457e3460a4bcb55aa1086287d).
 
-Install Node.js, pdfLaTeX, Latin Modern, latexmk, rsvg-convert, Chrome, FFmpeg, Python 3, NumPy and SciPy. The optional browser checks also use Python Playwright and Chromium. From the repository root, initialize the submodule or put a checkout of the pinned revision in `vendor/TeXCast` if using an archive. The bundled star data and precomputed ray coefficients are sufficient to render offline.
+Install Node.js, pdfLaTeX, Latin Modern, latexmk, rsvg-convert, FFmpeg, Python 3, NumPy and SciPy. The film needs no browser: `film.mjs` writes its frames from the component's own SVG, the one that the poster and the PDF use. TeXCast's `film.js` can film the deck in Chrome instead. `check-lab.mjs` works the controls in jsdom. `check-live.py` and `check-watch.py` do it in Chromium with Python Playwright, and haven't been run since the change to one map. From the repository root, initialize the submodule or put a checkout of the pinned revision in `vendor/TeXCast` if using an archive. The bundled star data and precomputed ray coefficients are sufficient to render offline.
 
 ```sh
 git submodule update --init vendor/TeXCast
@@ -37,21 +37,25 @@ node intro/check.mjs
 python3 intro/check-magnetar.py
 python3 intro/check-finite.py
 python3 intro/check-lens.py
-node intro/check-3d.cjs
 node intro/check-projection.cjs
 node intro/check-camera.cjs
+node intro/check-3d.cjs
+python3 intro/check-map.py
 out="$PWD/intro/build/release"
 sh vendor/TeXCast/tools/texcast -e pdflatex -S -H -o "$out" intro/intro.tex
 python3 intro/make-live.py "$out/intro.html"
 cp "$out/intro.pdf" "$out/SRKit-Gravity.pdf"
-node vendor/TeXCast/tools/html/film.js "$out/intro.html" "$out/SRKit-Gravity.mp4" steps=magnetar.1-2 hold=0 fps=30 width=1280
+for part in 0 1 2 3; do node intro/film.mjs "$out/frames" $part 4 & done; wait
+ffmpeg -framerate 30 -i "$out/frames/%04d.png" -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p \
+  -c:v libx264 -preset slow -crf 20 -tune animation -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -movflags +faststart -an "$out/SRKit-Gravity.mp4"
 ffmpeg -ss 33.9 -i "$out/SRKit-Gravity.mp4" -frames:v 1 "$out/SRKit-Arrival.png"
 python3 intro/check-live.py "$out/SRKit-Gravity.html"
 python3 intro/make-watch.py
 python3 intro/check-watch.py
 ```
 
-Set `CHROME` to a Chromium executable if needed. The bare `intro.html` contains the TeXCast slide and a single `time` track running from 0 to 34 s. Export the MP4 from that deck. `make-live.py` adds the sandbox around the same component for the interactive edition. The video exporter advances by 1/30 s per frame, including setup and endpoint frames. Live playback depends on device performance. For smoother playback, the optional Watch file embeds the original silent MP4. The video element plays only during the unedited take. Each presented frame’s media timestamp gives the matching TeXCast instant. The camera, clock readings and optical projection switch to native drawing on pause. Scrubbing, edits and the entire live continuation use TeXCast. Browsers without video frame callbacks use native playback. To share one copy of the video in a private site folder, use `python3 intro/make-watch.py "$out/SRKit-Gravity.html" "$out/SRKit-Gravity.mp4" --linked` and keep the two files together under their original names. The [sky notes](GALAXY.md) and [light bending notes](LENS.md) explain how to regenerate the data.
+Set `CHROME` to a Chromium executable if needed. The bare `intro.html` contains the TeXCast slide and a single `time` track running from 0 to 34 s. `make-live.py` adds the sandbox around the same component for the interactive edition. The film advances by 1/30 s per frame, including setup and endpoint frames. Live playback depends on device performance. For smoother playback, the optional Watch file embeds the original silent MP4. The video element plays only during the unedited take. Each presented frame’s media timestamp gives the matching TeXCast instant. The camera, clock readings and optical projection switch to native drawing on pause. Scrubbing, edits and the entire live continuation use TeXCast. Browsers without video frame callbacks use native playback. To share one copy of the video in a private site folder, use `python3 intro/make-watch.py "$out/SRKit-Gravity.html" "$out/SRKit-Gravity.mp4" --linked` and keep the two files together under their original names. The [sky notes](GALAXY.md) and [light bending notes](LENS.md) explain how to regenerate the data.
 
 ## Reciprocal lengths and clocks
 
@@ -63,7 +67,7 @@ Each local ruler spans the full 458-unit rest profile. In the other frame the sh
 
 The ships draw level in parallel lanes at film time 104/30 s. The mirror flashes at that alignment share a longitudinal position. They are separated only across the direction of flight, so both frames agree that the flashes are simultaneous. All four counters start at zero. The same two physical clocks are shown twice.
 
-Each camera then advances by the same amount of **its own coordinate time**. After an interval s, the local clock has advanced s and the moving clock s/γ. In the lower view an Earth-fixed point with coordinate x has position x/γ − βcs relative to Violet. The corresponding Earth-frame time at Violet’s centre is γs. The scene uses that position to sample the lower catalogue sky. The upper and lower panes therefore select different events on each ship after the alignment. No clock is reset when the lower view leaves.
+Each camera then advances by the same amount of **its own coordinate time**. After an interval s, the local clock has advanced s and the moving clock s/γ. In the lower view an Earth-fixed point with coordinate x has position x/γ − βcs relative to Violet. The corresponding Earth-frame time at Violet’s centre is γs. The scene uses that position for the lower sky, from the same map and through the same focal length as the upper one. The upper and lower panes therefore select different events on each ship after the alignment. No clock is reset when the lower view leaves.
 
 Each count advances on completion of a one-way crossing. At 10 s the local clocks have finished seven. The moving clocks have advanced 7/γ ≈ 3.051 intervals, so each moving count reads three. The displayed integers count complete crossings. The time dilation factor remains γ ≈ 2.294.
 
@@ -147,14 +151,14 @@ For the adopted distance the two times are 28,377.542209566 and 19.926736729 yea
 
 ## The outside view
 
-Two effects move the stars. **Parallax** comes from subtracting the observer’s position from each star’s three-dimensional position before normalizing. Near and distant sources shift by different angles. **Aberration** changes each direction further according to the observer’s velocity. For a source at forward direction cosine μ in Earth’s frame, SRKit gives the frequency factor D = γ(1 + βμ), a new forward cosine (μ + β)/(1 + βμ) and transverse components divided by D. `optics.aberrateMany` transforms the catalogue rays. The bright-star layer combines a magnitude proxy, inverse-square distance and the point-source factor from `optics.searchlight`. The phase of Blue’s clock and the position and rapidity used for this view all come from the same worldline.
+Two effects move the stars. **Parallax** comes from subtracting the observer’s position from each star’s three-dimensional position before normalizing. Near and distant sources shift by different angles. **Aberration** changes each direction further according to the observer’s velocity. For a source at forward direction cosine μ in Earth’s frame, SRKit gives the frequency factor D = γ(1 + βμ), a new forward cosine (μ + β)/(1 + βμ) and transverse components divided by D. `optics.aberrateMany` transforms the rays of all the stars drawn. A star's light combines its absolute magnitude, inverse-square distance, dust and the point-source factor D² of `optics.searchlight`. The phase of Blue’s clock and the position and rapidity used for this view all come from the same worldline.
 
-The comparison shows the bright and nearby sample. The denser Milky Way field emerges during the camera turn. The camera looks into the forward cone and smoothly increases its angular magnification as the cone narrows. This changes how many pixels represent one degree. The boosts are calculated independently of the zoom. The restrained palette, marker sizes and exposure are illustrative. Each stellar point uses its instantaneous position without a motion trail. At peak speed much of the shifted light would lie outside the visible band. The Milky Way band shows the angular density of selected catalogue entries. [Source selection and uncertainties](GALAXY.md) matter especially when viewing the sky thousands of parsecs from Earth.
+Every scene draws [one map of the Milky Way](GALAXY.md): real stars where Earth can see them, a model of the Galaxy for the rest, and the light of all the fainter stars as a faint glow, turned down to 3%. The opening looks along the faint part of the band, with one sky behind both ships, and the band's bright part comes into view during the camera turn. The camera looks into the forward cone and smoothly increases its angular magnification as the cone narrows. This changes how many pixels represent one degree. The boosts are calculated independently of the zoom. The restrained palette, marker sizes and exposure are illustrative. Each stellar point uses its instantaneous position without a motion trail. At peak speed much of the shifted light would lie outside the visible band. [What is measured and what is modelled](GALAXY.md) matters especially when viewing the sky thousands of parsecs from Earth, where every star drawn is a model star.
 
 At 30 s Blue stops one astronomical unit from the neutron star. From 30.6 s the shot changes scale continuously into a local view of **Gravity corrections**. A foreground model of Blue carries the same clock. The final virtual viewpoint is at a radius of 100 km from the centre. Ship, stellar surface, background points and the Galactic band share a stereographic projection. The [Schwarzschild calculation](LENS.md) describes light near an illustrative 1.4-solar-mass, 12 km star. The travel clocks continue on the original SR worldlines. The virtual camera sweep contributes no additional travel, hover time or gravitational clock adjustment.
 
 ## Credits
 
-Contains information from the SIMBAD database, operated at CDS, Strasbourg, France, which is made available under the ODbL. Keep this notice and access to the derived data with public displays. OGLE project, University of Warsaw, [Iwanek et al. (2023), Table 1](https://doi.org/10.5281/zenodo.7472598), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Entries were filtered, rotated and projected to illustrate stellar density. See [GALAXY.md](GALAXY.md) for the full data terms and [Navigator](https://github.com/TonyXTYan/demo_SRKit_Navigator/tree/38ed45894b5bae9ac892215fe1f9cecbafc0c7e4) for the reference renderer.
+Contains information from the SIMBAD database, operated at CDS, Strasbourg, France, which is made available under the ODbL. Keep this notice and access to the derived data with public displays. OGLE project, University of Warsaw, [Iwanek et al. (2023), Table 1](https://doi.org/10.5281/zenodo.7472598), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Miras check the map's shape, and one of them is the example star of the sandbox. See [GALAXY.md](GALAXY.md) for the full data terms and [Navigator](https://github.com/TonyXTYan/demo_SRKit_Navigator/tree/38ed45894b5bae9ac892215fe1f9cecbafc0c7e4) for the reference renderer.
 
 This work uses [SRKit](https://github.com/TonyXTYan/SRKit), [GRKit](https://github.com/TonyXTYan/GRKit/tree/72eb4771d8b1689bc2a89bcca076a0595140350f) and [TeXCast](https://github.com/TonyXTYan/TeXCast). Original code is MIT, text CC BY 4.0. The bundled SRKit engine retains its [licence](SRKit-LICENSE). TeXCast uses the [LaTeX Project Public License 1.3c](https://github.com/TonyXTYan/TeXCast/blob/b253f0e6ea4f94a457e3460a4bcb55aa1086287d/LICENSE).
