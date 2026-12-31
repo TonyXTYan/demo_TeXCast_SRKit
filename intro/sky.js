@@ -100,7 +100,7 @@ function size(k){
  unit=k;w=1280/k;h=720/k;sw=w/div;sh=h/div;
  pixels=new Uint8ClampedArray(w*h*4);light=new Float32Array(w*h*3);small=new Float32Array(sw*sh*3);
  toned=new Float32Array(sw*sh*3);line=new Float64Array(sw*3);done='';
- shading=Float32Array.from({length:sw*sh},(_,j)=>1-.7*mask((j%sw+.5)*div*k,(floor(j/sw)+.5)*div*k,900,585,350,82));
+ shading=Float32Array.from({length:sw*sh},(_,j)=>1-.7*mask((j%sw+.5)*div*k,(floor(j/sw)+.5)*div*k,713,597,370,82));
  Object.assign(M,{small,sw,sh,width:w,height:h});
 }
 // The glow is turned down against the stars, so that points carry the picture. A choice
