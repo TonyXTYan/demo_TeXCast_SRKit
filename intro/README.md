@@ -22,7 +22,7 @@ After the film ends, the live version goes on into an [elliptical orbit](ORBIT.m
 
 Choose **Enlarge film** for a closer look. Select **Sandbox** or press Escape to return. The scene starts paused. For reduced motion, use the bookmarks, the two-page PDF, the [visual transcript](transcript.md) or the arrival poster. Under **How it works**, **Save the stars of this moment** downloads the measured stars and those drawn at that point of the flight as JSON with their terms.
 
-The HTML runs the TeXCast component locally. The recorded MP4 has a fixed timeline and no sandbox controls. With `?bare` in its address the HTML shows the scene alone, for a page that runs it small: SRKit's front page does. It then draws the sky at half the resolution, which takes about half the time. See the [review guide](REVIEW.md) for a short caption and viewing instructions.
+The HTML runs the TeXCast component locally. The recorded MP4 has a fixed timeline and no sandbox controls. With `?bare` in its address the HTML shows the scene alone, for a page that runs it small: SRKit's front page does. In a window narrower than 700 px it then draws the sky at half the resolution, which takes about half the time. In a wider one it times a few frames first and takes the finest of three resolutions that the computer keeps up with. See the [review guide](REVIEW.md) for a short caption and viewing instructions.
 
 ## Build the film
 
