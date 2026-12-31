@@ -6,7 +6,7 @@ let scene;
 global.TeXCast={component:(k,c)=>scene=c};
 for(const f of read('intro.tex').match(/script=\{([^}]+)\}/)[1].split(',')){
  if(f==='scene.js'){
-   const src=read(f).replace('  instrument(p,A,mount,gauge,','  globalThis.joint={project,mount,ray,p,gauge,F,optics,local};instrument(p,A,mount,gauge,');
+   const src=read(f).replace('  instrument(p,A,mount,gauge,','  globalThis.joint={project,mount,ray,p,gauge,F,optics,local,star,focal,signedG,turned,fire};instrument(p,A,mount,gauge,');
    new Function(src)();
  }else if(f==='sky.js'){
    const src=read(f)
@@ -57,3 +57,17 @@ for(const t of [11,12,13,14,15,16,16.5,17.8,18.5,19,20.6,21,21.8,22.6,22.9,23.3,
 }
 console.log({maxSr,maxGr,sr,gr,norm,where});
 assert(maxSr<1e-5&&maxGr<.001&&norm<1e-7);
+
+
+// No zoom during the flight. From 13.3 s the angular scale is fixed at 702 px, so the circle of
+// stars 90 degrees off the bow in the Galaxy's frame has the radius 2f tan(theta/2) = 2f exp(-phi).
+// The exhaust is off while coasting, points astern when the ship speeds up and ahead when it brakes.
+let worst=0,least=1e9;
+for(let k=400;k<918;k++){
+ const {F,ray,star,focal,signedG,turned,fire}=run(k/30),{n}=SRKit.optics.aberrate([F.phi,0,0],[0,1,0]),r=diff(ray(n),star);
+ assert.equal(focal,702);
+ if(k>=558&&k<=780){worst=max(worst,abs(r/(2*702*Math.exp(-F.phi))-1));least=Math.min(least,r)}
+ assert(signedG?turned===signedG<0:fire===0,'exhaust at '+k/30);
+ if(k>=507&&k<=692||k>=718&&k<=890)assert(fire===1);
+}
+console.log({worst,least});assert(worst<1e-6);

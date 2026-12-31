@@ -7,7 +7,7 @@ $('stage').prepend(root);root.setAttribute('role','button');root.setAttribute('a
 const {tick,meet}=View.comparison,yr=SRKit.units.YEAR,fmt=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const kind=t=>t<=10.75?'clocks':t<16.5?'turn':t<30.6?'trip':'lens';
-const title={clocks:'Two frames',turn:'Into the cockpit',trip:'Acceleration and braking',lens:'With gravity'};
+const title={clocks:'Two frames',turn:'Around the ship',trip:'Acceleration and braking',lens:'With gravity'};
 const timeParam=new URLSearchParams(location.search).get('t');
 let time=clamp(timeParam!==null&&isFinite(+timeParam)?+timeParam:location.hash==='#magnetar.2'?end:0,0,end);
 let playing=false,experiments={},testTime=null,raf=0,origin=0,epoch=0,mark=false,queued=0;
@@ -132,7 +132,7 @@ function describe(){
      const s=local-meet;
      show('phase',s,fmt(s)+' s');
      info=row('Local clock',fmt(s/tick)+' ticks','gold')+row('Passing clock',fmt(s/P.gamma/tick)+' ticks','gold')+row('Moving length',fmt(1/P.gamma,3)+' L');
-     hint='Compare equal local intervals. Negative readings precede alignment. The film counts completed crossings from zero.';
+     hint='Compare equal local intervals. Negative readings precede alignment. The film counts completed crossings from zero. The sky behind both ships is the one Blue sees.';
    }else{
      show('turn',local,fmt((local-10.75)/5.75*100,0)+'%');
      info=row('Blue ship',fmt(w.blue)+' s','blue')+row('Violet · Earth time slice',fmt(w.violet)+' s','violet')+row('Violet · displayed',fmt(w.source)+' s','violet');
