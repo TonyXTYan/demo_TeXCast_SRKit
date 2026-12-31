@@ -18,7 +18,8 @@ function flight(u){
 // All durations below are seconds unless marked by yr. No camera states enter.
 const comparison={tick:28/30,meet:104/30};
 const {tick,meet}=comparison,yr=S.units.YEAR,T=P.shipYears*yr;
-const ignition=16.5,arrival=31.5,film=34,sightStart=12.6;
+// After it stops, the ship rests beside the star for one turn of the star, 7.77 s at true speed.
+const ignition=16.5,arrival=31.5,film=39.3,sightStart=12.6;
 const lane=230*tick/120; // light-seconds
 const range=s=>Math.hypot(P.beta*s,lane);
 const clamp=x=>Math.min(1,Math.max(0,x));

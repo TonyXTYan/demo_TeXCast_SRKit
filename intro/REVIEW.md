@@ -18,7 +18,7 @@ Show a visible full-size link beside or below the player on desktop and mobile. 
 
 > Two ships compare light clocks at 0.90 c. The Blue ship then accelerates and brakes at 1 g. The trip takes 19.93 years aboard and 28,377.54 years on Earth.
 
-For a handoff from a video player, pause the video first. The HTML accepts a `?t=` parameter in **scene seconds** from 0 to 34 for the film, and up to 94 for the live orbit. TeXCast includes an initial setup frame in the movie. For displayed frame number n counted from zero, use `min(34, max(0, (n−1)/30))`. Opening directly at `?t=20.57` shows the overtake. Playback and edits in the HTML are local to that page. For reduced motion, offer the still, transcript and paused HTML with manual stepping.
+For a handoff from a video player, pause the video first. The HTML accepts a `?t=` parameter in **scene seconds** from 0 to 39.3 for the film, and up to 99.3 for the live orbit. TeXCast includes an initial setup frame in the movie. For displayed frame number n counted from zero, use `min(39.3, max(0, (n−1)/30))`. Opening directly at `?t=20.57` shows the overtake. Playback and edits in the HTML are local to that page. For reduced motion, offer the still, transcript and paused HTML with manual stepping.
 
 ## Interpretation
 

@@ -9,10 +9,10 @@ import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 const [out,part=0,parts=1]=process.argv.slice(2),require=createRequire(import.meta.url);
-const last=34*30,share=Math.ceil((last+1)/parts);
 let component;
 globalThis.TeXCast={component:(name,c)=>component=c};
 for(const f of readFileSync(new URL('intro.tex',import.meta.url),'utf8').match(/script=\{([^}]+)\}/)[1].split(','))require('./'+f);
+const last=Math.round(View.film*30),share=Math.ceil((last+1)/parts);
 mkdirSync(out,{recursive:true});
 for(let k=part*share;k<=Math.min(last,(+part+1)*share-1);k++){
  const name=n=>resolve(out,String(n).padStart(4,'0')),svg=name(k+1)+'.svg';

@@ -12,7 +12,7 @@ let latest=[];
 function field(x,phi){
  const old=latest.find(q=>q.x===x&&q.phi===phi);
  if(old)return old;
- const stars=G.stars(x),{n,data}=stars,dirs=new Float64Array(3*n),flux=new Float64Array(n);
+ const stars=G.stars(x,unit>1),{n,data}=stars,dirs=new Float64Array(3*n),flux=new Float64Array(n);
  for(let j=0,k=0;j<n;j++,k+=7){
   const a=data[k]-x,b=data[k+1],c=data[k+2],R=a*a+b*b+c*c,s=1/sqrt(R);
   dirs[3*j]=a*s;dirs[3*j+1]=-c*s;dirs[3*j+2]=b*s;
@@ -40,7 +40,7 @@ const RGB=[.85,1,1.25]; // dust a little to either side of the band, for the hue
 let baked=null;
 const T_YOUNG=12000,T_OLD=4900;
 function glow(x,phi){
- const lines=G.sightlines(x);
+ const lines=G.sightlines(x,unit>1);
  if(baked&&baked.lines===lines&&baked.phi===phi)return baked.map;
  const map=new Float32Array(GW*GH*3),c=Math.cosh(phi),s=Math.sinh(phi),{data}=lines;
  for(let j=0,k=0,m=0;j<GH;j++){
@@ -89,14 +89,20 @@ function inverse(r){
  return inv;
 }
 
-const w=1280,h=720,div=4,sw=w/div,sh=h/div,pixels=new Uint8ClampedArray(w*h*4),
- light=new Float32Array(w*h*3),small=new Float32Array(sw*sh*3);
 // Darker behind the labels. The same for stars and glow, for legibility only.
 const mask=(x,y,sx,sy,a,b)=>{const u=(x-sx)/a,v=(y-sy)/b;return abs(u)>2||abs(v)>2?0:exp(-(u*u*u*u+v*v*v*v))};
-const shading=Float32Array.from({length:sw*sh},(_,j)=>{
- const x=(j%sw+.5)*div,y=(floor(j/sw)+.5)*div;
- return 1-.7*mask(x,y,900,585,350,82);
-});
+// The scene is 1280 by 720 units. A small picture of it can do with fewer pixels, each
+// `unit` units wide, and then takes that much less time. The film has unit 1.
+const div=4;
+let done='',unit,w,h,sw,sh,pixels,light,small,shading,toned,line;
+function size(k){
+ if(k===unit)return;
+ unit=k;w=1280/k;h=720/k;sw=w/div;sh=h/div;
+ pixels=new Uint8ClampedArray(w*h*4);light=new Float32Array(w*h*3);small=new Float32Array(sw*sh*3);
+ toned=new Float32Array(sw*sh*3);line=new Float64Array(sw*3);done='';
+ shading=Float32Array.from({length:sw*sh},(_,j)=>1-.7*mask((j%sw+.5)*div*k,(floor(j/sw)+.5)*div*k,900,585,350,82));
+ Object.assign(M,{small,sw,sh,width:w,height:h});
+}
 // The glow is turned down against the stars, so that points carry the picture. A choice
 // of style: at 1 the frame holds all the light.
 const GLOW=.03;
@@ -104,11 +110,11 @@ const GLOW=.03;
 function surface({state,cam,optics:o}){
  const g=o.probe,map=glow(g?Target[0]:state.x,g?0:state.phi),invert=g?inverse(o.r):null;
  const {lens,wide,R,U,V}=cam,ep=exp(state.phi),em=1/ep,K=wide/2,J=1-K,zoom=g?o.f:lens;
- const cx=g?o.cx:cam.cx,cy=g?o.cy:cam.cy;
+ const cx=g?o.cx:cam.cx,cy=g?o.cy:cam.cy,step=div*unit;
  for(let j=0;j<sh;j++){
-  const b=((j+.5)*div-cy)/zoom;
+  const b=((j+.5)*step-cy)/zoom;
   for(let i=0;i<sw;i++){
-   const a=((i+.5)*div-cx)/zoom,rr=a*a+b*b,k=3*(j*sw+i);
+   const a=((i+.5)*step-cx)/zoom,rr=a*a+b*b,k=3*(j*sw+i);
    small[k]=small[k+1]=small[k+2]=0;
    let size,X,Y,Z;
    if(g){
@@ -141,7 +147,7 @@ function surface({state,cam,optics:o}){
 const DARK=[8,9,11],REF=6,FULL=Math.log2(1+80);
 const curve=new Float32Array(1<<16),bits=new Float32Array(1),word=new Uint32Array(bits.buffer);
 for(let i=0;i<curve.length;i++){word[0]=i<<15;const v=bits[0],x=v>=0&&v<1e36?(Math.log2(1+v)/FULL)**1.3:9;curve[i]=x/(1+x**4)**.25}
-const toned=new Float32Array(sw*sh*3),line=new Float64Array(sw*3),out=[0,0,0];
+const out=[0,0,0];
 // Light to colour, from 0 to 1. Faint light loses its hue to the night's blue, and
 // strong light to white.
 function tint(R,N,L,gain){
@@ -178,18 +184,24 @@ function expose({state,cam,optics:o}){
  const sky=wholeSky(glow(o.probe?Target[0]:state.x,o.probe?0:state.phi))/(zoom*zoom);
  return REF/max(sky,half>most?half**.4*most**.6:half);
 }
-const gold=[1,.8,.58],rear=[.51,.95,1];
+const across=new Float64Array(7),gold=[1,.8,.58],rear=[.51,.95,1];
 function points(view,gain,out){
  const {state,cam,optics:o}=view,g=o.probe;
  const {stars,rays,flux}=field(g?Target[0]:state.x,g?0:state.phi),{n,data}=stars;
  const {cx,cy,lens,wide,R,U,V}=cam,pose=[0,0,0];
+ // A larger pixel gets the mean of the light that falls on it.
+ const size=1/unit,share=size*size;
  function point(u,v,f,col,k){
+  u*=size;v*=size;f*=share;
   if(!(u>-3&&v>-3&&u<w+3&&v<h+3))return;
   const c=f*gain;if(c<.02)return;
-  const r=c<30?1:c<3000?2:3,i0=floor(u),j0=floor(v);
-  for(let j=max(0,j0-r);j<=min(h-1,j0+r);j++)for(let i=max(0,i0-r);i<=min(w-1,i0+r);i++){
-   const a=i+.5-u,b=j+.5-v,q=f*.36*exp(-1.13*(a*a+b*b)),m=3*(j*w+i);
-   light[m]+=q*col[k];light[m+1]+=q*col[k+1];light[m+2]+=q*col[k+2];
+  const r=c<30?1:c<3000||unit>1?2:3,i0=floor(u),j0=floor(v);
+  // A round spot is a product of the same profile across and down.
+  const i1=max(0,i0-r),i2=min(w-1,i0+r),j2=min(h-1,j0+r),R=f*.36*col[k],N=f*.36*col[k+1],L=f*.36*col[k+2];
+  for(let i=i1;i<=i2;i++){const a=i+.5-u;across[i-i1]=exp(-1.13*a*a)}
+  for(let j=max(0,j0-r);j<=j2;j++){
+   const b=j+.5-v,d=exp(-1.13*b*b);
+   for(let i=i1,m=3*(j*w+i1);i<=i2;i++,m+=3){const q=d*across[i-i1];light[m]+=q*R;light[m+1]+=q*N;light[m+2]+=q*L}
   }
  }
  for(let j=0;j<n;j++){
@@ -203,7 +215,7 @@ function points(view,gain,out){
    point(cx+m*(x*R[0]+y*U[0]+z*V[0]),cy+m*(x*R[1]+y*U[1]+z*V[1]),f,tones,c);
   }else{
    pose[0]=x;pose[1]=y;pose[2]=z;
-   const {primary:a,secondary:s,behind:b,other}=Optical.map(o,pose),inside=p=>p[0]>=0&&p[1]>=0&&p[0]<w&&p[1]<h;
+   const {primary:a,secondary:s,behind:b,other}=Optical.map(o,pose),inside=p=>p[0]>=0&&p[1]>=0&&p[0]<1280&&p[1]<720;
    if(a){if(inside(a))out.primary++;if(o.inspect!=='rear')point(a[0],a[1],f*a[3]*a[3],tones,c)}
    if(s){
     const back=b&&s[2]>0;
@@ -216,7 +228,6 @@ function points(view,gain,out){
 }
 // Nothing to do again where neither the camera nor the ship has moved. In the opening
 // they move by light-seconds, which no star shows: 1e-3 ly is 0.01 degrees at 4 ly.
-let done='';
 function render(view){
  const {state,cam,optics:o,amount,edge}=view,{blend}=o;
  const key=JSON.stringify([Math.round(state.x*1000),state.phi,cam,o.probe?o:0,amount,edge]);
@@ -235,7 +246,7 @@ function render(view){
  }
  for(let j=0;j<h;j++){
   const v=max(0,min(sh-1,(j+.5)/div-.5)),y=v|0,b=v-y,y0=3*y*sw,y1=3*min(y+1,sh-1)*sw;
-  const fade=255*amount*(1-.7*edge*(1-clamp(min((j-60)/150,(700-j)/150))));
+  const fade=255*amount*(1-.7*edge*(1-clamp(min((j*unit-60)/150,(700-j*unit)/150))));
   for(let k=0;k<3*sw;k++)line[k]=(1-b)*toned[y0+k]+b*toned[y1+k];
   for(let i=0,m=3*j*w,q4=4*j*w;i<w;i++,m+=3,q4+=4){
    const u=max(0,min(sw-1,(i+.5)/div-.5)),x=u|0,a=u-x,x0=3*x,x1=min(x0+3,n);
@@ -294,5 +305,6 @@ function png(){
  }
  return 'data:image/png;base64,'+raw.join('')+part;
 }
-Object.assign(M,{field,glow,read,surface,render,inverse,png,small,sw,sh});
+size(1);
+Object.assign(M,{field,glow,read,surface,render,inverse,png,size});
 })(globalThis.Milky={});

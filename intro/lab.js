@@ -3,6 +3,9 @@
 'use strict';
 const $=id=>document.getElementById(id),root=$('deck'),D=TeXCast.deck;
 const end=JSON.parse($('magnetar').dataset.tweens)[0].tracks.time.keys.at(-1).value;
+// `?bare` is the scene alone, for a page that shows it small and has buttons of its own.
+const bare=new URLSearchParams(location.search).has('bare');
+if(bare){document.documentElement.classList.add('bare');Milky.size(2)}
 $('stage').prepend(root);root.setAttribute('role','button');root.setAttribute('aria-describedby','description');root.tabIndex=0;
 const last=end+60; // as far as a link or a bookmark goes into the orbit
 const {tick,meet}=View.comparison,yr=SRKit.units.YEAR,fmt=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -11,7 +14,7 @@ const kind=t=>t<=10.75?'clocks':t<16.5?'turn':t<View.arrival?'trip':'lens';
 const title={clocks:'Two frames',turn:'Around the ship',trip:'Acceleration and braking',lens:'With gravity'};
 const timeParam=new URLSearchParams(location.search).get('t');
 let time=clamp(timeParam!==null&&isFinite(+timeParam)?+timeParam:location.hash==='#magnetar.2'?end:0,0,last);
-let playing=false,experiments={},testTime=null,raf=0,origin=0,epoch=0,mark=false,queued=0;
+let playing=false,shown=0,experiments={},testTime=null,raf=0,origin=0,epoch=0,mark=false,queued=0;
 let tracked='',expanded=false,angles=false;
 const edited=()=>Object.keys(experiments).length>0||testTime!==null||mark||angles;
 const model=()=>View.variant(experiments.beta,experiments.g);
@@ -199,7 +202,7 @@ function frame(now){
  const next=origin+Math.floor(dt*30+.00001)/30;
  if(next>time){
    const settled=time>=end;
-   time=next;display();
+   time=next;display();shown++;
    if(settled)readClocks();
    else if(time>=end)panel();
    else transport();
@@ -316,4 +319,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',pause);
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches)pause()});
 seek(time);
+// Shown on a page of the same site, the scene does what that page's buttons say.
+if(bare)globalThis.LiveScene={play,pause,seek,end,arrival:View.arrival,revolution:View.live.revolutionSeconds,
+ get time(){return time},get playing(){return playing},get frames(){return shown}};
 })();

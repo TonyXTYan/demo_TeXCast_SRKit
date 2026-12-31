@@ -142,7 +142,7 @@ close(widest.F.v,beta);
 close(widest.gap,lead+(1-1/gamma)/a);
 console.log('Velocity match at',hi,'s');
 let prior=pose(0),maxStep=0,maxDeviation=0;
-for(let frame=1;frame<=1020;frame++){
+for(let frame=1;frame<=1179;frame++){
  const next=pose(frame/30);
  if(frame<=370){
    close(next.passingX,prior.passingX);close(next.passingY-next.divider,265);
@@ -273,7 +273,7 @@ console.log('All four counters follow their own mirrors. Final intervals',finish
 close(widest.ratio,1);
 close(finish.passingPhase,7/gamma);
 close(catchUp.violetTime,(View.epoch+catchUp.F.t*SR.units.YEAR)/gamma,1e-5);
-console.log('All 1020 camera intervals checked. Largest clock-centre step (pixels)',maxStep);
+console.log('All 1179 camera intervals checked. Largest clock-centre step (pixels)',maxStep);
 close(fb.t,28377.54222537836); close(fb.tau,19.926736729708242); close(Math.tanh(peak),Math.sqrt(1-fb.gammaPeak**-2));
 let previous=-1;
 for(let i=0;i<=500;i++){

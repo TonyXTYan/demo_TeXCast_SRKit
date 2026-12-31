@@ -40,7 +40,7 @@ assert(/13\.35°/.test($('#facts').textContent)&&/1\.65″/.test($('#facts').tex
 await input('accel',1.4);await input('progress',65);assert.notEqual(sky(),s23);
 await click('#reset');assert.equal(sky(),s23);
 // gravity: images, orbit, radius, the example ray
-await click('[data-time="33.86"]');const s33=sky();
+await click('[data-time="36"]');const s33=sky();
 for(const v of ['rear','primary']){await click('[data-v="'+v+'"]');assert.notEqual(sky(),s33)}
 await input('orbit',-170);await input('distance',.65);await click('#sample');
 const hint=$('#hint').textContent;for(const p of ['OGLE-BLG-LPV-221456','90.73°','38.04°','0.12 km'])assert(hint.includes(p),hint);
@@ -54,8 +54,8 @@ await click('[data-time="20.57"]');$('#toggle').click();await wait(1500);const p
 await wait(300);assert.equal(time(),p1);
 await input('seek',5);await input('seek',p1);assert.equal(sky(),live);console.log('played to',p1.toFixed(2),'s');
 // the orbit: its readings, and the two sliders from there
-await click('[data-time="46"]');const s46=sky(),v46=scene();assert(/In orbit/.test($('#chapter').textContent)&&/Elliptical orbit/.test(v46)&&/0\.1\d+ c/.test($('#hint').textContent),$('#hint').textContent);
+await click('[data-time="51.3"]');const s46=sky(),v46=scene();assert(/In orbit/.test($('#chapter').textContent)&&/Elliptical orbit/.test(v46)&&/0\.1\d+ c/.test($('#hint').textContent),$('#hint').textContent);
 await input('distance',.3);assert(!/Elliptical orbit/.test(scene()));assert.notEqual(sky(),s46);await click('#reset');assert.equal(sky(),s46);assert.equal(scene(),v46);
 // the live version goes on into the orbit after the end
-await input('seek',34);assert.equal($('#toggle').textContent,'Go into orbit');assert(!/Elliptical orbit|Parked/.test(scene()));$('#toggle').click();await wait(900);assert(time()>34.3);$('#toggle').click();
+await input('seek',39.3);assert.equal($('#toggle').textContent,'Go into orbit');assert(!/Elliptical orbit|Parked/.test(scene()));$('#toggle').click();await wait(900);assert(time()>39.6);$('#toggle').click();
 assert.deepEqual(errors,[]);console.log('all controls passed');process.exit(0);

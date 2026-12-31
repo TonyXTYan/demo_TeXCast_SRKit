@@ -153,3 +153,8 @@ body{display:block;min-height:100dvh}
  #arrival tr:first-child th{padding:6px 0 3px}
  #arrival #clockUnits{font-size:12px}
 }
+/* The scene alone, on a page with buttons of its own */
+.bare,.bare body{height:100%;min-height:0;overflow:hidden}
+.bare #studio,.bare #columns{display:block;width:100%;max-width:none;margin:0;padding:0}
+.bare #studio>header,.bare #studio>footer,.bare #study,.bare #transport,.bare #markers{display:none}
+.bare #deck{max-width:none;pointer-events:none}

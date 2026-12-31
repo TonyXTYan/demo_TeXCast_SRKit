@@ -579,14 +579,14 @@ function svg(params,box={width:160,height:90},paint=null){
 
 const component={svg,mount(el,params,box){
  const canvas=document.createElement('canvas'),layer=document.createElement('div');
- canvas.width=1280;canvas.height=720;
  canvas.style.cssText=layer.style.cssText='position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none';
  el.replaceChildren(canvas,layer);
  const ctx=canvas.getContext('2d',{alpha:false});
  let skyKey=null,counts=null;
  function update(p){
    const key=p.time>=View.film?[p.time,p.radius,p.orbit,p.images].join('|'):null;
-   const paint=data=>{if(data){ctx.putImageData(new ImageData(data,1280,720),0,0);counts=Milky.last}else Milky.last=counts};
+   const {width:w,height:h}=Milky;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;skyKey=null}
+   const paint=data=>{if(data){ctx.putImageData(new ImageData(data,w,h),0,0);counts=Milky.last}else Milky.last=counts};
    paint.cached=key!==null&&key===skyKey;
    skyKey=key;
    layer.innerHTML=svg(p,box,paint);

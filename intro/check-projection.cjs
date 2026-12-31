@@ -93,12 +93,12 @@ function verify(t,params={},stride=37){
 }
 // The braking ends beside the star with one focal length, one bearing and no camera move
 // towards it. Only the distance left changes its size.
-const first=Optical.pose(Optical.start),last=Optical.pose(34);
+const first=Optical.pose(Optical.start),last=Optical.pose(View.film);
 assert(first.probe&&!Optical.pose(Optical.start-1e-6).probe&&first.blend===0&&first.r<Lens.maxKm);
 assert(last.r===180&&last.q===0&&last.gamma===1&&last.turn===0);
 verify(Optical.start,{},1);
 let peakGrowthPx=0,prev=first;
-for(let i=863;i<=1020;i++){
+for(let i=863;i<=1179;i++){
   const t=i/30,o=Optical.pose(t),left=View.clocks(t).F.remaining*SRKit.units.YEAR*299792.458;
   assert(abs(o.r/(left+180)-1)<1e-12&&o.q===0&&o.f===702&&diff(Optical.screen(o,0,0,1).slice(0,2),[318+1404*Math.tan(.39),342])<1e-8);
   peakGrowthPx=max(peakGrowthPx,abs(o.radius-prev.radius));
@@ -106,16 +106,16 @@ for(let i=863;i<=1020;i++){
   if(i%4===0)verify(t);prev=o;
 }
 // The live version: the turn, the burn and more than one orbit. The star stays in view.
-for(let t=34;t<=74;t+=.31){
-  const o=Optical.pose(t),q=View.live.at(t-34);
+for(let t=View.film;t<=View.film+40;t+=.31){
+  const o=Optical.pose(t),q=View.live.at(t-View.film);
   assert(o.sx-o.radius>640&&o.sx+o.radius<1210&&o.sy-o.radius>140&&o.sy+o.radius<530,'star out of its place at '+t);
   assert(abs(hypot(...o.beta)-q.beta)<1e-15&&o.r===q.radiusKm);
   verify(t);
 }
 for(const radius of [62,82,100,260,600,1e4,1e6,Lens.maxKm]){
-  for(const orbit of [-180,-87,0,112,180])verify(34,{radius,orbit});
+  for(const orbit of [-180,-87,0,112,180])verify(View.film,{radius,orbit});
 }
-const finale=verify(34,{},1);
+const finale=verify(View.film,{},1);
 console.log({poses,rays,worst,limbError,hullError,joinPx,peakGrowthPx},finale);
 assert(worst<5e-9&&limbError<1e-12&&hullError<1e-12);
 assert(peakGrowthPx<5&&joinPx<.3);
@@ -148,7 +148,7 @@ console.log(gr?{inverted,inverseError,densityRays,peakDensity,peakClose,peakReso
   {densityRays,geodesicCrosscheck:'Supply grkit.wasm as the second argument to enable'});
 if(gr)assert(peakClose<1e-7&&peakResolved<1e-6&&peakDensity<2e-5);
 // Confirm the rendered layer counts the same geometric images before display thresholds.
-scene.svg({time:34},undefined,()=>{});
+scene.svg({time:View.film},undefined,()=>{});
 assert.deepEqual(Milky.last,finale.inMap);
 
 // The camera move must carry the existing hull, mirrors and bench through

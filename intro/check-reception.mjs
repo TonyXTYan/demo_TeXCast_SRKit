@@ -31,7 +31,7 @@ for(const [beta,g] of [[.9,1],[.9,.5],[.9,1.65],[.4,1],[.97,1]]){
    points++;prev=q;
  }
  // In the live orbit all of them add its time: a few thousandths of a second a screen second.
- const a=m.clocks(34),b=m.clocks(94),O=View.live.at(60),dt=O.coordinateSeconds;
+ const a=m.clocks(m.film),b=m.clocks(m.film+60),O=View.live.at(60),dt=O.coordinateSeconds;
  for(const [k,value] of Object.entries({blue:O.properSeconds,home:dt,violet:dt/gamma,earthSeen:dt,source:dt/(gamma*(1-beta))})){
    assert(Math.abs(b[k]-a[k]-value)<.002,k+' live rate');
  }

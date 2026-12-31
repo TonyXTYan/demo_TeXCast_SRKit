@@ -38,7 +38,7 @@ for(let i=853;i<=1200;i++){
 console.log({around,jump,at,points:points.length+clock.length});
 assert(around<1e-5&&jump<10);
 let maxSr=0,maxGr=0,sr=0,gr=0,norm=0,where;
-for(const t of [11,12,13,14,15,16,16.5,17.8,18.5,19,20.6,21,21.8,22.6,22.9,23.3,23.5,24,24.5,25.3,26,27,28,28.749,28.75,29,29.8,30.5,31,31.5,32.4,34,35,37,39,42,44.5,47,50,55]){
+for(const t of [11,12,13,14,15,16,16.5,17.8,18.5,19,20.6,21,21.8,22.6,22.9,23.3,23.5,24,24.5,25.3,26,27,28,28.749,28.75,29,29.8,30.5,31,31.5,32.4,34,39.3,40.3,42.3,44.3,47.3,49.8,52.3,55.3,60.3]){
  const joint=run(t,true),{F,optics,ray}=joint;
  assert(skyDirs.length>600);
  for(const [ij,x,y,z] of skyDirs){

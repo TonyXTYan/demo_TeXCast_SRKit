@@ -170,9 +170,11 @@ function limit(x){
  return limits[i]+(q-i)*(limits[i+1]-limits[i]);
 }
 // All stars above the limit for an observer at rest at (x,0,0) on the flight axis.
+// `quick` keeps one list for 1,200 ly in mid-flight, where a frame can cross half of that. Their
+// places, distances and directions are still those seen from x.
 let kept=[];
-function stars(x){
- const at=round(x/2)*2;let s=kept.find(s=>s.at===at);
+function stars(x,quick){
+ const pace=quick&&x>1000&&x<Target[0]-1000?1200:2,at=round(x/pace)*pace;let s=kept.find(s=>s.at===at);
  if(s)return s;
  const H=limit(at),[gx,y,z]=toGal(at,0,0),X=gx-R0,out=[];
  catalogue.forEach((c,i)=>{
@@ -222,11 +224,20 @@ function inPlane(x,y){
  for(let c=0;c<3;c++)spot[c]=(1-q)*((1-p)*plane[k+c]+p*plane[k+3+c])+q*((1-p)*plane[k+n+c]+p*plane[k+n+3+c]);
  return spot;
 }
-let rays=null;
+let rays=[],mixed=null;
 // Per ray and step: light of the young disc, of the older stars, and the dust in front.
-function sightlines(x){
+// `quick` is for a small live picture in fast flight: it mixes two places 3,000 ly apart.
+function sightlines(x,quick){
  const at=round(x/2)*2;
- if(rays&&rays.at===at)return rays;
+ if(quick&&at%3000){
+  if(mixed?.at===at)return mixed;
+  const from=floor(at/3000)*3000,a=sightlines(from).data,b=sightlines(from+3000).data,q=(at-from)/3000;
+  const data=mixed?mixed.data:new Float32Array(a.length);
+  for(let k=0;k<data.length;k++)data[k]=a[k]+q*(b[k]-a[k]);
+  return mixed={at,data};
+ }
+ const known=rays.find(r=>r.at===at);
+ if(known)return known;
  const H=limit(at),o=toGal(at,0,0),ox=o[0]-R0,oy=o[1],oz=o[2],data=new Float32Array(GW*GH*GS*3);
  for(let j=0,k=0;j<GH;j++){
   const b=latitude(2*j/(GH-1)-1),c=cos(b),w=sin(b);
@@ -246,7 +257,7 @@ function sightlines(x){
    }
   }
  }
- return rays={at,data};
+ const made={at,data};rays=[made,...rays].slice(0,quick===undefined?2:1);return made;
 }
 globalThis.Galactic={PC,KPC,R0,TEN,toGal,toFlight,phi,dwarfs,pops,density,between,veil,VEIL,VH,mag,catalogue,brighter,sightlines,GW,GH,GS,latitude,row,steps,below,faint,stars,limit,limits,
  first,step,bins,mid,sum,SUN,dustR,dust,dustZ,arm,armSun,barE,thin,thick,look,dwarfT,giantT};

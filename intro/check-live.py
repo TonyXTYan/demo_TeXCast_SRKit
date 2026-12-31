@@ -36,7 +36,7 @@ def clocks(page):
       return [t,values,performance.now()/1000];
     }""")
     t,values,wall=result
-    assert t>=34
+    assert t>=39.3
     for seconds,years,sec in values:
         assert abs(seconds/31557600-float(years.replace(',','')))<=.005
         assert 0<=float(sec)<60 and abs(float(sec)-seconds%60)<.011,(seconds,years,sec)
@@ -124,7 +124,7 @@ with sync_playwright() as p:
     event(page,'progress',100)
     assert page.locator('#facts').inner_text().count('151.39°')==2
     action('#reset');assert equal(page)
-    action('[data-time="33.86"]');width();store(page)
+    action('[data-time="36"]');width();store(page)
     assert page.evaluate('Milky.last.rear')>0
     action('[data-v="rear"]');edited(page,sky=True)
     action('[data-v="primary"]');edited(page,sky=True)
@@ -147,16 +147,16 @@ with sync_playwright() as p:
     assert not page.locator('#notes').is_visible()
     print(w,'frames, signal, burn, parallax, gravity, enlarge, exact reset and resume passed',flush=True)
     # Seeking to the recorded endpoint remains still until explicitly started.
-    event(page,'seek',34)
-    assert verify(page)==34 and page.locator('#toggle').inner_text()=='Go into orbit'
+    event(page,'seek',39.3)
+    assert verify(page)==39.3 and page.locator('#toggle').inner_text()=='Go into orbit'
     store(page);page.wait_for_timeout(180);assert equal(page)
     assert page.locator('#arrival').is_visible() and page.locator('#replay').is_visible()
     clocks(page)
-    # Cross the end during playback. The film slider stays at 34 while
+    # Cross the end during playback. The film slider stays at 39.3 while
     # TeXCast time advances and the moving geometry remains live.
-    event(page,'seek',33.86);action('#toggle')
-    page.wait_for_function('()=>TeXCast.deck.user(0).lightclock.time>34.2')
-    assert page.locator('#seek').input_value()=='34'
+    event(page,'seek',39.16);action('#toggle')
+    page.wait_for_function('()=>TeXCast.deck.user(0).lightclock.time>39.5')
+    assert page.locator('#seek').input_value()=='39.3'
     t1,v1,wall1=clocks(page)
     store(page)
     page.wait_for_timeout(640)
@@ -186,17 +186,17 @@ with sync_playwright() as p:
       document.dispatchEvent(new Event('visibilitychange'));delete document.hidden}""")
     assert page.locator('#liveTools').is_visible()
     store(page);page.wait_for_timeout(150);assert equal(page)
-    action('#back');assert abs(verify(page)-(34-1/30))<1e-8
-    action('#forward');assert verify(page)==34
-    action('#toggle');page.wait_for_function('()=>TeXCast.deck.user(0).lightclock.time>34.1')
+    action('#back');assert abs(verify(page)-(39.3-1/30))<1e-8
+    action('#forward');assert verify(page)==39.3
+    action('#toggle');page.wait_for_function('()=>TeXCast.deck.user(0).lightclock.time>39.4')
     event(page,'seek',20.57);assert verify(page)==20.57
     assert page.locator('#arrival').is_hidden() and page.locator('#replay').is_hidden()
-    event(page,'seek',34);action('#replay')
+    event(page,'seek',39.3);action('#replay')
     assert page.evaluate("()=>TeXCast.deck.user(0).lightclock.time<5")
     action('#deck');assert verify(page)<6
     print(w,'live end, five rates',*[round(r,4) for r in rates], 'pause, resume, edits, hidden, step, seek and replay passed',flush=True)
     if not mobile:
-        times=[0,104/30,10.749,10.751,12.6,15.0327,16.5,19.51,20.57,23.5,26.4,29.48,30,30.6,30.601,31.45,32.85,33.8,34]
+        times=[0,104/30,10.749,10.751,12.6,15.0327,16.5,19.51,20.57,23.5,26.4,29.48,30,30.6,30.601,31.45,32.85,33.8,36,39.3]
         for t in times:
             event(page,'seek',t)
             assert abs(verify(page)-t)<1e-8
