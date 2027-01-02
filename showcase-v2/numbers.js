@@ -126,8 +126,15 @@ for (const [b, gtxt, dtxt] of [[0.9, '2.29', '1.09 million light-years'], [0.99,
 has('$0.8\\,c$, $0.929\\,c$', 'adding 0.5 c'); near(Math.tanh(3 * p0), 0.929, 5e-4, 'three boosts');
 near(Math.tanh(7 * p0), 0.99909, 5e-6, 'seven boosts');
 has('\\cM{1.03} a year', 'rapidity per year'); near(g, 1.03, 0.005, 'rapidity per year');
-console.log('Gamma doubles every', (Math.log(2) / g).toFixed(4), 'years at 1 g (', (12 * Math.log(2) / g).toFixed(2), 'months)');
-has('doubles every 8 months', 'gamma doubling'); near(12 * Math.log(2) / g, 8, 0.1, 'gamma doubling, months');
+console.log('At high rapidity gamma doubles asymptotically every', (Math.log(2) / g).toFixed(4),
+  'years at 1 g (', (12 * Math.log(2) / g).toFixed(2), 'months)');
+has('at high rapidity', 'qualify gamma-doubling approximation');
+has('doubles every 8 months', 'asymptotic gamma doubling'); near(12 * Math.log(2) / g, 8, 0.1, 'gamma doubling, months');
+const firstDouble = Math.acosh(2) / g, million = Math.acosh(1e6) / g;
+console.log('From rest at 1 g: first doubling', firstDouble.toFixed(4), 'yr; gamma one million', million.toFixed(4), 'yr');
+near(firstDouble, 1.28, 0.01, 'first gamma doubling from rest, years');
+near(million, 14.1, 0.05, 'gamma one million from rest, years');
+has('1.28 years', 'first gamma doubling note'); has('14.1 years of uninterrupted acceleration', 'million gamma note');
 // the fly slide's words
 for (const [b, ang, dop] of [[0.5, '60', null], [0.9, '25.8', '4.36'], [0.99, '8.1', null], [0.999, '2.6', '44.7']]) {
   const phi = Math.atanh(b), s = K.optics.observe(phi, 0, 1, 0), f = K.optics.observe(phi, 1, 0, 0);
